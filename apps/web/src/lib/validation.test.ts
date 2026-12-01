@@ -168,8 +168,7 @@ describe("createEventSchema", () => {
   });
 
   it("defaults visibility to public", () => {
-    const { visibility, ...withoutVisibility } = validEvent;
-    const result = createEventSchema.safeParse(withoutVisibility);
+    const result = createEventSchema.safeParse({ ...validEvent, visibility: undefined });
     expect(result.success).toBe(true);
     if (result.success) {
       expect(result.data.visibility).toBe("public");

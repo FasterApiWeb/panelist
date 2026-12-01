@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 import { requireUser, ensureDbUser } from "@/lib/auth";
 import { prisma } from "@panelist/db";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { RestoreEventButton } from "@/components/events/restore-event-button";
 import {
   Card,

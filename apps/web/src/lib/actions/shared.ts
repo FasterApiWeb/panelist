@@ -3,7 +3,7 @@
 import { requireUser, ensureDbUser } from "@/lib/auth";
 import { prisma, Prisma } from "@panelist/db";
 
-export type ActionResult<T = void> = { error?: string; success?: boolean } & (T extends void ? {} : { data?: T });
+export type ActionResult<T = void> = { error?: string; success?: boolean } & (T extends void ? unknown : { data?: T });
 
 export async function getAuthenticatedUser() {
   const supabaseUser = await requireUser();

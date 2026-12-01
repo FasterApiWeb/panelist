@@ -66,7 +66,6 @@ function RoleGroup({
 
   const applied = roles.filter((r) => r.status === "applied" || r.status === "invited");
   const accepted = roles.filter((r) => r.status === "accepted");
-  const rejected = roles.filter((r) => r.status === "rejected");
 
   function handleStatusChange(roleId: string, newStatus: "accepted" | "rejected") {
     startTransition(async () => {

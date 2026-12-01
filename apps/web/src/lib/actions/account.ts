@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireUser, ensureDbUser } from "@/lib/auth";
 
 export async function disconnectAccount(provider: string) {
-  const authUser = await requireUser();
+  await requireUser();
   const supabase = await createClient();
 
   const { data: { user } } = await supabase.auth.getUser();
