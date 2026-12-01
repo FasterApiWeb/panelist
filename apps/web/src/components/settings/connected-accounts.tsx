@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { createClient } from "@/lib/supabase/client";
+import { disconnectAccount } from "@/lib/actions/account";
 
 interface ConnectedAccountsProps {
   identities: Array<{
@@ -69,25 +70,23 @@ export function ConnectedAccounts({
       },
     });
     if (error) {
-      setError(error.message);
+      if (error.message.includes("Manual linking is disabled")) {
+        setError(
+          "Account linking needs to be enabled. Go to Supabase Dashboard → Authentication → Providers → Enable Manual Linking."
+        );
+      } else {
+        setError(error.message);
+      }
       setLoading(null);
     }
   }
 
-  async function handleDisconnect(identityId: string, provider: string) {
-    if (identities.length <= 1) {
-      setError("You must have at least one connected account");
-      return;
-    }
+  async function handleDisconnect(provider: string) {
     setLoading(provider);
     setError(null);
-    const supabase = createClient();
-    const { error } = await supabase.auth.unlinkIdentity({
-      identityId,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } as any);
-    if (error) {
-      setError(error.message);
+    const result = await disconnectAccount(provider);
+    if (result.error) {
+      setError(result.error);
     } else {
       router.refresh();
     }
@@ -160,9 +159,7 @@ export function ConnectedAccounts({
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() =>
-                          handleDisconnect(identity.id, provider.id)
-                        }
+                        onClick={() => handleDisconnect(provider.id)}
                         disabled={loading === provider.id}
                       >
                         Disconnect
@@ -202,23 +199,9 @@ export function ConnectedAccounts({
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>About Connected Accounts</CardTitle>
-        </CardHeader>
-        <CardContent className="text-sm text-muted-foreground space-y-2">
-          <p>
-            Connected accounts let you sign in with any linked provider. They
-            also help verify your identity across the platform.
-          </p>
-          <p>
-            <strong>Google</strong> and <strong>GitHub</strong> connect via OAuth
-            (requires setup in Supabase dashboard).{" "}
-            <strong>LinkedIn</strong> uses OpenID Connect.{" "}
-            <strong>ORCID</strong> is linked manually via your profile links.
-          </p>
-        </CardContent>
-      </Card>
+      <p className="text-xs text-muted-foreground">
+        Connected accounts let you sign in with any linked provider and help verify your identity across the platform.
+      </p>
     </div>
   );
 }
