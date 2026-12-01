@@ -3,9 +3,12 @@
   "name": "panelist-web",
   "compatibility_date": "2024-09-23",
   "compatibility_flags": ["nodejs_compat"],
-  "routes": [
-    { "pattern": "panelist.app", "custom_domain": true },
-    { "pattern": "www.panelist.app", "custom_domain": true }
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "b7f84ede901b45cba27a80514431c326",
+      "localConnectionString": "postgresql://postgres:postgres@localhost:5432/postgres"
+    }
   ],
   "assets": {
     "directory": ".open-next/assets",
