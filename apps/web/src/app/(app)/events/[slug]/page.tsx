@@ -7,6 +7,10 @@ import { getUser } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DeleteEventButton } from "@/components/events/delete-event-button";
+import { RegisterButton } from "@/components/events/register-button";
+import { TeamSection } from "@/components/events/team-section";
+import { SubmissionForm } from "@/components/events/submission-form";
+import { ScoringPanel } from "@/components/events/scoring-panel";
 import {
   Card,
   CardContent,
@@ -21,11 +25,22 @@ export const metadata: Metadata = {
 
 async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const user = await getUser();
+
   const event = await prisma.event.findFirst({
     where: { slug, deletedAt: null },
     include: {
       owner: { select: { name: true, handle: true } },
       tracks: true,
+      teams: {
+        include: {
+          members: {
+            include: {
+              user: { select: { id: true, name: true, email: true } },
+            },
+          },
+        },
+      },
       _count: {
         select: {
           eventRoles: { where: { role: "participant", status: "accepted" } },
@@ -36,8 +51,83 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
 
   if (!event) notFound();
 
-  const user = await getUser();
   const isOwner = user?.id === event.ownerId;
+
+  const userRole = user
+    ? await prisma.eventRole.findFirst({
+        where: { eventId: event.id, userId: user.id },
+      })
+    : null;
+
+  const isOrganizer =
+    userRole?.role === "organizer" || userRole?.role === "co_organizer";
+  const isParticipant =
+    userRole?.role === "participant" && userRole.status === "accepted";
+  const isJudge =
+    userRole?.role === "judge" && userRole.status === "accepted";
+
+  const userTeam = isParticipant
+    ? await prisma.team.findFirst({
+        where: {
+          eventId: event.id,
+          members: { some: { userId: user!.id } },
+        },
+        include: {
+          members: {
+            include: {
+              user: { select: { id: true, name: true, email: true } },
+            },
+          },
+        },
+      })
+    : null;
+
+  const userSubmission =
+    userTeam
+      ? await prisma.submission.findFirst({
+          where: { teamId: userTeam.id, eventId: event.id },
+        })
+      : null;
+
+  const judgeAssignments = isJudge
+    ? await prisma.assignment.findMany({
+        where: { judgeId: user!.id },
+        include: {
+          submission: {
+            include: { team: { select: { name: true } } },
+          },
+          track: {
+            select: {
+              name: true,
+              rubric: { include: { criteria: true } },
+            },
+          },
+          scores: { select: { criterionId: true, value: true } },
+          feedback: true,
+        },
+      })
+    : [];
+
+  const formattedAssignments = judgeAssignments.map((a) => ({
+    id: a.id,
+    status: a.status,
+    submission: {
+      id: a.submission.id,
+      title: a.submission.title,
+      description: a.submission.description,
+      repoUrl: a.submission.repoUrl,
+      demoUrl: a.submission.demoUrl,
+      team: a.submission.team,
+    },
+    track: {
+      name: a.track.name,
+      rubric: a.track.rubric
+        ? { criteria: a.track.rubric.criteria }
+        : null,
+    },
+    scores: a.scores,
+    feedback: a.feedback ?? null,
+  }));
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -58,9 +148,9 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
             {event.isOnline && " · Online"}
           </p>
         </div>
-        {isOwner && (
+        {(isOwner || isOrganizer) && (
           <div className="flex items-center gap-2">
-            {event.status === "draft" && (
+            {event.status === "draft" && isOwner && (
               <DeleteEventButton eventId={event.id} isOwner />
             )}
             <Button render={<Link href={`/events/${slug}/manage`} />}>
@@ -167,12 +257,59 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
         </Card>
       )}
 
-      {user && !isOwner && (
+      {user && !isOrganizer && !isOwner && !userRole && (
         <Card>
           <CardContent className="py-6 text-center">
-            <Button size="lg">Register as Participant</Button>
+            <RegisterButton eventId={event.id} />
           </CardContent>
         </Card>
+      )}
+
+      {userRole && !isOrganizer && (
+        <Card>
+          <CardContent className="py-4 text-sm">
+            You are registered as <span className="font-medium capitalize">{userRole.role}</span>
+            {userRole.status !== "accepted" && (
+              <Badge variant="outline" className="ml-2 capitalize">{userRole.status}</Badge>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {isParticipant && (
+        <>
+          <TeamSection
+            eventId={event.id}
+            teams={event.teams.map((t) => ({
+              id: t.id,
+              name: t.name,
+              captainId: t.captainId,
+              members: t.members.map((m) => ({
+                userId: m.userId,
+                user: { name: m.user.name, email: m.user.email },
+              })),
+            }))}
+            userId={user!.id}
+            userTeamId={userTeam?.id ?? null}
+            isParticipant
+          />
+
+          {userTeam &&
+            ["live", "grace_time"].includes(event.status) && (
+              <SubmissionForm
+                eventId={event.id}
+                tracks={event.tracks.map((t) => ({ id: t.id, name: t.name }))}
+                hasSubmission={!!userSubmission}
+              />
+            )}
+        </>
+      )}
+
+      {isJudge && event.status === "judging" && (
+        <div className="space-y-4">
+          <h2 className="text-xl font-semibold">Your Assignments</h2>
+          <ScoringPanel assignments={formattedAssignments} />
+        </div>
       )}
     </div>
   );

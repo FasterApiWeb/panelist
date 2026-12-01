@@ -12,6 +12,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { EventStatusControls } from "@/components/events/event-status-controls";
+import { TrackManager } from "@/components/events/track-manager";
+import { PeopleManager } from "@/components/events/people-manager";
+import { JudgingTab } from "./judging-tab";
 
 export const metadata: Metadata = {
   title: "Manage Event",
@@ -24,15 +28,29 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
   const event = await prisma.event.findUnique({
     where: { slug },
     include: {
-      tracks: { include: { rubric: { include: { criteria: true } } } },
+      tracks: {
+        include: {
+          rubric: { include: { criteria: true } },
+        },
+      },
       deadlines: true,
       timers: true,
       eventRoles: {
         include: { user: { select: { id: true, name: true, email: true } } },
       },
+      submissions: {
+        include: {
+          team: { select: { name: true } },
+          submissionTracks: { select: { trackId: true } },
+          assignments: {
+            select: { id: true, judgeId: true, status: true },
+          },
+        },
+      },
       _count: {
         select: {
           submissions: true,
+          results: true,
         },
       },
     },
@@ -49,45 +67,44 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
 
   if (!isOrganizer) redirect(`/events/${slug}`);
 
-  const participants = event.eventRoles.filter(
-    (r) => r.role === "participant"
-  );
+  const participants = event.eventRoles.filter((r) => r.role === "participant");
   const judges = event.eventRoles.filter((r) => r.role === "judge");
-  const speakers = event.eventRoles.filter((r) => r.role === "speaker");
+
+  const editable = ["draft", "open"].includes(event.status);
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-bold tracking-tight">{event.name}</h1>
-            <Badge variant="secondary" className="capitalize">
-              {event.status.replace("_", " ")}
-            </Badge>
           </div>
           <p className="text-muted-foreground">Manage your event</p>
         </div>
+        <EventStatusControls eventId={event.id} currentStatus={event.status} />
       </div>
 
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Participants</CardDescription>
-            <CardTitle className="text-2xl">{participants.length}</CardTitle>
+            <CardTitle className="text-2xl">
+              {participants.filter((p) => p.status === "accepted").length}
+            </CardTitle>
           </CardHeader>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Judges</CardDescription>
-            <CardTitle className="text-2xl">{judges.length}</CardTitle>
+            <CardTitle className="text-2xl">
+              {judges.filter((j) => j.status === "accepted").length}
+            </CardTitle>
           </CardHeader>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Submissions</CardDescription>
-            <CardTitle className="text-2xl">
-              {event._count.submissions}
-            </CardTitle>
+            <CardTitle className="text-2xl">{event._count.submissions}</CardTitle>
           </CardHeader>
         </Card>
         <Card>
@@ -101,7 +118,7 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
       <Tabs defaultValue="overview">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="tracks">Tracks &amp; Rubrics</TabsTrigger>
+          <TabsTrigger value="tracks">Tracks & Rubrics</TabsTrigger>
           <TabsTrigger value="people">People</TabsTrigger>
           <TabsTrigger value="submissions">Submissions</TabsTrigger>
           <TabsTrigger value="judging">Judging</TabsTrigger>
@@ -122,9 +139,7 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Status</span>
-                <span className="capitalize">
-                  {event.status.replace("_", " ")}
-                </span>
+                <span className="capitalize">{event.status.replace("_", " ")}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Visibility</span>
@@ -134,8 +149,7 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Starts</span>
                   <span>
-                    {new Date(event.startsAt).toLocaleString()} ({event.timezone}
-                    )
+                    {new Date(event.startsAt).toLocaleString()} ({event.timezone})
                   </span>
                 </div>
               )}
@@ -157,168 +171,79 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
           </Card>
         </TabsContent>
 
-        <TabsContent value="tracks" className="space-y-4 pt-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Tracks</CardTitle>
-              <CardDescription>
-                Add tracks with rubrics for judging
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {event.tracks.length === 0 ? (
-                <p className="text-sm text-muted-foreground py-4 text-center">
-                  No tracks yet. Add a track to set up judging.
-                </p>
-              ) : (
-                <div className="space-y-3">
-                  {event.tracks.map((track) => (
-                    <div key={track.id} className="rounded-md border p-4">
-                      <div className="flex items-center justify-between">
-                        <span className="font-medium">{track.name}</span>
-                        {track.prize && (
-                          <span className="text-sm text-muted-foreground">
-                            Prize: {track.prize}
-                          </span>
-                        )}
-                      </div>
-                      {track.rubric && (
-                        <div className="mt-2 space-y-1">
-                          {track.rubric.criteria.map((c) => (
-                            <div
-                              key={c.id}
-                              className="flex items-center justify-between text-sm text-muted-foreground"
-                            >
-                              <span>
-                                {c.name}
-                                {c.isPrimary && " (Primary)"}
-                              </span>
-                              <span>
-                                Weight: {c.weight}% · {c.min}–{c.max}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+        <TabsContent value="tracks" className="pt-4">
+          <TrackManager
+            eventId={event.id}
+            tracks={event.tracks.map((t) => ({
+              ...t,
+              rubric: t.rubric
+                ? { ...t.rubric, lockedAt: t.rubric.lockedAt }
+                : null,
+            }))}
+            editable={editable}
+          />
         </TabsContent>
 
-        <TabsContent value="people" className="space-y-4 pt-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>
-                Participants ({participants.length})
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {participants.length === 0 ? (
-                <p className="text-sm text-muted-foreground py-4 text-center">
-                  No participants registered yet.
-                </p>
-              ) : (
-                <div className="space-y-2">
-                  {participants.map((p) => (
-                    <div
-                      key={p.id}
-                      className="flex items-center justify-between text-sm"
-                    >
-                      <span>{p.user.name || p.user.email}</span>
-                      <Badge variant="outline" className="capitalize">
-                        {p.status}
-                      </Badge>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Judges ({judges.length})</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {judges.length === 0 ? (
-                <p className="text-sm text-muted-foreground py-4 text-center">
-                  No judges yet. Invite judges or accept applications.
-                </p>
-              ) : (
-                <div className="space-y-2">
-                  {judges.map((j) => (
-                    <div
-                      key={j.id}
-                      className="flex items-center justify-between text-sm"
-                    >
-                      <span>{j.user.name || j.user.email}</span>
-                      <Badge variant="outline" className="capitalize">
-                        {j.status}
-                      </Badge>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {speakers.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Speakers ({speakers.length})</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-2">
-                  {speakers.map((s) => (
-                    <div
-                      key={s.id}
-                      className="flex items-center justify-between text-sm"
-                    >
-                      <span>{s.user.name || s.user.email}</span>
-                      <Badge variant="outline" className="capitalize">
-                        {s.status}
-                      </Badge>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
+        <TabsContent value="people" className="pt-4">
+          <PeopleManager
+            eventId={event.id}
+            roles={event.eventRoles.map((r) => ({
+              id: r.id,
+              role: r.role,
+              status: r.status,
+              user: r.user,
+            }))}
+          />
         </TabsContent>
 
         <TabsContent value="submissions" className="pt-4">
           <Card>
             <CardHeader>
               <CardTitle>Submissions ({event._count.submissions})</CardTitle>
-              <CardDescription>
-                Projects submitted to this event
-              </CardDescription>
+              <CardDescription>Projects submitted to this event</CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-muted-foreground py-4 text-center">
-                No submissions yet.
-              </p>
+              {event.submissions.length === 0 ? (
+                <p className="text-sm text-muted-foreground py-4 text-center">
+                  No submissions yet.
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {event.submissions.map((sub) => (
+                    <div key={sub.id} className="rounded-md border p-4 space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium">{sub.title}</span>
+                        <div className="flex items-center gap-2">
+                          <Badge variant="outline" className="capitalize text-xs">
+                            {sub.stage}
+                          </Badge>
+                          {sub.isLate && (
+                            <Badge variant="destructive" className="text-xs">Late</Badge>
+                          )}
+                        </div>
+                      </div>
+                      <p className="text-sm text-muted-foreground">
+                        Team: {sub.team.name}
+                        {sub.assignments.length > 0 && (
+                          <> · {sub.assignments.filter((a) => a.status === "done").length}/{sub.assignments.length} scored</>
+                        )}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
         </TabsContent>
 
         <TabsContent value="judging" className="pt-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Judging Progress</CardTitle>
-              <CardDescription>
-                Judge assignments and progress
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground py-4 text-center">
-                Set up tracks and rubrics, then assign judges to begin.
-              </p>
-            </CardContent>
-          </Card>
+          <JudgingTab
+            eventId={event.id}
+            eventStatus={event.status}
+            submissions={event.submissions}
+            judges={judges.filter((j) => j.status === "accepted")}
+            resultCount={event._count.results}
+          />
         </TabsContent>
 
         {event.type === "conference" && (
@@ -326,9 +251,7 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
             <Card>
               <CardHeader>
                 <CardTitle>Call for Papers</CardTitle>
-                <CardDescription>
-                  Manage talk submissions and schedule
-                </CardDescription>
+                <CardDescription>Manage talk submissions and schedule</CardDescription>
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground py-4 text-center">
