@@ -6,6 +6,7 @@ import { prisma } from "@panelist/db";
 import { getUser } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { DeleteEventButton } from "@/components/events/delete-event-button";
 import {
   Card,
   CardContent,
@@ -20,8 +21,8 @@ export const metadata: Metadata = {
 
 async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const event = await prisma.event.findUnique({
-    where: { slug },
+  const event = await prisma.event.findFirst({
+    where: { slug, deletedAt: null },
     include: {
       owner: { select: { name: true, handle: true } },
       tracks: true,
@@ -58,9 +59,14 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
           </p>
         </div>
         {isOwner && (
-          <Button render={<Link href={`/events/${slug}/manage`} />}>
-            Manage
-          </Button>
+          <div className="flex items-center gap-2">
+            {event.status === "draft" && (
+              <DeleteEventButton eventId={event.id} />
+            )}
+            <Button render={<Link href={`/events/${slug}/manage`} />}>
+              Manage
+            </Button>
+          </div>
         )}
       </div>
 
@@ -71,6 +77,42 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
           </CardHeader>
           <CardContent>
             <p className="whitespace-pre-wrap">{event.description}</p>
+          </CardContent>
+        </Card>
+      )}
+
+      {(event.startsAt || event.endsAt || event.zoomLink || event.parkingInfo) && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Details</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 text-sm">
+            {event.startsAt && (
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Starts</span>
+                <span>{new Date(event.startsAt).toLocaleString()} ({event.timezone})</span>
+              </div>
+            )}
+            {event.endsAt && (
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Ends</span>
+                <span>{new Date(event.endsAt).toLocaleString()} ({event.timezone})</span>
+              </div>
+            )}
+            {event.zoomLink && (
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Meeting Link</span>
+                <a href={event.zoomLink} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">
+                  Join Meeting
+                </a>
+              </div>
+            )}
+            {event.parkingInfo && (
+              <div>
+                <span className="text-muted-foreground">Parking</span>
+                <p className="mt-1 whitespace-pre-wrap">{event.parkingInfo}</p>
+              </div>
+            )}
           </CardContent>
         </Card>
       )}

@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   Select,
   SelectContent,
@@ -8,31 +7,25 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-
-const ROLES = [
-  { value: "organizer", label: "Organizer" },
-  { value: "participant", label: "Participant" },
-  { value: "judge", label: "Judge" },
-  { value: "mentor", label: "Mentor" },
-  { value: "speaker", label: "Speaker" },
-] as const;
+import { useRole } from "./role-provider";
+import { ROLES } from "@/lib/role";
 
 export function RoleToggle() {
-  const [role, setRole] = useState("organizer");
+  const { role, setRole } = useRole();
 
   return (
     <Select
       value={role}
       onValueChange={(value) => {
-        if (value) setRole(value);
+        if (value) setRole(value as typeof role);
       }}
     >
-      <SelectTrigger className="w-[130px] h-8 text-xs">
+      <SelectTrigger className="w-[130px] h-8 text-xs capitalize">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
         {ROLES.map((r) => (
-          <SelectItem key={r.value} value={r.value} className="text-xs">
+          <SelectItem key={r.value} value={r.value} label={r.label} className="text-xs">
             {r.label}
           </SelectItem>
         ))}

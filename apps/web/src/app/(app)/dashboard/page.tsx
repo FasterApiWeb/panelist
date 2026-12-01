@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { requireUser, ensureDbUser } from "@/lib/auth";
-import { Button } from "@/components/ui/button";
+import { prisma } from "@panelist/db";
+import { Badge } from "@/components/ui/badge";
+import { RoleGate } from "@/components/layout/role-gate";
 import {
   Card,
   CardContent,
@@ -17,7 +19,38 @@ export const metadata: Metadata = {
 
 async function DashboardContent() {
   const user = await requireUser();
-  await ensureDbUser(user);
+  const dbUser = await ensureDbUser(user);
+  const displayName = dbUser.name || user.user_metadata?.name || user.email;
+
+  const [organized, judged, participated, myEvents] = await Promise.all([
+    prisma.eventRole.count({
+      where: { userId: dbUser.id, role: "organizer", status: "accepted" },
+    }),
+    prisma.eventRole.count({
+      where: { userId: dbUser.id, role: "judge", status: "accepted" },
+    }),
+    prisma.eventRole.count({
+      where: { userId: dbUser.id, role: "participant", status: "accepted" },
+    }),
+    prisma.event.findMany({
+      where: {
+        deletedAt: null,
+        eventRoles: { some: { userId: dbUser.id, status: "accepted" } },
+      },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        type: true,
+        status: true,
+        startsAt: true,
+        location: true,
+        isOnline: true,
+      },
+      orderBy: { createdAt: "desc" },
+      take: 10,
+    }),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -25,45 +58,50 @@ async function DashboardContent() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
           <p className="text-muted-foreground">
-            Welcome back, {user.user_metadata?.name || user.email}
+            Welcome back, {displayName}
           </p>
         </div>
-        <Button render={<Link href="/events/new" />}>
-          Create Event
-        </Button>
+        <RoleGate allow={["organizer"]} adminOverride>
+          <Link
+            href="/events/new"
+            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+          >
+            Create Event
+          </Link>
+        </RoleGate>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Events Organized</CardDescription>
-            <CardTitle className="text-3xl">0</CardTitle>
+            <CardTitle className="text-3xl">{organized}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-xs text-muted-foreground">
-              Create your first event to get started
+              {organized === 0 ? "Create your first event to get started" : `${organized} event${organized !== 1 ? "s" : ""} you organize`}
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Events Judged</CardDescription>
-            <CardTitle className="text-3xl">0</CardTitle>
+            <CardTitle className="text-3xl">{judged}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-xs text-muted-foreground">
-              Accept a judging invite to begin
+              {judged === 0 ? "Accept a judging invite to begin" : `${judged} event${judged !== 1 ? "s" : ""} as judge`}
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Events Participated</CardDescription>
-            <CardTitle className="text-3xl">0</CardTitle>
+            <CardTitle className="text-3xl">{participated}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-xs text-muted-foreground">
-              Register for events to build your profile
+              {participated === 0 ? "Register for events to build your profile" : `${participated} event${participated !== 1 ? "s" : ""} as participant`}
             </p>
           </CardContent>
         </Card>
@@ -72,13 +110,41 @@ async function DashboardContent() {
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Upcoming Events</CardTitle>
+            <CardTitle>Your Events</CardTitle>
             <CardDescription>Events you&apos;re involved in</CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground py-8 text-center">
-              No upcoming events. Create one or browse events to get started.
-            </p>
+            {myEvents.length === 0 ? (
+              <p className="text-sm text-muted-foreground py-8 text-center">
+                No events yet. Create one or browse events to get started.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {myEvents.map((event) => (
+                  <Link
+                    key={event.id}
+                    href={`/events/${event.slug}`}
+                    className="flex items-center justify-between rounded-md border p-3 hover:bg-muted/50 transition-colors"
+                  >
+                    <div className="space-y-0.5">
+                      <p className="text-sm font-medium">{event.name}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {event.isOnline ? "Online" : event.location || "TBD"}
+                        {event.startsAt && ` · ${new Date(event.startsAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline" className="capitalize text-xs">
+                        {event.type}
+                      </Badge>
+                      <Badge variant="secondary" className="capitalize text-xs">
+                        {event.status.replace("_", " ")}
+                      </Badge>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
         <Card>

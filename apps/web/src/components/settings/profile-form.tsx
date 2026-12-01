@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -35,6 +35,36 @@ interface ProfileFormProps {
 
 export function ProfileForm({ user }: ProfileFormProps) {
   const [state, action, pending] = useActionState(updateProfile, {} as ProfileState);
+  const [handleStatus, setHandleStatus] = useState<"idle" | "checking" | "available" | "taken">("idle");
+  const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  function checkHandle(value: string) {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+
+    if (!value || value.length < 3) {
+      setHandleStatus("idle");
+      return;
+    }
+    if (!/^[a-zA-Z0-9_-]+$/.test(value)) {
+      setHandleStatus("idle");
+      return;
+    }
+    if (value === user.handle) {
+      setHandleStatus("idle");
+      return;
+    }
+
+    setHandleStatus("checking");
+    debounceRef.current = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/handle-check?handle=${encodeURIComponent(value)}`);
+        const data = await res.json();
+        setHandleStatus(data.available ? "available" : "taken");
+      } catch {
+        setHandleStatus("idle");
+      }
+    }, 400);
+  }
 
   return (
     <form action={action} className="space-y-6">
@@ -56,11 +86,12 @@ export function ProfileForm({ user }: ProfileFormProps) {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="name">Name</Label>
+            <Label htmlFor="name">Display Name</Label>
             <Input
               id="name"
               name="name"
               defaultValue={user.name}
+              placeholder="How you want to appear on Panelist"
               required
             />
           </div>
@@ -75,11 +106,23 @@ export function ProfileForm({ user }: ProfileFormProps) {
                 defaultValue={user.handle}
                 placeholder="yourhandle"
                 className="flex-1"
+                onChange={(e) => checkHandle(e.target.value)}
               />
             </div>
-            <p className="text-xs text-muted-foreground">
-              Letters, numbers, hyphens, underscores. 3-30 characters.
-            </p>
+            {handleStatus === "checking" && (
+              <p className="text-xs text-muted-foreground">Checking availability...</p>
+            )}
+            {handleStatus === "available" && (
+              <p className="text-xs text-green-600 dark:text-green-400">Handle is available</p>
+            )}
+            {handleStatus === "taken" && (
+              <p className="text-xs text-destructive">Handle is already taken</p>
+            )}
+            {handleStatus === "idle" && (
+              <p className="text-xs text-muted-foreground">
+                Letters, numbers, hyphens, underscores. 3-30 characters.
+              </p>
+            )}
           </div>
 
           <div className="space-y-1.5">

@@ -40,13 +40,6 @@ const PROVIDERS = [
     icon: GitHubIcon,
     oauthProvider: "github" as const,
   },
-  {
-    id: "linkedin_oidc",
-    name: "LinkedIn",
-    description: "Connect your LinkedIn profile",
-    icon: LinkedInIcon,
-    oauthProvider: "linkedin_oidc" as const,
-  },
 ] as const;
 
 type OAuthProvider = (typeof PROVIDERS)[number]["oauthProvider"];
@@ -179,6 +172,23 @@ export function ConnectedAccounts({
               </div>
             );
           })}
+
+          <div className="rounded-md border border-dashed p-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-md border bg-muted">
+                  <LinkedInIcon />
+                </div>
+                <div>
+                  <p className="text-sm font-medium">LinkedIn</p>
+                  <p className="text-xs text-muted-foreground">
+                    Add your LinkedIn URL in your profile links above
+                  </p>
+                </div>
+              </div>
+              <Badge variant="outline">Manual</Badge>
+            </div>
+          </div>
 
           <div className="rounded-md border border-dashed p-4">
             <div className="flex items-center justify-between">

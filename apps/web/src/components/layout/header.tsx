@@ -12,6 +12,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { RoleToggle } from "./role-toggle";
+import { ThemeToggle } from "./theme-toggle";
+import { useRole } from "./role-provider";
 import { createClient } from "@/lib/supabase/client";
 
 interface HeaderProps {
@@ -19,12 +21,16 @@ interface HeaderProps {
     email: string;
     name?: string;
     avatarUrl?: string;
+    isAdmin?: boolean;
   } | null;
 }
 
 export function Header({ user }: HeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const { role, isAdmin } = useRole();
+
+  const canCreate = role === "organizer" || isAdmin;
 
   async function handleSignOut() {
     const supabase = createClient();
@@ -48,11 +54,19 @@ export function Header({ user }: HeaderProps) {
               >
                 Dashboard
               </Link>
+              {canCreate && (
+                <Link
+                  href="/events/new"
+                  className={pathname === "/events/new" ? "font-medium" : "text-muted-foreground hover:text-foreground"}
+                >
+                  Create Event
+                </Link>
+              )}
               <Link
-                href="/events/new"
-                className={pathname === "/events/new" ? "font-medium" : "text-muted-foreground hover:text-foreground"}
+                href="/events"
+                className={pathname === "/events" ? "font-medium" : "text-muted-foreground hover:text-foreground"}
               >
-                Create Event
+                Events
               </Link>
               <Link
                 href="/settings"
@@ -60,11 +74,20 @@ export function Header({ user }: HeaderProps) {
               >
                 Settings
               </Link>
+              {user.isAdmin && (
+                <Link
+                  href="/admin"
+                  className={pathname === "/admin" ? "font-medium" : "text-muted-foreground hover:text-foreground"}
+                >
+                  Admin
+                </Link>
+              )}
             </nav>
           )}
         </div>
 
         <div className="flex items-center gap-3">
+          <ThemeToggle />
           {user ? (
             <>
               <RoleToggle />
@@ -94,6 +117,11 @@ export function Header({ user }: HeaderProps) {
                   <DropdownMenuItem onClick={() => router.push("/settings")}>
                     Settings
                   </DropdownMenuItem>
+                  {user.isAdmin && (
+                    <DropdownMenuItem onClick={() => router.push("/admin")}>
+                      Admin
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleSignOut}>
                     Sign out

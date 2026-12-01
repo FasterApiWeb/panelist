@@ -68,4 +68,42 @@ async function syncIdentities(
       },
     });
   }
+
+  await syncProfileLinks(userId, identities);
+}
+
+async function syncProfileLinks(
+  userId: string,
+  identities: NonNullable<SupabaseUser["identities"]>,
+) {
+  const profile = await prisma.profile.findUnique({
+    where: { userId },
+    select: { links: true },
+  });
+
+  const links = (profile?.links as Record<string, string>) ?? {};
+  let changed = false;
+
+  for (const identity of identities) {
+    if (identity.provider === "github" && !links.github) {
+      const username =
+        identity.identity_data?.user_name ??
+        identity.identity_data?.preferred_username;
+      if (username) {
+        links.github = `https://github.com/${username}`;
+        changed = true;
+      }
+    }
+    if (identity.provider === "google" && !links.website) {
+      // Google doesn't provide a profile URL we can auto-fill
+    }
+  }
+
+  if (changed) {
+    await prisma.profile.upsert({
+      where: { userId },
+      create: { userId, links },
+      update: { links },
+    });
+  }
 }

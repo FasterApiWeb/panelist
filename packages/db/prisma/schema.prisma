@@ -19,6 +19,7 @@ model User {
   city            String?
   phone           String?
   phoneVerifiedAt DateTime? @map("phone_verified_at")
+  isAdmin         Boolean   @default(false) @map("is_admin")
   createdAt       DateTime  @default(now()) @map("created_at")
   updatedAt       DateTime  @updatedAt @map("updated_at")
 
@@ -130,6 +131,8 @@ model Event {
   endsAt                DateTime?       @map("ends_at")
   timezone              String          @default("UTC")
   location              String?
+  zoomLink              String?         @map("zoom_link")
+  parkingInfo           String?         @map("parking_info")
   lat                   Float?
   lng                   Float?
   hideAddress           Boolean         @default(false) @map("hide_address")
@@ -148,6 +151,7 @@ model Event {
   appealsEnabled        Boolean         @default(false) @map("appeals_enabled")
   appealsWindowHours    Int             @default(48) @map("appeals_window_hours")
   lateSubmissionsOk     Boolean         @default(false) @map("late_submissions_ok")
+  deletedAt             DateTime?       @map("deleted_at")
   createdAt             DateTime        @default(now()) @map("created_at")
   updatedAt             DateTime        @updatedAt @map("updated_at")
 
