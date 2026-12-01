@@ -1,0 +1,56 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# testing
+coverage/
+
+# next.js
+apps/web/.next/
+apps/web/out/
+
+# production
+dist/
+build/
+
+# misc
+.DS_Store
+*.pem
+*.tsbuildinfo
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# local env files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+apps/web/.env.local
+packages/db/.env
+
+# PRD (private)
+Panelist_PRD.md
+
+# vercel
+.vercel
+
+# turbo
+.turbo
+
+# prisma
+packages/db/prisma/*.db
+packages/db/prisma/*.db-journal
+
+# supabase
+supabase/.temp/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo

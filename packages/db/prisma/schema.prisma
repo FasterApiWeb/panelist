@@ -1,0 +1,815 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Users & Auth ───────────────────────────────────────────────
+
+model User {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email           String    @unique
+  name            String?
+  handle          String?   @unique
+  avatarUrl       String?   @map("avatar_url")
+  dob             DateTime? @db.Date
+  city            String?
+  phone           String?
+  phoneVerifiedAt DateTime? @map("phone_verified_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  authIdentities     AuthIdentity[]
+  profile            Profile?
+  eventRoles         EventRole[]
+  ownedEvents        Event[]           @relation("EventOwner")
+  teams              TeamMember[]
+  captainedTeams     Team[]            @relation("TeamCaptain")
+  assignments        Assignment[]
+  declaredConflicts  Conflict[]        @relation("ConflictJudge")
+  comparisons        Comparison[]      @relation("ComparisonJudge")
+  audienceVotes      AudienceVote[]
+  talkSpeakers       TalkSpeaker[]
+  certificates       Certificate[]
+  announcements      Announcement[]
+  questions          Question[]
+  answers            Answer[]
+  mentorRequests     MentorRequest[]   @relation("MentorAssigned")
+  notifications      Notification[]
+  notificationPrefs  NotificationPref[]
+  reports            Report[]          @relation("Reporter")
+  auditLogs          AuditLog[]
+  timerLogs          TimerLog[]
+
+  @@map("users")
+}
+
+model AuthIdentity {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  provider    String
+  providerUid String   @map("provider_uid")
+  email       String?
+  verified    Boolean  @default(false)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerUid])
+  @@map("auth_identities")
+}
+
+model Profile {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String   @unique @map("user_id") @db.Uuid
+  headline   String?
+  bio        String?
+  skills     String[] @default([])
+  links      Json     @default("{}")
+  visibility String   @default("public")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+}
+
+// ─── Organizations ──────────────────────────────────────────────
+
+model Organization {
+  id       String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name     String
+  logo     String?
+  domain   String?
+  verified Boolean @default(false)
+
+  sponsors Sponsor[]
+
+  @@map("organizations")
+}
+
+// ─── Events ─────────────────────────────────────────────────────
+
+enum EventType {
+  hackathon
+  conference
+  competition
+}
+
+enum EventStatus {
+  draft
+  open
+  live
+  grace_time
+  submissions_closed
+  judging
+  results
+  certificates
+  paused
+  cancelled
+}
+
+enum EventVisibility {
+  public
+  invite_only
+}
+
+model Event {
+  id                    String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerId               String          @map("owner_id") @db.Uuid
+  seriesId              String?         @map("series_id") @db.Uuid
+  name                  String
+  slug                  String          @unique
+  type                  EventType
+  status                EventStatus     @default(draft)
+  startsAt              DateTime?       @map("starts_at")
+  endsAt                DateTime?       @map("ends_at")
+  timezone              String          @default("UTC")
+  location              String?
+  lat                   Float?
+  lng                   Float?
+  hideAddress           Boolean         @default(false) @map("hide_address")
+  isOnline              Boolean         @default(false) @map("is_online")
+  visibility            EventVisibility @default(public)
+  capacity              Int?
+  ageGroup              String?         @map("age_group")
+  minAge                Int             @default(18) @map("min_age")
+  topics                String[]        @default([])
+  fields                String[]        @default([])
+  description           String?
+  coverImage            String?         @map("cover_image")
+  codeOfConduct         String?         @map("code_of_conduct")
+  leaderboardVisibility String          @default("hidden") @map("leaderboard_visibility")
+  feedbackAttribution   String          @default("anonymous") @map("feedback_attribution")
+  appealsEnabled        Boolean         @default(false) @map("appeals_enabled")
+  appealsWindowHours    Int             @default(48) @map("appeals_window_hours")
+  lateSubmissionsOk     Boolean         @default(false) @map("late_submissions_ok")
+  createdAt             DateTime        @default(now()) @map("created_at")
+  updatedAt             DateTime        @updatedAt @map("updated_at")
+
+  owner         User          @relation("EventOwner", fields: [ownerId], references: [id])
+  series        EventSeries?  @relation(fields: [seriesId], references: [id])
+  eventRoles    EventRole[]
+  deadlines     Deadline[]
+  timers        Timer[]
+  tracks        Track[]
+  rubrics       Rubric[]
+  teams         Team[]
+  submissions   Submission[]
+  results       Result[]
+  audienceVotes AudienceVote[]
+  talks         Talk[]
+  sponsors      Sponsor[]
+  sponsorshipRequests SponsorshipRequest[]
+  certificates  Certificate[]
+  announcements Announcement[]
+  questions     Question[]
+  mentorRequests MentorRequest[]
+  notifications Notification[]
+  reports       Report[]
+  auditLogs    AuditLog[]
+
+  @@map("events")
+}
+
+model EventSeries {
+  id      String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name    String
+  ownerId String @map("owner_id") @db.Uuid
+
+  events Event[]
+
+  @@map("event_series")
+}
+
+// ─── Event Roles ────────────────────────────────────────────────
+
+enum EventRoleType {
+  organizer
+  co_organizer
+  judge
+  mentor
+  participant
+  speaker
+  volunteer
+}
+
+enum EventRoleStatus {
+  applied
+  invited
+  accepted
+  rejected
+  waitlisted
+}
+
+model EventRole {
+  id        String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventId   String          @map("event_id") @db.Uuid
+  userId    String          @map("user_id") @db.Uuid
+  role      EventRoleType
+  status    EventRoleStatus @default(applied)
+  appliedAt DateTime        @default(now()) @map("applied_at")
+
+  event   Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tickets Ticket[]
+
+  @@unique([eventId, userId, role])
+  @@map("event_roles")
+}
+
+// ─── Deadlines & Timers ─────────────────────────────────────────
+
+enum DeadlineKind {
+  registration
+  team_lock
+  submission
+  judging
+}
+
+model Deadline {
+  id      String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventId String       @map("event_id") @db.Uuid
+  kind    DeadlineKind
+  at      DateTime
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, kind])
+  @@map("deadlines")
+}
+
+model Timer {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventId      String    @map("event_id") @db.Uuid
+  name         String    @default("Main")
+  endsAt       DateTime  @map("ends_at")
+  pausedAt     DateTime? @map("paused_at")
+  graceMinutes Int       @default(0) @map("grace_minutes")
+
+  event Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  logs  TimerLog[]
+
+  @@map("timers")
+}
+
+enum TimerAction {
+  start
+  pause
+  resume
+  grace
+  stop
+}
+
+model TimerLog {
+  id      String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  timerId String      @map("timer_id") @db.Uuid
+  actorId String      @map("actor_id") @db.Uuid
+  action  TimerAction
+  minutes Int?
+  reason  String?
+  at      DateTime    @default(now())
+
+  timer Timer @relation(fields: [timerId], references: [id], onDelete: Cascade)
+  actor User  @relation(fields: [actorId], references: [id])
+
+  @@map("timer_logs")
+}
+
+// ─── Tracks & Rubrics ───────────────────────────────────────────
+
+model Track {
+  id        String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventId   String  @map("event_id") @db.Uuid
+  name      String
+  prize     String?
+  sponsorId String? @map("sponsor_id") @db.Uuid
+  rubricId  String? @map("rubric_id") @db.Uuid
+
+  event            Event            @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  sponsor          Sponsor?         @relation(fields: [sponsorId], references: [id])
+  rubric           Rubric?          @relation(fields: [rubricId], references: [id])
+  submissionTracks SubmissionTrack[]
+  assignments      Assignment[]
+  comparisons      Comparison[]
+  results          Result[]
+  prizes           Prize[]
+
+  @@map("tracks")
+}
+
+model Rubric {
+  id       String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventId  String    @map("event_id") @db.Uuid
+  lockedAt DateTime? @map("locked_at")
+
+  event    Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  criteria Criterion[]
+  tracks   Track[]
+
+  @@map("rubrics")
+}
+
+model Criterion {
+  id        String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  rubricId  String  @map("rubric_id") @db.Uuid
+  name      String
+  weight    Int
+  min       Int     @default(1)
+  max       Int     @default(10)
+  description String?
+  isPrimary Boolean @default(false) @map("is_primary")
+
+  rubric Rubric  @relation(fields: [rubricId], references: [id], onDelete: Cascade)
+  scores Score[]
+
+  @@map("criteria")
+}
+
+// ─── Teams ──────────────────────────────────────────────────────
+
+model Team {
+  id        String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventId   String  @map("event_id") @db.Uuid
+  name      String
+  captainId String  @map("captain_id") @db.Uuid
+  locked    Boolean @default(false)
+
+  event       Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  captain     User         @relation("TeamCaptain", fields: [captainId], references: [id])
+  members     TeamMember[]
+  submissions Submission[]
+  mentorRequests MentorRequest[]
+  appeals     Appeal[]
+
+  @@map("teams")
+}
+
+model TeamMember {
+  id       String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  teamId   String   @map("team_id") @db.Uuid
+  userId   String   @map("user_id") @db.Uuid
+  joinedAt DateTime @default(now()) @map("joined_at")
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId])
+  @@map("team_members")
+}
+
+// ─── Submissions ────────────────────────────────────────────────
+
+enum SubmissionStage {
+  draft
+  submitted
+  shortlisted
+  finalist
+}
+
+model Submission {
+  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  teamId        String          @map("team_id") @db.Uuid
+  eventId       String          @map("event_id") @db.Uuid
+  title         String
+  description   String?
+  repoUrl       String?         @map("repo_url")
+  demoUrl       String?         @map("demo_url")
+  videoUrl      String?         @map("video_url")
+  submittedAt   DateTime?       @map("submitted_at")
+  isLate        Boolean         @default(false) @map("is_late")
+  stage         SubmissionStage @default(draft)
+  customAnswers Json            @default("{}") @map("custom_answers")
+  consentFlags  Json            @default("{}") @map("consent_flags")
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
+
+  team              Team              @relation(fields: [teamId], references: [id])
+  event             Event             @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  submissionTracks  SubmissionTrack[]
+  assignments       Assignment[]
+  conflicts         Conflict[]
+  results           Result[]
+  audienceVotes     AudienceVote[]
+
+  @@map("submissions")
+}
+
+model SubmissionTrack {
+  id           String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  submissionId String @map("submission_id") @db.Uuid
+  trackId      String @map("track_id") @db.Uuid
+
+  submission Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  track      Track      @relation(fields: [trackId], references: [id], onDelete: Cascade)
+
+  @@unique([submissionId, trackId])
+  @@map("submission_tracks")
+}
+
+// ─── Judging ────────────────────────────────────────────────────
+
+enum AssignmentStatus {
+  pending
+  done
+}
+
+model Assignment {
+  id           String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  judgeId      String           @map("judge_id") @db.Uuid
+  submissionId String           @map("submission_id") @db.Uuid
+  trackId      String           @map("track_id") @db.Uuid
+  status       AssignmentStatus @default(pending)
+
+  judge      User       @relation(fields: [judgeId], references: [id])
+  submission Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  track      Track      @relation(fields: [trackId], references: [id])
+  scores     Score[]
+  feedback   Feedback?
+
+  @@unique([judgeId, submissionId, trackId])
+  @@map("assignments")
+}
+
+enum ConflictSource {
+  declared
+  flagged
+  detected
+}
+
+model Conflict {
+  id           String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  judgeId      String         @map("judge_id") @db.Uuid
+  submissionId String?        @map("submission_id") @db.Uuid
+  userId       String?        @map("conflict_user_id") @db.Uuid
+  source       ConflictSource
+  reason       String?
+  decision     String?
+  createdAt    DateTime       @default(now()) @map("created_at")
+
+  judge      User        @relation("ConflictJudge", fields: [judgeId], references: [id])
+  submission Submission? @relation(fields: [submissionId], references: [id])
+
+  @@map("conflicts")
+}
+
+model Score {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  assignmentId String   @map("assignment_id") @db.Uuid
+  criterionId  String   @map("criterion_id") @db.Uuid
+  value        Int
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  assignment Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  criterion  Criterion  @relation(fields: [criterionId], references: [id])
+
+  @@unique([assignmentId, criterionId])
+  @@map("scores")
+}
+
+model Feedback {
+  id              String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  assignmentId    String @unique @map("assignment_id") @db.Uuid
+  teamVisibleText String @default("") @map("team_visible_text")
+  privateNote     String @default("") @map("private_note")
+
+  assignment Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+
+  @@map("feedbacks")
+}
+
+model Comparison {
+  id       String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  judgeId  String @map("judge_id") @db.Uuid
+  winnerId String @map("winner_id") @db.Uuid
+  loserId  String @map("loser_id") @db.Uuid
+  trackId  String @map("track_id") @db.Uuid
+
+  judge User  @relation("ComparisonJudge", fields: [judgeId], references: [id])
+  track Track @relation(fields: [trackId], references: [id])
+
+  @@map("comparisons")
+}
+
+// ─── Results ────────────────────────────────────────────────────
+
+model Result {
+  id              String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventId         String  @map("event_id") @db.Uuid
+  trackId         String  @map("track_id") @db.Uuid
+  submissionId    String  @map("submission_id") @db.Uuid
+  raw             Float?
+  normalized      Float?
+  rank            Int?
+  tieBreakNote    String? @map("tie_break_note")
+  overrideReason  String? @map("override_reason")
+
+  event      Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  track      Track      @relation(fields: [trackId], references: [id])
+  submission Submission @relation(fields: [submissionId], references: [id])
+  appeals    Appeal[]
+
+  @@unique([eventId, trackId, submissionId])
+  @@map("results")
+}
+
+enum PrizeFulfilment {
+  accepted
+  details_confirmed
+  shipped_or_paid
+  done
+}
+
+model Prize {
+  id                   String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  trackId              String          @map("track_id") @db.Uuid
+  place                Int
+  description          String?
+  winnerSubmissionId   String?         @map("winner_submission_id") @db.Uuid
+  acceptedAt           DateTime?       @map("accepted_at")
+  fulfilmentStatus     PrizeFulfilment? @map("fulfilment_status")
+  notAwarded           Boolean         @default(false) @map("not_awarded")
+
+  track Track @relation(fields: [trackId], references: [id], onDelete: Cascade)
+
+  @@map("prizes")
+}
+
+model Appeal {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  resultId  String   @map("result_id") @db.Uuid
+  teamId    String   @map("team_id") @db.Uuid
+  reason    String
+  decision  String?
+  decidedBy String?  @map("decided_by") @db.Uuid
+  at        DateTime @default(now())
+
+  result Result @relation(fields: [resultId], references: [id])
+  team   Team   @relation(fields: [teamId], references: [id])
+
+  @@map("appeals")
+}
+
+model AudienceVote {
+  id           String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventId      String @map("event_id") @db.Uuid
+  userId       String @map("user_id") @db.Uuid
+  submissionId String @map("submission_id") @db.Uuid
+
+  event      Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id])
+  submission Submission @relation(fields: [submissionId], references: [id])
+
+  @@unique([eventId, userId])
+  @@map("audience_votes")
+}
+
+// ─── Conferences (Talks) ────────────────────────────────────────
+
+enum TalkStatus {
+  submitted
+  accepted
+  rejected
+  waitlisted
+  confirmed
+}
+
+enum TalkFormat {
+  talk
+  workshop
+  panel
+}
+
+model Talk {
+  id       String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventId  String     @map("event_id") @db.Uuid
+  title    String
+  abstract String?
+  format   TalkFormat @default(talk)
+  trackId  String?    @map("track_id") @db.Uuid
+  status   TalkStatus @default(submitted)
+  room     String?
+  startsAt DateTime?  @map("starts_at")
+
+  event    Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  speakers TalkSpeaker[]
+
+  @@map("talks")
+}
+
+model TalkSpeaker {
+  id     String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  talkId String @map("talk_id") @db.Uuid
+  userId String @map("user_id") @db.Uuid
+
+  talk Talk @relation(fields: [talkId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([talkId, userId])
+  @@map("talk_speakers")
+}
+
+// ─── Sponsors ───────────────────────────────────────────────────
+
+model Sponsor {
+  id             String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  eventId        String @map("event_id") @db.Uuid
+  tier           String
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  event        Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  tracks       Track[]
+
+  @@map("sponsors")
+}
+
+model SponsorshipRequest {
+  id      String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventId String @map("event_id") @db.Uuid
+  orgName String @map("org_name")
+  contact String
+  tier    String
+  message String?
+  status  String @default("pending")
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@map("sponsorship_requests")
+}
+
+// ─── Certificates ───────────────────────────────────────────────
+
+enum CertificateKind {
+  organizing
+  judging
+  mentoring
+  participation
+  winner
+  speaking
+  volunteering
+}
+
+model Certificate {
+  id           String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String          @map("user_id") @db.Uuid
+  eventId      String          @map("event_id") @db.Uuid
+  kind         CertificateKind
+  trackId      String?         @map("track_id") @db.Uuid
+  place        Int?
+  issuedAt     DateTime        @default(now()) @map("issued_at")
+  revokedAt    DateTime?       @map("revoked_at")
+  revokeReason String?         @map("revoke_reason")
+
+  user  User  @relation(fields: [userId], references: [id])
+  event Event @relation(fields: [eventId], references: [id])
+
+  @@map("certificates")
+}
+
+// ─── Tickets ────────────────────────────────────────────────────
+
+model Ticket {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventRoleId String    @map("event_role_id") @db.Uuid
+  qrCode      String    @map("qr_code")
+  checkedInAt DateTime? @map("checked_in_at")
+
+  eventRole EventRole @relation(fields: [eventRoleId], references: [id], onDelete: Cascade)
+
+  @@map("tickets")
+}
+
+// ─── Communications ─────────────────────────────────────────────
+
+model Announcement {
+  id           String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventId      String  @map("event_id") @db.Uuid
+  authorId     String  @map("author_id") @db.Uuid
+  audienceRole String? @map("audience_role")
+  body         String
+  urgent       Boolean @default(false)
+  pinned       Boolean @default(false)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  event  Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  author User  @relation(fields: [authorId], references: [id])
+
+  @@map("announcements")
+}
+
+model Question {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventId   String   @map("event_id") @db.Uuid
+  authorId  String   @map("author_id") @db.Uuid
+  body      String
+  upvotes   Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  event   Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  author  User     @relation(fields: [authorId], references: [id])
+  answers Answer[]
+
+  @@map("questions")
+}
+
+model Answer {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  questionId String   @map("question_id") @db.Uuid
+  authorId   String   @map("author_id") @db.Uuid
+  body       String
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  author   User     @relation(fields: [authorId], references: [id])
+
+  @@map("answers")
+}
+
+model MentorRequest {
+  id       String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventId  String  @map("event_id") @db.Uuid
+  teamId   String  @map("team_id") @db.Uuid
+  topic    String
+  mentorId String? @map("mentor_id") @db.Uuid
+  status   String  @default("pending")
+
+  event  Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  team   Team  @relation(fields: [teamId], references: [id])
+  mentor User? @relation("MentorAssigned", fields: [mentorId], references: [id])
+
+  @@map("mentor_requests")
+}
+
+// ─── Notifications ──────────────────────────────────────────────
+
+model Notification {
+  id      String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId  String    @map("user_id") @db.Uuid
+  eventId String?   @map("event_id") @db.Uuid
+  type    String
+  title   String
+  body    String?
+  link    String?
+  readAt  DateTime? @map("read_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event Event? @relation(fields: [eventId], references: [id])
+
+  @@map("notifications")
+}
+
+model NotificationPref {
+  id      String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId  String  @map("user_id") @db.Uuid
+  type    String
+  channel String
+  muted   Boolean @default(false)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type, channel])
+  @@map("notification_prefs")
+}
+
+// ─── Moderation ─────────────────────────────────────────────────
+
+model Report {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reporterId String   @map("reporter_id") @db.Uuid
+  targetType String   @map("target_type")
+  targetId   String   @map("target_id") @db.Uuid
+  reason     String
+  status     String   @default("pending")
+  action     String?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  reporter User  @relation("Reporter", fields: [reporterId], references: [id])
+  event    Event? @relation(fields: [targetId], references: [id])
+
+  @@map("reports")
+}
+
+// ─── Audit Log ──────────────────────────────────────────────────
+
+model AuditLog {
+  id       String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actorId  String   @map("actor_id") @db.Uuid
+  eventId  String?  @map("event_id") @db.Uuid
+  entity   String
+  entityId String   @map("entity_id") @db.Uuid
+  action   String
+  before   Json?
+  after    Json?
+  at       DateTime @default(now())
+
+  actor User   @relation(fields: [actorId], references: [id])
+  event Event? @relation(fields: [eventId], references: [id])
+
+  @@map("audit_logs")
+}
