@@ -10,7 +10,7 @@ import { prisma } from "@panelist/db";
 export type EventState = { error?: string; success?: boolean };
 
 async function uniqueSlug(base: string): Promise<string> {
-  let slug = slugify(base);
+  const slug = slugify(base);
   let attempt = 0;
   while (true) {
     const candidate = attempt === 0 ? slug : `${slug}-${attempt}`;
