@@ -3,6 +3,10 @@
   "name": "panelist-web",
   "compatibility_date": "2024-09-23",
   "compatibility_flags": ["nodejs_compat"],
+  "routes": [
+    { "pattern": "panelist.app", "custom_domain": true },
+    { "pattern": "www.panelist.app", "custom_domain": true }
+  ],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
