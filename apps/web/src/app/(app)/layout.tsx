@@ -17,7 +17,7 @@ async function AppShell({ children }: { children: React.ReactNode }) {
     isAdmin = dbUser.isAdmin;
     headerUser = {
       email: user.email ?? "",
-      name: dbUser.name || user.user_metadata?.name,
+      name: dbUser.displayName || dbUser.name || user.user_metadata?.name,
       avatarUrl: dbUser.avatarUrl || user.user_metadata?.avatar_url,
       isAdmin,
     };
@@ -29,6 +29,24 @@ async function AppShell({ children }: { children: React.ReactNode }) {
       <main className="flex-1">
         <div className="mx-auto max-w-7xl px-4 py-6">{children}</div>
       </main>
+      <footer className="border-t bg-muted/40 mt-auto">
+        <div className="mx-auto max-w-7xl px-4 py-6">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
+            <div className="flex items-center gap-2">
+              <span className="font-semibold text-foreground">Panelist</span>
+              <span>&copy; {new Date().getFullYear()}</span>
+            </div>
+            <p className="text-center text-xs">
+              The easiest judging tool for hackathons, conferences, and competitions.
+            </p>
+            <div className="flex items-center gap-4 text-xs">
+              <a href="#" className="hover:text-foreground transition-colors">Privacy</a>
+              <a href="#" className="hover:text-foreground transition-colors">Terms</a>
+              <a href="#" className="hover:text-foreground transition-colors">Contact</a>
+            </div>
+          </div>
+        </div>
+      </footer>
     </RoleProvider>
   );
 }

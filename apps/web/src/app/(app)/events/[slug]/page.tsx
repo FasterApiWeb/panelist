@@ -61,7 +61,7 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
         {isOwner && (
           <div className="flex items-center gap-2">
             {event.status === "draft" && (
-              <DeleteEventButton eventId={event.id} />
+              <DeleteEventButton eventId={event.id} isOwner />
             )}
             <Button render={<Link href={`/events/${slug}/manage`} />}>
               Manage

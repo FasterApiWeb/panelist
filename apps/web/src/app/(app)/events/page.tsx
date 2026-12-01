@@ -105,7 +105,7 @@ function EventCard({ event, isOwner }: { event: EventData; isOwner: boolean }) {
       </Link>
       {isOwner && isDraft && (
         <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-          <DeleteEventButton eventId={event.id} compact />
+          <DeleteEventButton eventId={event.id} compact isOwner />
         </div>
       )}
     </div>

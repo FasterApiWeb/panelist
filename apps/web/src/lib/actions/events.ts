@@ -162,7 +162,7 @@ export async function deleteEvent(eventId: string): Promise<EventState> {
   });
 
   if (!event) return { error: "Event not found" };
-  if (event.ownerId !== dbUser.id) return { error: "Not authorized" };
+  if (event.ownerId !== dbUser.id && !dbUser.isAdmin) return { error: "Not authorized" };
   if (event.status !== "draft") return { error: "Only draft events can be deleted" };
 
   await prisma.auditLog.create({
@@ -184,4 +184,40 @@ export async function deleteEvent(eventId: string): Promise<EventState> {
   revalidatePath("/dashboard");
   revalidatePath("/events");
   redirect("/events");
+}
+
+export async function restoreEvent(eventId: string): Promise<EventState> {
+  const user = await requireUser();
+  const dbUser = await ensureDbUser(user);
+
+  if (!dbUser.isAdmin) return { error: "Not authorized" };
+
+  const event = await prisma.event.findUnique({
+    where: { id: eventId },
+    select: { id: true, name: true, deletedAt: true },
+  });
+
+  if (!event) return { error: "Event not found" };
+  if (!event.deletedAt) return { error: "Event is not deleted" };
+
+  await prisma.auditLog.create({
+    data: {
+      actorId: dbUser.id,
+      eventId: event.id,
+      entity: "event",
+      entityId: event.id,
+      action: "restored",
+      before: { deletedAt: event.deletedAt },
+    },
+  });
+
+  await prisma.event.update({
+    where: { id: event.id },
+    data: { deletedAt: null },
+  });
+
+  revalidatePath("/admin");
+  revalidatePath("/dashboard");
+  revalidatePath("/events");
+  return { success: true };
 }

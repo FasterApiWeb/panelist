@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 async function DashboardContent() {
   const user = await requireUser();
   const dbUser = await ensureDbUser(user);
-  const displayName = dbUser.name || user.user_metadata?.name || user.email;
+  const displayName = dbUser.displayName || dbUser.name || user.user_metadata?.name || user.email;
 
   const [organized, judged, participated, myEvents] = await Promise.all([
     prisma.eventRole.count({

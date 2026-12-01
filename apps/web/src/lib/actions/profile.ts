@@ -7,6 +7,7 @@ import { z } from "zod";
 
 const updateProfileSchema = z.object({
   name: z.string().min(1).max(100),
+  displayName: z.string().max(100).optional().or(z.literal("")),
   handle: z
     .string()
     .min(3)
@@ -37,6 +38,7 @@ export async function updateProfile(
 
   const raw = {
     name: formData.get("name") as string,
+    displayName: formData.get("displayName") as string,
     handle: formData.get("handle") as string,
     city: formData.get("city") as string,
     headline: formData.get("headline") as string,
@@ -56,7 +58,7 @@ export async function updateProfile(
     return { error: parsed.error.issues[0].message };
   }
 
-  const { name, handle, city, headline, bio, skills, links } = parsed.data;
+  const { name, displayName, handle, city, headline, bio, skills, links } = parsed.data;
 
   if (handle) {
     const existing = await prisma.user.findUnique({
@@ -72,6 +74,7 @@ export async function updateProfile(
     where: { id: authUser.id },
     data: {
       name,
+      displayName: displayName || null,
       handle: handle || null,
       city: city || null,
     },

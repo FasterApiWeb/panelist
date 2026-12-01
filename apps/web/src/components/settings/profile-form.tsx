@@ -17,6 +17,7 @@ import { updateProfile, type ProfileState } from "@/lib/actions/profile";
 interface ProfileFormProps {
   user: {
     name: string;
+    displayName: string;
     handle: string;
     email: string;
     city: string;
@@ -86,14 +87,27 @@ export function ProfileForm({ user }: ProfileFormProps) {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="name">Display Name</Label>
+            <Label htmlFor="name">Full Name</Label>
             <Input
               id="name"
               name="name"
               defaultValue={user.name}
-              placeholder="How you want to appear on Panelist"
+              placeholder="Your full legal name"
               required
             />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="displayName">Display Name</Label>
+            <Input
+              id="displayName"
+              name="displayName"
+              defaultValue={user.displayName}
+              placeholder="How you want to appear on Panelist (optional)"
+            />
+            <p className="text-xs text-muted-foreground">
+              If not set, your full name will be used
+            </p>
           </div>
 
           <div className="space-y-1.5">

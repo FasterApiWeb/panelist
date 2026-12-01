@@ -6,6 +6,7 @@ import { requireUser, ensureDbUser } from "@/lib/auth";
 import { prisma } from "@panelist/db";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { RestoreEventButton } from "@/components/events/restore-event-button";
 import {
   Card,
   CardContent,
@@ -131,9 +132,12 @@ async function AdminContent() {
                       {event.visibility === "public" ? "Public" : "Invite"}
                     </Badge>
                     {event.deletedAt && (
-                      <Badge variant="destructive" className="text-xs">
-                        Deleted
-                      </Badge>
+                      <>
+                        <Badge variant="destructive" className="text-xs">
+                          Deleted
+                        </Badge>
+                        <RestoreEventButton eventId={event.id} />
+                      </>
                     )}
                   </div>
                 </Link>

@@ -59,6 +59,7 @@ async function SettingsContent() {
           <ProfileForm
             user={{
               name: user.name ?? "",
+              displayName: user.displayName ?? "",
               handle: user.handle ?? "",
               email: user.email,
               city: user.city ?? "",

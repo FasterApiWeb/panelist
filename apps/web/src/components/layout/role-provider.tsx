@@ -6,13 +6,17 @@ import type { AppRole } from "@/lib/role";
 interface RoleCtx {
   role: AppRole;
   isAdmin: boolean;
+  adminEnabled: boolean;
   setRole: (r: AppRole) => void;
+  setAdminEnabled: (v: boolean) => void;
 }
 
 const RoleContext = createContext<RoleCtx>({
   role: "organizer",
   isAdmin: false,
+  adminEnabled: false,
   setRole: () => {},
+  setAdminEnabled: () => {},
 });
 
 export function useRole() {
@@ -29,6 +33,7 @@ export function RoleProvider({
   children: ReactNode;
 }) {
   const [role, setRoleState] = useState<AppRole>(initialRole);
+  const [adminEnabled, setAdminEnabledState] = useState(false);
 
   const setRole = useCallback((r: AppRole) => {
     setRoleState(r);
@@ -37,8 +42,12 @@ export function RoleProvider({
     } catch {}
   }, []);
 
+  const setAdminEnabled = useCallback((v: boolean) => {
+    setAdminEnabledState(v);
+  }, []);
+
   return (
-    <RoleContext.Provider value={{ role, isAdmin, setRole }}>
+    <RoleContext.Provider value={{ role, isAdmin, adminEnabled: isAdmin && adminEnabled, setRole, setAdminEnabled }}>
       {children}
     </RoleContext.Provider>
   );

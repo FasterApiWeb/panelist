@@ -13,8 +13,8 @@ export function RoleGate({
   adminOverride?: boolean;
   children: ReactNode;
 }) {
-  const { role, isAdmin } = useRole();
-  if (adminOverride && isAdmin) return <>{children}</>;
+  const { role, adminEnabled } = useRole();
+  if (adminOverride && adminEnabled) return <>{children}</>;
   if (allow.includes(role)) return <>{children}</>;
   return null;
 }

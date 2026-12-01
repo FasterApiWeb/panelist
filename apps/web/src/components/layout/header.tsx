@@ -28,9 +28,9 @@ interface HeaderProps {
 export function Header({ user }: HeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { role, isAdmin } = useRole();
+  const { role, isAdmin, adminEnabled, setAdminEnabled } = useRole();
 
-  const canCreate = role === "organizer" || isAdmin;
+  const canCreate = role === "organizer" || adminEnabled;
 
   async function handleSignOut() {
     const supabase = createClient();
@@ -74,7 +74,7 @@ export function Header({ user }: HeaderProps) {
               >
                 Settings
               </Link>
-              {user.isAdmin && (
+              {adminEnabled && (
                 <Link
                   href="/admin"
                   className={pathname === "/admin" ? "font-medium" : "text-muted-foreground hover:text-foreground"}
@@ -91,6 +91,22 @@ export function Header({ user }: HeaderProps) {
           {user ? (
             <>
               <RoleToggle />
+              {isAdmin && (
+                <button
+                  onClick={() => setAdminEnabled(!adminEnabled)}
+                  className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                    adminEnabled
+                      ? "border-destructive/50 bg-destructive/10 text-destructive"
+                      : "border-input bg-background text-muted-foreground hover:bg-accent"
+                  }`}
+                  title={adminEnabled ? "Disable admin mode" : "Enable admin mode"}
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  </svg>
+                  Admin
+                </button>
+              )}
               <DropdownMenu>
                 <DropdownMenuTrigger
                   render={
@@ -117,7 +133,7 @@ export function Header({ user }: HeaderProps) {
                   <DropdownMenuItem onClick={() => router.push("/settings")}>
                     Settings
                   </DropdownMenuItem>
-                  {user.isAdmin && (
+                  {adminEnabled && (
                     <DropdownMenuItem onClick={() => router.push("/admin")}>
                       Admin
                     </DropdownMenuItem>

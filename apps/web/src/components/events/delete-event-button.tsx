@@ -6,12 +6,12 @@ import { deleteEvent } from "@/lib/actions/events";
 import { useRole } from "@/components/layout/role-provider";
 import { toast } from "sonner";
 
-export function DeleteEventButton({ eventId, compact }: { eventId: string; compact?: boolean }) {
+export function DeleteEventButton({ eventId, compact, isOwner }: { eventId: string; compact?: boolean; isOwner?: boolean }) {
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const { role, isAdmin } = useRole();
+  const { role, adminEnabled } = useRole();
 
-  if (role !== "organizer" && !isAdmin) return null;
+  if (!isOwner && role !== "organizer" && !adminEnabled) return null;
 
   async function handleDelete() {
     setDeleting(true);
