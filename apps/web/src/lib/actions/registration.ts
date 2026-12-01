@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser, ensureDbUser } from "@/lib/auth";
+import { logAudit } from "./shared";
 import { prisma } from "@panelist/db";
 import type { EventRoleType, EventRoleStatus } from "@panelist/db";
 
@@ -66,15 +67,13 @@ export async function registerForEvent(
     data: { eventId, userId: dbUser.id, role: role as EventRoleType, status },
   });
 
-  await prisma.auditLog.create({
-    data: {
-      actorId: dbUser.id,
-      eventId,
-      entity: "event_role",
-      entityId: eventId,
-      action: "registered",
-      after: { role, status },
-    },
+  await logAudit({
+    actorId: dbUser.id,
+    eventId,
+    entity: "event_role",
+    entityId: eventId,
+    action: "registered",
+    after: { role, status },
   });
 
   revalidatePath(`/events/${event.slug}`);
@@ -110,16 +109,14 @@ export async function updateRoleStatus(
     data: { status: newStatus },
   });
 
-  await prisma.auditLog.create({
-    data: {
-      actorId: dbUser.id,
-      eventId: eventRole.eventId,
-      entity: "event_role",
-      entityId: eventRoleId,
-      action: "role_status_changed",
-      before: { status: eventRole.status },
-      after: { status: newStatus },
-    },
+  await logAudit({
+    actorId: dbUser.id,
+    eventId: eventRole.eventId,
+    entity: "event_role",
+    entityId: eventRoleId,
+    action: "role_status_changed",
+    before: { status: eventRole.status },
+    after: { status: newStatus },
   });
 
   revalidatePath(`/events/${eventRole.event.slug}/manage`);
@@ -171,15 +168,13 @@ export async function inviteToEvent(
     });
   }
 
-  await prisma.auditLog.create({
-    data: {
-      actorId: dbUser.id,
-      eventId,
-      entity: "event_role",
-      entityId: eventId,
-      action: "invited",
-      after: { email, role },
-    },
+  await logAudit({
+    actorId: dbUser.id,
+    eventId,
+    entity: "event_role",
+    entityId: eventId,
+    action: "invited",
+    after: { email, role },
   });
 
   revalidatePath(`/events/${event.slug}/manage`);

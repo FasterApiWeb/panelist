@@ -1,20 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
 import { requireUser, ensureDbUser } from "@/lib/auth";
+import { submissionSchema } from "@/lib/validation";
+import { logAudit } from "./shared";
 import { prisma } from "@panelist/db";
 
 type Result = { error?: string; success?: boolean; id?: string };
-
-const submissionSchema = z.object({
-  title: z.string().min(1).max(300),
-  description: z.string().max(5000).optional(),
-  repoUrl: z.string().url().or(z.literal("")).optional(),
-  demoUrl: z.string().url().or(z.literal("")).optional(),
-  videoUrl: z.string().url().or(z.literal("")).optional(),
-  trackIds: z.array(z.string().uuid()).min(1, "Select at least one track"),
-});
 
 export async function createSubmission(
   eventId: string,
@@ -79,15 +71,13 @@ export async function createSubmission(
     },
   });
 
-  await prisma.auditLog.create({
-    data: {
-      actorId: dbUser.id,
-      eventId,
-      entity: "submission",
-      entityId: submission.id,
-      action: "submitted",
-      after: { title: submission.title, isLate: submission.isLate },
-    },
+  await logAudit({
+    actorId: dbUser.id,
+    eventId,
+    entity: "submission",
+    entityId: submission.id,
+    action: "submitted",
+    after: { title: submission.title, isLate: submission.isLate },
   });
 
   revalidatePath(`/events/${event.slug}`);

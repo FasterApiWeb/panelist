@@ -2,25 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser, ensureDbUser } from "@/lib/auth";
+import { isValidTransition } from "@/lib/validation";
+import { logAudit } from "./shared";
 import { prisma } from "@panelist/db";
 import type { EventStatus } from "@panelist/db";
 
 type Result = { error?: string; success?: boolean };
-
-const VALID_TRANSITIONS: Record<string, string[]> = {
-  draft: ["open", "cancelled"],
-  open: ["live", "cancelled"],
-  live: ["paused", "grace_time", "submissions_closed"],
-  paused: ["live"],
-  grace_time: ["submissions_closed"],
-  submissions_closed: ["judging"],
-  judging: ["results"],
-  results: ["certificates"],
-};
-
-const PUBLISH_GUARDS: Record<string, string[]> = {
-  open: ["name", "startsAt", "tracks"],
-};
 
 async function getOrganizerEvent(eventId: string, userId: string) {
   const event = await prisma.event.findUnique({
@@ -46,8 +33,7 @@ export async function transitionEventStatus(
 
   if (!event) return { error: "Event not found or not authorized" };
 
-  const allowed = VALID_TRANSITIONS[event.status] || [];
-  if (!allowed.includes(targetStatus)) {
+  if (!isValidTransition(event.status, targetStatus)) {
     return { error: `Cannot move from "${event.status}" to "${targetStatus}"` };
   }
 
@@ -71,16 +57,14 @@ export async function transitionEventStatus(
     data: { status: targetStatus as EventStatus },
   });
 
-  await prisma.auditLog.create({
-    data: {
-      actorId: dbUser.id,
-      eventId: event.id,
-      entity: "event",
-      entityId: event.id,
-      action: "status_changed",
-      before: { status: previousStatus },
-      after: { status: targetStatus },
-    },
+  await logAudit({
+    actorId: dbUser.id,
+    eventId: event.id,
+    entity: "event",
+    entityId: event.id,
+    action: "status_changed",
+    before: { status: previousStatus },
+    after: { status: targetStatus },
   });
 
   revalidatePath(`/events/${event.slug}`);

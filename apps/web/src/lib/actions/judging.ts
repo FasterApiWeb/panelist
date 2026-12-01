@@ -2,16 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser, ensureDbUser } from "@/lib/auth";
+import { requireOrganizer, logAudit } from "./shared";
 import { prisma } from "@panelist/db";
 
 type Result = { error?: string; success?: boolean };
-
-async function requireOrganizer(eventId: string, userId: string) {
-  const role = await prisma.eventRole.findFirst({
-    where: { eventId, userId, role: { in: ["organizer", "co_organizer"] }, status: "accepted" },
-  });
-  return !!role;
-}
 
 export async function autoAssignJudges(eventId: string): Promise<Result> {
   const user = await requireUser();
@@ -92,15 +86,13 @@ export async function autoAssignJudges(eventId: string): Promise<Result> {
     await prisma.assignment.createMany({ data: assignments, skipDuplicates: true });
   }
 
-  await prisma.auditLog.create({
-    data: {
-      actorId: dbUser.id,
-      eventId,
-      entity: "assignment",
-      entityId: eventId,
-      action: "auto_assigned",
-      after: { count: assignments.length },
-    },
+  await logAudit({
+    actorId: dbUser.id,
+    eventId,
+    entity: "assignment",
+    entityId: eventId,
+    action: "auto_assigned",
+    after: { count: assignments.length },
   });
 
   revalidatePath(`/events/${event.slug}/manage`);
@@ -172,15 +164,13 @@ export async function scoreSubmission(
     });
   }
 
-  await prisma.auditLog.create({
-    data: {
-      actorId: dbUser.id,
-      eventId: assignment.submission.eventId,
-      entity: "score",
-      entityId: assignmentId,
-      action: "scored",
-      after: { scores },
-    },
+  await logAudit({
+    actorId: dbUser.id,
+    eventId: assignment.submission.eventId,
+    entity: "score",
+    entityId: assignmentId,
+    action: "scored",
+    after: { scores },
   });
 
   revalidatePath(`/events/${assignment.submission.event.slug}/manage`);
@@ -274,14 +264,12 @@ export async function finalizeResults(eventId: string): Promise<Result> {
     }
   }
 
-  await prisma.auditLog.create({
-    data: {
-      actorId: dbUser.id,
-      eventId,
-      entity: "result",
-      entityId: eventId,
-      action: "finalized",
-    },
+  await logAudit({
+    actorId: dbUser.id,
+    eventId,
+    entity: "result",
+    entityId: eventId,
+    action: "finalized",
   });
 
   revalidatePath(`/events/${event.slug}/manage`);

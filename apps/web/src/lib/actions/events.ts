@@ -2,65 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { z } from "zod";
 import { requireUser, ensureDbUser } from "@/lib/auth";
+import { createEventSchema, slugify } from "@/lib/validation";
+import { logAudit } from "./shared";
 import { prisma } from "@panelist/db";
 
 export type EventState = { error?: string; success?: boolean };
-
-const createEventSchema = z
-  .object({
-    name: z.string().min(1, "Event name is required").max(200),
-    type: z.enum(["hackathon", "conference", "competition"]),
-    description: z.string().optional(),
-    startsAt: z.string().optional(),
-    endsAt: z.string().optional(),
-    timezone: z.string().default("UTC"),
-    location: z.string().optional(),
-    zoomLink: z.string().url("Invalid URL for zoom link").or(z.literal("")).optional(),
-    parkingInfo: z.string().max(1000).optional(),
-    isOnline: z.boolean().default(false),
-    visibility: z.enum(["public", "invite_only"]).default("public"),
-    topics: z.array(z.string()).default([]),
-    fields: z.array(z.string()).default([]),
-  })
-  .refine(
-    (data) => {
-      if (data.startsAt) {
-        return new Date(data.startsAt) > new Date();
-      }
-      return true;
-    },
-    { message: "Start date must be in the future", path: ["startsAt"] }
-  )
-  .refine(
-    (data) => {
-      if (data.endsAt) {
-        return new Date(data.endsAt) > new Date();
-      }
-      return true;
-    },
-    { message: "End date must be in the future", path: ["endsAt"] }
-  )
-  .refine(
-    (data) => {
-      if (data.startsAt && data.endsAt) {
-        return new Date(data.endsAt) > new Date(data.startsAt);
-      }
-      return true;
-    },
-    { message: "End date must be after start date", path: ["endsAt"] }
-  );
-
-function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/[\s_]+/g, "-")
-    .replace(/-+/g, "-")
-    .trim()
-    .replace(/^-|-$/g, "");
-}
 
 async function uniqueSlug(base: string): Promise<string> {
   let slug = slugify(base);
@@ -136,15 +83,13 @@ export async function createEvent(
     },
   });
 
-  await prisma.auditLog.create({
-    data: {
-      actorId: dbUser.id,
-      eventId: event.id,
-      entity: "event",
-      entityId: event.id,
-      action: "created",
-      after: { name: event.name, type: event.type },
-    },
+  await logAudit({
+    actorId: dbUser.id,
+    eventId: event.id,
+    entity: "event",
+    entityId: event.id,
+    action: "created",
+    after: { name: event.name, type: event.type },
   });
 
   revalidatePath("/dashboard");
@@ -165,15 +110,13 @@ export async function deleteEvent(eventId: string): Promise<EventState> {
   if (event.ownerId !== dbUser.id && !dbUser.isAdmin) return { error: "Not authorized" };
   if (event.status !== "draft") return { error: "Only draft events can be deleted" };
 
-  await prisma.auditLog.create({
-    data: {
-      actorId: dbUser.id,
-      eventId: event.id,
-      entity: "event",
-      entityId: event.id,
-      action: "deleted",
-      before: { name: event.name },
-    },
+  await logAudit({
+    actorId: dbUser.id,
+    eventId: event.id,
+    entity: "event",
+    entityId: event.id,
+    action: "deleted",
+    before: { name: event.name },
   });
 
   await prisma.event.update({
@@ -200,15 +143,13 @@ export async function restoreEvent(eventId: string): Promise<EventState> {
   if (!event) return { error: "Event not found" };
   if (!event.deletedAt) return { error: "Event is not deleted" };
 
-  await prisma.auditLog.create({
-    data: {
-      actorId: dbUser.id,
-      eventId: event.id,
-      entity: "event",
-      entityId: event.id,
-      action: "restored",
-      before: { deletedAt: event.deletedAt },
-    },
+  await logAudit({
+    actorId: dbUser.id,
+    eventId: event.id,
+    entity: "event",
+    entityId: event.id,
+    action: "restored",
+    before: { deletedAt: event.deletedAt },
   });
 
   await prisma.event.update({

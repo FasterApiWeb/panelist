@@ -3,30 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@panelist/db";
 import { requireUser } from "@/lib/auth";
-import { z } from "zod";
-
-const updateProfileSchema = z.object({
-  name: z.string().min(1).max(100),
-  displayName: z.string().max(100).optional().or(z.literal("")),
-  handle: z
-    .string()
-    .min(3)
-    .max(30)
-    .regex(/^[a-zA-Z0-9_-]+$/, "Only letters, numbers, hyphens, and underscores")
-    .optional()
-    .or(z.literal("")),
-  city: z.string().max(100).optional().or(z.literal("")),
-  headline: z.string().max(160).optional().or(z.literal("")),
-  bio: z.string().max(2000).optional().or(z.literal("")),
-  skills: z.string().max(500).optional().or(z.literal("")),
-  links: z.object({
-    website: z.string().url().or(z.literal("")).optional(),
-    linkedin: z.string().url().or(z.literal("")).optional(),
-    github: z.string().url().or(z.literal("")).optional(),
-    twitter: z.string().url().or(z.literal("")).optional(),
-    orcid: z.string().url().or(z.literal("")).optional(),
-  }).optional(),
-});
+import { updateProfileSchema } from "@/lib/validation";
 
 export type ProfileState = { error?: string; success?: boolean };
 
