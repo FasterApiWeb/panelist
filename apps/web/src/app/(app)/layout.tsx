@@ -40,7 +40,7 @@ async function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
             <div className="flex items-center gap-2">
               <span className="font-semibold text-foreground">Panelist</span>
-              <span>&copy; {new Date().getFullYear()}</span>
+              <span>&copy; 2026</span>
             </div>
             <p className="text-center text-xs">
               The all-in-one platform for hackathons, conferences, and competitions.
