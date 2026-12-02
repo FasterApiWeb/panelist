@@ -22,6 +22,7 @@ import { SponsorManager } from "@/components/events/sponsor-manager";
 import { CertificateManager } from "@/components/events/certificate-manager";
 import { CheckinManager } from "@/components/events/checkin-manager";
 import { JudgingTab } from "./judging-tab";
+import { AppealManager } from "@/components/events/appeal-section";
 
 export const metadata: Metadata = {
   title: "Manage Event",
@@ -101,6 +102,20 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
 
   const editable = ["draft", "open"].includes(event.status);
 
+  const appeals = await prisma.appeal.findMany({
+    where: { result: { eventId: event.id } },
+    include: {
+      team: { select: { name: true } },
+      result: {
+        include: {
+          track: { select: { name: true } },
+          submission: { select: { title: true } },
+        },
+      },
+    },
+    orderBy: { at: "desc" },
+  });
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -156,6 +171,7 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
           <TabsTrigger value="checkin">Check-in</TabsTrigger>
           <TabsTrigger value="certificates">Certificates</TabsTrigger>
           <TabsTrigger value="judging">Judging</TabsTrigger>
+          <TabsTrigger value="appeals">Appeals</TabsTrigger>
           {event.type === "conference" && (
             <TabsTrigger value="talks">Talks</TabsTrigger>
           )}
@@ -354,6 +370,24 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
             submissions={event.submissions}
             judges={judges.filter((j) => j.status === "accepted")}
             resultCount={event._count.results}
+          />
+        </TabsContent>
+
+        <TabsContent value="appeals" className="pt-4">
+          <AppealManager
+            appeals={appeals.map((a) => ({
+              id: a.id,
+              reason: a.reason,
+              decision: a.decision,
+              at: a.at.toISOString(),
+              team: a.team,
+              result: {
+                id: a.result.id,
+                rank: a.result.rank,
+                track: a.result.track,
+                submission: a.result.submission,
+              },
+            }))}
           />
         </TabsContent>
 
