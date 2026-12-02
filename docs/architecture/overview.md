@@ -36,7 +36,7 @@ Browser → Vercel (serverless)
         Prisma → Supabase PostgreSQL
 ```
 
-Prisma connects directly to Supabase via `DATABASE_URL` in both local dev and production.
+Prisma connects to Supabase via `POSTGRES_URL` (connection pooler, used in production) or `DATABASE_URL` (direct connection, used in local dev).
 
 ## Auth Flow
 
@@ -106,7 +106,7 @@ The Prisma client uses a lazy proxy pattern for initialization:
 
 ```
 packages/db/src/index.ts
-  → Connects via DATABASE_URL using pg pool
+  → Connects via POSTGRES_URL (pooler) or DATABASE_URL (direct) using pg pool
   → Creates PrismaClient with @prisma/adapter-pg
   → Wraps in a Proxy for lazy initialization
 ```
