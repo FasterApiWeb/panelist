@@ -1,0 +1,31 @@
+import { test, expect } from "@playwright/test";
+
+test.describe("Homepage", () => {
+  test("renders hero section with title and CTAs", async ({ page }) => {
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", { name: /hackathons & conferences/i })
+    ).toBeVisible();
+    await expect(page.getByText(/get started free/i)).toBeVisible();
+    await expect(page.getByText(/browse events/i).first()).toBeVisible();
+  });
+
+  test("displays three value proposition cards", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByText("For Organizers")).toBeVisible();
+    await expect(page.getByText("For Judges")).toBeVisible();
+    await expect(page.getByText("For Participants")).toBeVisible();
+  });
+
+  test("Get started link navigates to signup", async ({ page }) => {
+    await page.goto("/");
+    await page.getByText(/get started free/i).click();
+    await expect(page).toHaveURL(/\/signup/);
+  });
+
+  test("Browse events link navigates to events page", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("a[href='/events']").first().click();
+    await expect(page).toHaveURL(/\/events/);
+  });
+});
