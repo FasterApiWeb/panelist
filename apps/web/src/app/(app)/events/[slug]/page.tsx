@@ -33,56 +33,22 @@ export const metadata: Metadata = {
 
 async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const user = await getUser();
 
-  const event = await prisma.event.findFirst({
-    where: { slug, deletedAt: null },
-    include: {
-      owner: { select: { name: true, handle: true } },
-      series: {
-        include: {
-          events: {
-            where: { deletedAt: null },
-            select: { id: true, name: true, slug: true },
-            orderBy: { startsAt: "desc" },
-            take: 10,
+  const [user, event] = await Promise.all([
+    getUser(),
+    prisma.event.findFirst({
+      where: { slug, deletedAt: null },
+      include: {
+        owner: { select: { name: true, handle: true } },
+        tracks: true,
+        _count: {
+          select: {
+            eventRoles: { where: { role: "participant", status: "accepted" } },
           },
         },
       },
-      tracks: true,
-      teams: {
-        include: {
-          members: {
-            include: {
-              user: { select: { id: true, name: true, email: true } },
-            },
-          },
-        },
-      },
-      announcements: {
-        where: { pinned: true },
-        include: { author: { select: { name: true } } },
-        orderBy: { createdAt: "desc" },
-        take: 5,
-      },
-      questions: {
-        include: {
-          author: { select: { id: true, name: true } },
-          answers: {
-            include: { author: { select: { name: true } } },
-            orderBy: { createdAt: "asc" },
-          },
-        },
-        orderBy: { upvotes: "desc" },
-        take: 20,
-      },
-      _count: {
-        select: {
-          eventRoles: { where: { role: "participant", status: "accepted" } },
-        },
-      },
-    },
-  });
+    }),
+  ]);
 
   if (!event) notFound();
 
@@ -95,13 +61,6 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
     : [];
 
   const userRole = userRoles[0] ?? null;
-
-  const waitlistedCount = event.capacity
-    ? await prisma.eventRole.count({
-        where: { eventId: event.id, role: "participant", status: "waitlisted" },
-      })
-    : 0;
-
   const isOrganizer =
     userRole?.role === "organizer" || userRole?.role === "co_organizer";
   const isParticipant =
@@ -111,11 +70,70 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
   const isMentor =
     userRoles.some((r) => r.role === "mentor" && r.status === "accepted");
 
-  const userTeam = isParticipant
-    ? await prisma.team.findFirst({
+  const seriesPromise = event.seriesId
+    ? prisma.eventSeries.findUnique({
+        where: { id: event.seriesId },
+        include: {
+          events: {
+            where: { deletedAt: null },
+            select: { id: true, name: true, slug: true },
+            orderBy: { startsAt: "desc" },
+            take: 10,
+          },
+        },
+      })
+    : null;
+
+  const teamQuery = {
+    where: { eventId: event.id },
+    include: {
+      members: {
+        include: {
+          user: { select: { id: true, name: true, email: true } as const },
+        },
+      },
+    },
+  } as const;
+
+  const teamsPromise = isParticipant || isOrganizer
+    ? prisma.team.findMany(teamQuery)
+    : prisma.team.findMany({ ...teamQuery, take: 0 });
+
+  const announcementsPromise = prisma.announcement.findMany({
+    where: { eventId: event.id, pinned: true },
+    include: { author: { select: { name: true } } },
+    orderBy: { createdAt: "desc" },
+    take: 5,
+  });
+
+  const questionQuery = {
+    where: { eventId: event.id },
+    include: {
+      author: { select: { id: true, name: true } as const },
+      answers: {
+        include: { author: { select: { name: true } as const } },
+        orderBy: { createdAt: "asc" as const },
+      },
+    },
+    orderBy: { upvotes: "desc" as const },
+    take: 20,
+  } as const;
+
+  const questionsPromise = user
+    ? prisma.question.findMany(questionQuery)
+    : prisma.question.findMany({ ...questionQuery, take: 0 });
+
+  const waitlistedPromise = event.capacity
+    ? prisma.eventRole.count({
+        where: { eventId: event.id, role: "participant", status: "waitlisted" },
+      })
+    : Promise.resolve(0);
+
+  const userTeamPromise = isParticipant && user
+    ? prisma.team.findFirst({
         where: {
           eventId: event.id,
-          members: { some: { userId: user!.id } },
+          members: { some: { userId: user.id } },
         },
         include: {
           members: {
@@ -127,16 +145,25 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
       })
     : null;
 
-  const userSubmission =
-    userTeam
-      ? await prisma.submission.findFirst({
-          where: { teamId: userTeam.id, eventId: event.id },
-        })
-      : null;
+  const [series, teams, announcements, questions, waitlistedCount, userTeam] =
+    await Promise.all([
+      seriesPromise,
+      teamsPromise,
+      announcementsPromise,
+      questionsPromise,
+      waitlistedPromise,
+      userTeamPromise,
+    ]);
 
-  const judgeAssignments = isJudge
+  const userSubmission = userTeam
+    ? await prisma.submission.findFirst({
+        where: { teamId: userTeam.id, eventId: event.id },
+      })
+    : null;
+
+  const judgeAssignments = isJudge && user
     ? await prisma.assignment.findMany({
-        where: { judgeId: user!.id },
+        where: { judgeId: user.id },
         include: {
           submission: {
             include: { team: { select: { name: true } } },
@@ -153,52 +180,48 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
       })
     : [];
 
-  const mentorRequestQuery = {
-    where: {
-      eventId: event.id,
-      ...(isParticipant && !isMentor && !isOrganizer && userTeam
-        ? { teamId: userTeam.id }
-        : {}),
-    },
-    include: {
-      team: { select: { name: true } },
-      mentor: { select: { name: true } },
-    },
-  } as const;
-
-  const mentorRequests =
-    isParticipant || isMentor || isOrganizer
-      ? await prisma.mentorRequest.findMany(mentorRequestQuery)
-      : [];
+  const mentorRequests = isParticipant || isMentor || isOrganizer
+    ? await prisma.mentorRequest.findMany({
+        where: {
+          eventId: event.id,
+          ...(isParticipant && !isMentor && !isOrganizer && userTeam
+            ? { teamId: userTeam.id }
+            : {}),
+        },
+        include: {
+          team: { select: { name: true } },
+          mentor: { select: { name: true } },
+        },
+      })
+    : [];
 
   const votingOpen = ["judging", "live"].includes(event.status);
 
-  const votingQuery = {
-    where: { eventId: event.id, stage: "submitted" as const },
-    include: {
-      team: { select: { name: true } },
-      _count: { select: { audienceVotes: true } },
-    },
-  } as const;
-
   const votingSubmissions = votingOpen
-    ? await prisma.submission.findMany(votingQuery)
+    ? await prisma.submission.findMany({
+        where: { eventId: event.id, stage: "submitted" as const },
+        include: {
+          team: { select: { name: true } },
+          _count: { select: { audienceVotes: true } },
+        },
+      })
     : [];
 
-  const userVote =
-    votingOpen && user
-      ? await prisma.audienceVote.findUnique({
-          where: { eventId_userId: { eventId: event.id, userId: user.id } },
-        })
-      : null;
+  const userVote = votingOpen && user
+    ? await prisma.audienceVote.findUnique({
+        where: { eventId_userId: { eventId: event.id, userId: user.id } },
+      })
+    : null;
 
-  const comparisonData = isJudge && ["judging", "live"].includes(event.status)
+  const comparisonData = isJudge && user && ["judging", "live"].includes(event.status)
     ? await Promise.all(
         event.tracks.map(async (t) => {
-          const pair = await getComparisonPair(event.id, t.id, user!.id);
-          const completedCount = await prisma.comparison.count({
-            where: { judgeId: user!.id, trackId: t.id },
-          });
+          const [pair, completedCount] = await Promise.all([
+            getComparisonPair(event.id, t.id, user.id),
+            prisma.comparison.count({
+              where: { judgeId: user.id, trackId: t.id },
+            }),
+          ]);
           return { trackId: t.id, trackName: t.name, pair, completedCount };
         })
       )
@@ -297,15 +320,15 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
         )}
       </div>
 
-      {event.series && (
+      {series && (
         <Card>
           <CardHeader>
-            <CardTitle>Part of: {event.series.name}</CardTitle>
+            <CardTitle>Part of: {series.name}</CardTitle>
             <CardDescription>Other events in this series</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex flex-wrap gap-2">
-              {event.series.events
+              {series.events
                 .filter((e) => e.id !== event.id)
                 .map((e) => (
                   <Badge key={e.id} variant="secondary" className="text-sm">
@@ -314,7 +337,7 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
                     </Link>
                   </Badge>
                 ))}
-              {event.series.events.filter((e) => e.id !== event.id).length === 0 && (
+              {series.events.filter((e) => e.id !== event.id).length === 0 && (
                 <p className="text-sm text-muted-foreground">
                   No other events in this series yet.
                 </p>
@@ -450,7 +473,7 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
         <>
           <TeamSection
             eventId={event.id}
-            teams={event.teams.map((t) => ({
+            teams={teams.map((t) => ({
               id: t.id,
               name: t.name,
               captainId: t.captainId,
@@ -576,7 +599,7 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
         />
       )}
 
-      {votingOpen && votingSubmissions.length > 0 && userRole && (
+      {["judging", "live"].includes(event.status) && votingSubmissions.length > 0 && userRole && (
         <AudienceVoting
           eventId={event.id}
           slug={slug}
@@ -595,13 +618,13 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
         <SubmitTalkForm eventId={event.id} />
       )}
 
-      {event.announcements.length > 0 && (
+      {announcements.length > 0 && (
         <Card>
           <CardHeader>
             <CardTitle>Announcements</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            {event.announcements.map((a) => (
+            {announcements.map((a) => (
               <div
                 key={a.id}
                 className={`rounded border px-4 py-3 ${a.urgent ? "border-destructive bg-destructive/5" : ""}`}
@@ -619,7 +642,7 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
       {userRole && (
         <QASection
           eventId={event.id}
-          questions={event.questions.map((q) => ({
+          questions={questions.map((q) => ({
             id: q.id,
             body: q.body,
             upvotes: q.upvotes,
