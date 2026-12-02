@@ -5,57 +5,118 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { createSubmission } from "@/lib/actions/submissions";
+import { createSubmission, updateSubmission } from "@/lib/actions/submissions";
 
 type TrackOption = { id: string; name: string };
+
+type ExistingSubmission = {
+  id: string;
+  title: string;
+  description: string | null;
+  repoUrl: string | null;
+  demoUrl: string | null;
+  videoUrl: string | null;
+  stage: string;
+  isLate: boolean;
+  submittedAt: Date | null;
+};
 
 export function SubmissionForm({
   eventId,
   tracks,
-  hasSubmission,
+  submission,
+  editable,
 }: {
   eventId: string;
   tracks: TrackOption[];
-  hasSubmission: boolean;
+  submission: ExistingSubmission | null;
+  editable: boolean;
 }) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [selectedTracks, setSelectedTracks] = useState<string[]>(
     tracks.length === 1 ? [tracks[0].id] : []
   );
   const router = useRouter();
 
-  if (hasSubmission) {
+  if (success) {
     return (
       <Card>
-        <CardContent className="py-6 text-center text-sm text-muted-foreground">
-          Your team has already submitted a project.
+        <CardContent className="py-6 text-center">
+          <p className="text-green-600 font-medium">
+            {submission ? "Submission updated!" : "Submission received!"}
+          </p>
         </CardContent>
       </Card>
     );
   }
 
-  if (success) {
+  if (submission && !editing) {
     return (
       <Card>
-        <CardContent className="py-6 text-center">
-          <p className="text-green-600 font-medium">Submission received!</p>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <CardTitle>Your Submission</CardTitle>
+            <div className="flex items-center gap-2">
+              <Badge variant="outline" className="capitalize">{submission.stage}</Badge>
+              {submission.isLate && <Badge variant="destructive">Late</Badge>}
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div>
+            <p className="font-medium">{submission.title}</p>
+            {submission.description && (
+              <p className="text-sm text-muted-foreground mt-1 whitespace-pre-wrap">
+                {submission.description}
+              </p>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-4 text-sm">
+            {submission.repoUrl && (
+              <a href={submission.repoUrl} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">
+                Repository
+              </a>
+            )}
+            {submission.demoUrl && (
+              <a href={submission.demoUrl} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">
+                Demo
+              </a>
+            )}
+            {submission.videoUrl && (
+              <a href={submission.videoUrl} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">
+                Video
+              </a>
+            )}
+          </div>
+          {editable && (
+            <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
+              Edit Submission
+            </Button>
+          )}
         </CardContent>
       </Card>
     );
   }
 
   function handleSubmit(formData: FormData) {
-    selectedTracks.forEach((id) => formData.append("trackIds", id));
+    if (!submission) {
+      selectedTracks.forEach((id) => formData.append("trackIds", id));
+    }
     setError(null);
     startTransition(async () => {
-      const result = await createSubmission(eventId, formData);
+      const result = submission
+        ? await updateSubmission(submission.id, formData)
+        : await createSubmission(eventId, formData);
       if (result.error) setError(result.error);
       else {
         setSuccess(true);
+        setEditing(false);
         router.refresh();
       }
     });
@@ -64,37 +125,69 @@ export function SubmissionForm({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Submit Your Project</CardTitle>
-        <CardDescription>Fill in your project details</CardDescription>
+        <CardTitle>{submission ? "Edit Submission" : "Submit Your Project"}</CardTitle>
+        <CardDescription>
+          {submission ? "Update your project details" : "Fill in your project details"}
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <form action={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="subTitle">Project Title</Label>
-            <Input id="subTitle" name="title" required placeholder="My Awesome Project" />
+            <Input
+              id="subTitle"
+              name="title"
+              required
+              placeholder="My Awesome Project"
+              defaultValue={submission?.title ?? ""}
+            />
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="subDesc">Description</Label>
-            <Textarea id="subDesc" name="description" rows={3} placeholder="What does your project do?" />
+            <Textarea
+              id="subDesc"
+              name="description"
+              rows={3}
+              placeholder="What does your project do?"
+              defaultValue={submission?.description ?? ""}
+            />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label htmlFor="repoUrl">Repo URL</Label>
-              <Input id="repoUrl" name="repoUrl" type="url" placeholder="https://github.com/..." />
+              <Input
+                id="repoUrl"
+                name="repoUrl"
+                type="url"
+                placeholder="https://github.com/..."
+                defaultValue={submission?.repoUrl ?? ""}
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="demoUrl">Demo URL</Label>
-              <Input id="demoUrl" name="demoUrl" type="url" placeholder="https://..." />
+              <Input
+                id="demoUrl"
+                name="demoUrl"
+                type="url"
+                placeholder="https://..."
+                defaultValue={submission?.demoUrl ?? ""}
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="videoUrl">Video URL</Label>
-              <Input id="videoUrl" name="videoUrl" type="url" placeholder="https://youtube.com/..." />
+              <Input
+                id="videoUrl"
+                name="videoUrl"
+                type="url"
+                placeholder="https://youtube.com/..."
+                defaultValue={submission?.videoUrl ?? ""}
+              />
             </div>
           </div>
 
-          {tracks.length > 1 && (
+          {!submission && tracks.length > 1 && (
             <div className="space-y-2">
               <Label>Tracks</Label>
               <div className="flex flex-wrap gap-2">
@@ -128,9 +221,23 @@ export function SubmissionForm({
 
           {error && <p className="text-sm text-destructive">{error}</p>}
 
-          <Button type="submit" disabled={isPending || selectedTracks.length === 0}>
-            {isPending ? "Submitting..." : "Submit Project"}
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              type="submit"
+              disabled={isPending || (!submission && selectedTracks.length === 0)}
+            >
+              {isPending
+                ? "Saving..."
+                : submission
+                  ? "Update Submission"
+                  : "Submit Project"}
+            </Button>
+            {submission && (
+              <Button type="button" variant="ghost" onClick={() => setEditing(false)}>
+                Cancel
+              </Button>
+            )}
+          </div>
         </form>
       </CardContent>
     </Card>

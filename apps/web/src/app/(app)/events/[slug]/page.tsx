@@ -309,14 +309,28 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
             isParticipant
           />
 
-          {userTeam &&
-            ["live", "grace_time"].includes(event.status) && (
-              <SubmissionForm
-                eventId={event.id}
-                tracks={event.tracks.map((t) => ({ id: t.id, name: t.name }))}
-                hasSubmission={!!userSubmission}
-              />
-            )}
+          {userTeam && (
+            <SubmissionForm
+              eventId={event.id}
+              tracks={event.tracks.map((t) => ({ id: t.id, name: t.name }))}
+              submission={
+                userSubmission
+                  ? {
+                      id: userSubmission.id,
+                      title: userSubmission.title,
+                      description: userSubmission.description,
+                      repoUrl: userSubmission.repoUrl,
+                      demoUrl: userSubmission.demoUrl,
+                      videoUrl: userSubmission.videoUrl,
+                      stage: userSubmission.stage,
+                      isLate: userSubmission.isLate,
+                      submittedAt: userSubmission.submittedAt,
+                    }
+                  : null
+              }
+              editable={["live", "grace_time"].includes(event.status)}
+            />
+          )}
         </>
       )}
 
