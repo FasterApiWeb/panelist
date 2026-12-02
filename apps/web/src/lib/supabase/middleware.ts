@@ -39,7 +39,11 @@ export async function updateSession(request: NextRequest) {
     request.nextUrl.pathname.startsWith("/events") ||
     request.nextUrl.pathname.startsWith("/u/") ||
     request.nextUrl.pathname.startsWith("/verify") ||
-    request.nextUrl.pathname.startsWith("/api/");
+    request.nextUrl.pathname.startsWith("/api/") ||
+    request.nextUrl.pathname.startsWith("/about") ||
+    request.nextUrl.pathname.startsWith("/privacy") ||
+    request.nextUrl.pathname.startsWith("/terms") ||
+    request.nextUrl.pathname.startsWith("/contact");
 
   if (!user && !isAuthRoute && !isPublicRoute) {
     const url = request.nextUrl.clone();

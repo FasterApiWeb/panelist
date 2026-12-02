@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { connection } from "next/server";
 import { Header } from "@/components/layout/header";
 import { RoleProvider } from "@/components/layout/role-provider";
@@ -42,12 +43,13 @@ async function AppShell({ children }: { children: React.ReactNode }) {
               <span>&copy; {new Date().getFullYear()}</span>
             </div>
             <p className="text-center text-xs">
-              The easiest judging tool for hackathons, conferences, and competitions.
+              The all-in-one platform for hackathons, conferences, and competitions.
             </p>
             <div className="flex items-center gap-4 text-xs">
-              <a href="#" className="hover:text-foreground transition-colors">Privacy</a>
-              <a href="#" className="hover:text-foreground transition-colors">Terms</a>
-              <a href="#" className="hover:text-foreground transition-colors">Contact</a>
+              <Link href="/about" className="hover:text-foreground transition-colors">About</Link>
+              <Link href="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
+              <Link href="/terms" className="hover:text-foreground transition-colors">Terms</Link>
+              <Link href="/contact" className="hover:text-foreground transition-colors">Contact</Link>
             </div>
           </div>
         </div>
