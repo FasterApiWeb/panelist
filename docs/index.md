@@ -2,9 +2,9 @@
 
 **The judging platform for hackathons, conferences, and competitions.**
 
-Panelist is a platform (think levels.fyi for hackathons) where organizers run events end to end, participants register and submit projects, judges score with rubrics, and everyone builds a verified public profile. Every role — organizer, judge, participant, mentor, speaker — lives under a single account.
+Panelist is an all-in-one platform where organizers run events end to end, participants register and submit projects, judges score with rubrics, and everyone builds a verified public profile. Every role — organizer, judge, participant, mentor, speaker — lives under a single account.
 
-[Live App](https://web.panelist.workers.dev){ .md-button .md-button--primary }
+[Live App](https://panelist-web.vercel.app){ .md-button .md-button--primary }
 [Source Code](https://github.com/EshwarCVS/panelist){ .md-button }
 
 ---
@@ -46,8 +46,7 @@ Panelist is a platform (think levels.fyi for hackathons) where organizers run ev
 | Auth | [Supabase Auth](https://supabase.com/auth) (magic link + OAuth) |
 | Database | PostgreSQL ([Supabase](https://supabase.com)) |
 | ORM | [Prisma](https://www.prisma.io) |
-| Hosting | [Cloudflare Workers](https://workers.cloudflare.com) via [OpenNext](https://opennext.js.org) |
-| DB Proxy | [Cloudflare Hyperdrive](https://developers.cloudflare.com/hyperdrive) |
+| Hosting | [Vercel](https://vercel.com) |
 | Monorepo | npm workspaces |
 | Testing | [Vitest](https://vitest.dev) |
 | CI/CD | GitHub Actions |

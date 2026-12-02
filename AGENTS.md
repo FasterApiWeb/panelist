@@ -9,7 +9,7 @@ Rules for AI agents (Claude Code, Copilot, Cursor, etc.) working in this reposit
 
 - **Never commit or push** `Panelist_PRD.md`, `.env.local`, `packages/db/.env`, or any file containing secrets.
 - **Never add** `export const dynamic` or `export const revalidate` route segment config — this project uses `cacheComponents: true` which is incompatible with those.
-- `.open-next/cloudflare/next-env.mjs` bundles `DATABASE_URL` into Worker code at build time — never log or expose build output.
+- `DATABASE_URL` is set as a Vercel environment variable — never log or expose it in build output.
 
 ## Framework — Next.js 16
 
@@ -68,11 +68,10 @@ Always return `ActionResult<T>` type from `shared.ts`.
 
 ## Deployment
 
-- Target: **Cloudflare Workers** (not Pages) at `https://web.panelist.workers.dev`
-- Adapter: `@opennextjs/cloudflare`
-- Build: `npm run build` from root, `npm run build:cloudflare` from `apps/web/`
-- Database: Supabase PostgreSQL via Hyperdrive (production) or direct connection (local dev)
+- Target: **Vercel** at `https://panelist-web.vercel.app`
+- Build: `npm run build` from `apps/web/`
+- Database: Supabase PostgreSQL via direct connection (`DATABASE_URL` env var)
 - Auth: Supabase Auth with magic link + Google + GitHub OAuth
-- CI/CD: GitHub Actions — lint, test, build, deploy on push to `master`
-- Node 22 required for deploy job (wrangler >= 22.12.0)
-- See [Deployment Guide](docs/guides/deployment.md) for secrets and Hyperdrive setup.
+- CI/CD: Vercel auto-deploys on push to `master`; GitHub Actions for lint, test, build checks
+- Prisma: `packages/db` has a `postinstall` script that runs `prisma generate` — required because Vercel's npm blocks `@prisma/client`'s own postinstall
+- See [Deployment Guide](docs/guides/deployment.md) for secrets and environment setup.

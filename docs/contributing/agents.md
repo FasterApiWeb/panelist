@@ -29,4 +29,4 @@ This page is for AI coding agents (Claude Code, Copilot, Cursor, etc.) working i
 | Forgetting `deletedAt: null` in queries | Always add for `Event` queries |
 | Using Radix API for shadcn components | shadcn v4 uses Base UI |
 | Running `prisma db push` from root | Must run from `packages/db/` |
-| Using Node 20 for `wrangler deploy` | Requires Node >= 22.12 |
+| Missing Prisma types on Vercel | `packages/db` has `postinstall: prisma generate` |

@@ -4,7 +4,7 @@
 
 | Pattern | Use |
 |---------|-----|
-| `master` | Production branch, auto-deploys to Cloudflare |
+| `master` | Production branch, auto-deploys to Vercel |
 | `feat/<name>` | New feature (e.g., `feat/team-formation`) |
 | `fix/<name>` | Bug fix (e.g., `fix/login-redirect`) |
 | `docs/<name>` | Documentation only |

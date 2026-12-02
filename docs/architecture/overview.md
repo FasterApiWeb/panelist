@@ -9,8 +9,7 @@
 | Auth | Supabase Auth | Magic link + Google/GitHub OAuth, zero custom auth code |
 | Database | PostgreSQL (Supabase) | Relational model fits event/role/submission domain |
 | ORM | Prisma | Type-safe queries, schema-as-code, easy migrations |
-| Hosting | Cloudflare Workers + Hyperdrive | Edge deployment, TCP pooling to Supabase |
-| Adapter | @opennextjs/cloudflare | Bridges Next.js to Cloudflare Workers runtime |
+| Hosting | Vercel | Serverless deployment with auto-scaling |
 | Testing | Vitest | Fast, ESM-native, works with our validation layer |
 
 ## Monorepo Layout
@@ -30,15 +29,14 @@ Packages are linked via npm workspaces. Import paths:
 ## Request Flow
 
 ```
-Browser → Cloudflare Workers (edge)
+Browser → Vercel (serverless)
             ↓
         Next.js App Router (server components)
             ↓
-        Prisma → Hyperdrive (TCP proxy) → Supabase PostgreSQL
+        Prisma → Supabase PostgreSQL
 ```
 
-For local dev, Prisma connects directly to Supabase via `DATABASE_URL`.
-In production, the Cloudflare Worker uses Hyperdrive for connection pooling.
+Prisma connects directly to Supabase via `DATABASE_URL` in both local dev and production.
 
 ## Auth Flow
 
@@ -102,16 +100,15 @@ This app uses `cacheComponents: true` which enables PPR.
 - Wrap every page that calls `cookies()`, `params`, or Prisma in `<Suspense>`
 - Dev-mode `Date.now()` warnings are expected and informational
 
-## Database Client (Cloudflare Workers)
+## Database Client
 
-The Prisma client uses a lazy proxy pattern because Cloudflare bindings aren't available at module load time:
+The Prisma client uses a lazy proxy pattern for initialization:
 
 ```
 packages/db/src/index.ts
-  → Checks for Hyperdrive binding (Cloudflare Workers)
-  → Falls back to DATABASE_URL (local dev)
+  → Connects via DATABASE_URL using pg pool
   → Creates PrismaClient with @prisma/adapter-pg
   → Wraps in a Proxy for lazy initialization
 ```
 
-See [Deployment](../guides/deployment.md) for the Hyperdrive configuration.
+See [Deployment](../guides/deployment.md) for environment setup.

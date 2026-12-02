@@ -1,124 +1,74 @@
 # Deployment
 
-Panelist deploys to **Cloudflare Workers** using the **@opennextjs/cloudflare** adapter, with **Cloudflare Hyperdrive** for database connection pooling to **Supabase PostgreSQL**.
+Panelist deploys to **Vercel** with **Supabase PostgreSQL** as the database.
 
 ## Architecture
 
 ```mermaid
 graph LR
-    Browser -->|HTTPS| CF[Cloudflare Workers]
-    CF -->|TCP proxy| HD[Hyperdrive]
-    HD -->|PostgreSQL| SB[Supabase]
+    Browser -->|HTTPS| V[Vercel]
+    V -->|PostgreSQL| SB[Supabase]
 ```
 
 | Component | Purpose |
 |-----------|---------|
-| [Cloudflare Workers](https://workers.cloudflare.com) | Edge compute runtime |
-| [Hyperdrive](https://developers.cloudflare.com/hyperdrive) | TCP connection pooling proxy |
-| [@opennextjs/cloudflare](https://opennext.js.org) | Adapts Next.js output for Workers |
+| [Vercel](https://vercel.com) | Hosting and serverless functions |
 | [Supabase](https://supabase.com) | PostgreSQL database + Auth |
-
-## Worker Configuration
-
-The Worker is configured in `apps/web/wrangler.jsonc`:
-
-```jsonc
-{
-  "name": "web",
-  "compatibility_flags": ["nodejs_compat"],
-  "hyperdrive": [{
-    "binding": "HYPERDRIVE",
-    "id": "<your-hyperdrive-config-id>"
-  }],
-  "assets": {
-    "directory": ".open-next/assets",
-    "binding": "ASSETS"
-  },
-  "main": ".open-next/worker.js"
-}
-```
-
-The Worker deploys to `https://web.panelist.workers.dev`.
 
 ## CI/CD Pipeline
 
-GitHub Actions runs on every push to `master`:
+Vercel auto-deploys on every push to `master`. GitHub Actions also runs lint, test, and build checks.
 
 ```mermaid
 graph LR
-    A[Lint & Typecheck] --> C[Build]
-    B[Test] --> C
-    C --> D[Deploy to Cloudflare]
+    A[Push to master] --> B[Vercel Build]
+    A --> C[GitHub Actions]
+    C --> D[Lint & Typecheck]
+    C --> E[Test]
+    B --> F[Deploy to Production]
 ```
 
-| Job | Node | Purpose |
-|-----|------|---------|
-| Lint & Type Check | 20 | ESLint + `tsc --noEmit` |
-| Test | 20 | Vitest (47 tests) |
-| Build | 20 | Next.js production build |
-| Deploy | 22 | `wrangler deploy` (requires Node >= 22.12) |
+## Required Environment Variables
 
-Deploy runs only on pushes to `master` (not PRs).
+Configure these in **Vercel → Project Settings → Environment Variables**:
 
-## Required Secrets
-
-Configure these in **GitHub → Settings → Secrets and variables → Actions**:
-
-| Secret | Where to find it |
-|--------|-----------------|
+| Variable | Where to find it |
+|----------|-----------------|
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase dashboard → Settings → API → Project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase dashboard → Settings → API → anon public key |
 | `DATABASE_URL` | Supabase dashboard → Settings → Database → Connection string |
-| `CLOUDFLARE_API_TOKEN` | Cloudflare dashboard → My Profile → API Tokens → Create Token → "Edit Cloudflare Workers" template |
-| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare dashboard → Workers & Pages → Account ID (right sidebar) |
 
 !!! warning "Security"
     Never commit `.env.local` or `packages/db/.env` to git. The `.gitignore` already excludes them.
 
 ## Manual Deploy
 
-To deploy from your local machine:
+Vercel handles deploys automatically via GitHub integration. To trigger a manual redeploy, push to `master` or use the Vercel dashboard.
+
+For local builds:
 
 ```bash
-# Requires Node >= 22
-nvm use 22
-
-# Build the Worker
 cd apps/web
-npm run build:cloudflare
-
-# Deploy
-npx wrangler deploy
+npm run build
 ```
-
-## Hyperdrive Setup
-
-Hyperdrive acts as a TCP proxy between the Worker and Supabase, providing connection pooling at the edge.
-
-To create a Hyperdrive configuration:
-
-```bash
-npx wrangler hyperdrive create panelist-db \
-  --connection-string="postgresql://user:pass@host:5432/postgres"
-```
-
-Then add the returned config ID to `wrangler.jsonc`.
 
 ## Database Client
 
 The Prisma client in `packages/db/src/index.ts` uses a lazy proxy pattern:
 
-1. At module load time, a `Proxy` is created (Cloudflare bindings aren't available yet)
-2. On first database access, the proxy initializes the real `PrismaClient`
-3. In Workers: connects via Hyperdrive binding
-4. In local dev: connects directly via `DATABASE_URL`
+1. At module load time, a `Proxy` is created
+2. On first database access, the proxy initializes the real `PrismaClient` with a `pg` pool
+3. Connects directly via `DATABASE_URL` environment variable
+
+## Prisma on Vercel
+
+Vercel's npm `allowScripts` blocks `@prisma/client`'s postinstall script. The `packages/db/package.json` includes an explicit `"postinstall": "prisma generate"` to ensure types are generated during the build.
 
 ## Local Development vs Production
 
 | Concern | Local | Production |
 |---------|-------|-----------|
-| Runtime | Node.js | Cloudflare Workers (workerd) |
-| DB connection | Direct `DATABASE_URL` | Hyperdrive TCP proxy |
+| Runtime | Node.js | Vercel Serverless Functions |
+| DB connection | Direct `DATABASE_URL` | Direct `DATABASE_URL` |
 | Auth | Supabase (same) | Supabase (same) |
-| Assets | Dev server | Cloudflare CDN |
-| Node version | >= 20 | >= 22 (for wrangler) |
+| Assets | Dev server | Vercel CDN |

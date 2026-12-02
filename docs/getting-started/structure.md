@@ -20,7 +20,6 @@ panelist/
 │   │       ├── supabase/        # Supabase client setup
 │   │       ├── validation.ts    # Zod schemas
 │   │       └── auth.ts          # Auth helpers
-│   ├── wrangler.jsonc           # Cloudflare Workers config
 │   └── vitest.config.mts        # Test config
 ├── packages/
 │   ├── db/                      # Prisma schema & client
@@ -48,4 +47,4 @@ Packages are linked via npm workspaces:
 | `apps/web/src/lib/role-server.ts` | Server-only role helpers (reads cookies) |
 | `apps/web/src/components/layout/role-provider.tsx` | Client-side role context |
 | `packages/db/prisma/schema.prisma` | Complete data model |
-| `packages/db/src/index.ts` | Prisma client with Hyperdrive/lazy proxy |
+| `packages/db/src/index.ts` | Prisma client with lazy proxy |
