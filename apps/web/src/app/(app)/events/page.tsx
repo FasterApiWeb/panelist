@@ -14,9 +14,12 @@ import {
 } from "@/components/ui/card";
 import { DeleteEventButton } from "@/components/events/delete-event-button";
 import { RoleGate } from "@/components/layout/role-gate";
+import { EventFilters } from "@/components/events/event-filters";
+import { connection } from "next/server";
 
 export const metadata: Metadata = {
   title: "Events",
+  description: "Browse and manage hackathons, conferences, and competitions on Panelist.",
 };
 
 const eventSelect = {
@@ -112,12 +115,30 @@ function EventCard({ event, isOwner }: { event: EventData; isOwner: boolean }) {
   );
 }
 
-async function EventsList() {
+async function EventsList({
+  q,
+  type,
+  status,
+}: {
+  q?: string;
+  type?: string;
+  status?: string;
+}) {
+  await connection();
   const user = await getUser();
   const activeRole = await getActiveRole();
   let myEvents: EventData[] = [];
   let dbUserId: string | null = null;
   let isAdmin = false;
+
+  const searchFilter = q
+    ? { name: { contains: q, mode: "insensitive" as const } }
+    : {};
+  const typeFilter =
+    type && type !== "all" ? { type: type as "hackathon" | "conference" | "competition" } : {};
+  const statusFilter =
+    status && status !== "all" ? { status: status as "draft" | "open" | "live" | "judging" | "results" | "certificates" } : {};
+  const filters = { ...searchFilter, ...typeFilter, ...statusFilter };
 
   if (user) {
     const dbUser = await ensureDbUser(user);
@@ -127,6 +148,7 @@ async function EventsList() {
       where: {
         deletedAt: null,
         eventRoles: { some: { userId: dbUser.id, role: "organizer", status: "accepted" } },
+        ...filters,
       },
       select: eventSelect,
       orderBy: { createdAt: "desc" },
@@ -137,6 +159,7 @@ async function EventsList() {
     where: {
       deletedAt: null,
       visibility: "public",
+      ...filters,
       ...(myEvents.length > 0
         ? { id: { notIn: myEvents.map((e) => e.id) } }
         : {}),
@@ -214,7 +237,13 @@ async function EventsList() {
   );
 }
 
-export default function EventsPage() {
+export default async function EventsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; type?: string; status?: string }>;
+}) {
+  const { q, type, status } = await searchParams;
+
   return (
     <div className="space-y-6">
       <div>
@@ -223,14 +252,18 @@ export default function EventsPage() {
           Browse hackathons, conferences, and competitions
         </p>
       </div>
+      <Suspense fallback={null}>
+        <EventFilters />
+      </Suspense>
       <Suspense
+        key={`${q}-${type}-${status}`}
         fallback={
           <div className="py-8 text-center text-muted-foreground">
             Loading events...
           </div>
         }
       >
-        <EventsList />
+        <EventsList q={q} type={type} status={status} />
       </Suspense>
     </div>
   );

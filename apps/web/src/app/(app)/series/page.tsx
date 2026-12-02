@@ -6,6 +6,7 @@ import { SeriesManager } from "@/components/events/series-manager";
 
 export const metadata: Metadata = {
   title: "Event Series",
+  description: "Create and manage recurring event series that group related hackathons and competitions.",
 };
 
 async function SeriesContent() {

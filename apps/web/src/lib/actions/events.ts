@@ -162,3 +162,115 @@ export async function restoreEvent(eventId: string): Promise<EventState> {
   revalidatePath("/events");
   return { success: true };
 }
+
+export async function duplicateEvent(eventId: string): Promise<EventState> {
+  const user = await requireUser();
+  const dbUser = await ensureDbUser(user);
+
+  const source = await prisma.event.findUnique({
+    where: { id: eventId, deletedAt: null },
+    include: {
+      tracks: true,
+      rubrics: { include: { criteria: true } },
+    },
+  });
+
+  if (!source) return { error: "Event not found" };
+
+  const isOrganizer = await prisma.eventRole.findFirst({
+    where: {
+      eventId: source.id,
+      userId: dbUser.id,
+      role: "organizer",
+      status: "accepted",
+    },
+  });
+  if (!isOrganizer && source.ownerId !== dbUser.id && !dbUser.isAdmin) {
+    return { error: "Not authorized" };
+  }
+
+  const slug = await uniqueSlug(`${source.name} Copy`);
+
+  const clone = await prisma.event.create({
+    data: {
+      ownerId: dbUser.id,
+      name: `${source.name} (Copy)`,
+      slug,
+      type: source.type,
+      status: "draft",
+      description: source.description,
+      timezone: source.timezone,
+      location: source.location,
+      zoomLink: source.zoomLink,
+      parkingInfo: source.parkingInfo,
+      isOnline: source.isOnline,
+      visibility: source.visibility,
+      capacity: source.capacity,
+      ageGroup: source.ageGroup,
+      minAge: source.minAge,
+      topics: source.topics,
+      fields: source.fields,
+      coverImage: source.coverImage,
+      codeOfConduct: source.codeOfConduct,
+      leaderboardVisibility: source.leaderboardVisibility,
+      feedbackAttribution: source.feedbackAttribution,
+      appealsEnabled: source.appealsEnabled,
+      appealsWindowHours: source.appealsWindowHours,
+      lateSubmissionsOk: source.lateSubmissionsOk,
+    },
+  });
+
+  await prisma.eventRole.create({
+    data: {
+      eventId: clone.id,
+      userId: dbUser.id,
+      role: "organizer",
+      status: "accepted",
+    },
+  });
+
+  const rubricIdMap = new Map<string, string>();
+
+  for (const rubric of source.rubrics) {
+    const newRubric = await prisma.rubric.create({
+      data: {
+        eventId: clone.id,
+        criteria: {
+          create: rubric.criteria.map((c) => ({
+            name: c.name,
+            weight: c.weight,
+            min: c.min,
+            max: c.max,
+            description: c.description,
+            isPrimary: c.isPrimary,
+          })),
+        },
+      },
+    });
+    rubricIdMap.set(rubric.id, newRubric.id);
+  }
+
+  for (const track of source.tracks) {
+    await prisma.track.create({
+      data: {
+        eventId: clone.id,
+        name: track.name,
+        prize: track.prize,
+        rubricId: track.rubricId ? rubricIdMap.get(track.rubricId) ?? null : null,
+      },
+    });
+  }
+
+  await logAudit({
+    actorId: dbUser.id,
+    eventId: clone.id,
+    entity: "event",
+    entityId: clone.id,
+    action: "created",
+    after: { name: clone.name, duplicatedFrom: source.id },
+  });
+
+  revalidatePath("/dashboard");
+  revalidatePath("/events");
+  redirect(`/events/${slug}`);
+}

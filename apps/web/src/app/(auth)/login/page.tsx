@@ -4,6 +4,7 @@ import { LoginForm } from "@/components/auth/login-form";
 
 export const metadata: Metadata = {
   title: "Sign in",
+  description: "Sign in to Panelist with magic link, Google, or GitHub.",
 };
 
 export default function LoginPage() {

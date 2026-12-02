@@ -4,6 +4,7 @@ import { SignupForm } from "@/components/auth/signup-form";
 
 export const metadata: Metadata = {
   title: "Sign up",
+  description: "Create your free Panelist account to organize, judge, or participate in events.",
 };
 
 export default function SignupPage() {

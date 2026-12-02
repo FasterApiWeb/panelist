@@ -6,6 +6,7 @@ import { OrgManager } from "@/components/events/org-manager";
 
 export const metadata: Metadata = {
   title: "Organizations",
+  description: "Manage your organizations and sponsorship activities on Panelist.",
 };
 
 async function OrganizationsContent() {

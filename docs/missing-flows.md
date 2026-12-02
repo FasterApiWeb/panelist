@@ -6,16 +6,17 @@ This document lists areas where contributors can make an impact. Features are gr
 
 These are small, well-scoped tasks ideal for first-time contributors:
 
-- [ ] Add `packages/db/.env.example` with placeholder DATABASE_URL
+- [x] Add `packages/db/.env.example` with placeholder DATABASE_URL
 - [ ] Add loading skeletons to event list and event detail pages
 - [ ] Add `aria-label` attributes to icon-only buttons across the app
-- [ ] Add meta descriptions to all pages for SEO
-- [ ] Add favicon and Open Graph images
+- [x] Add meta descriptions to all pages for SEO
+- [x] Add favicon and Open Graph images
 - [ ] Improve mobile responsiveness on event manage tabs
 
 ## Testing
 
-- [ ] Add unit tests for remaining server actions (events, scoring, certificates, timers)
+- [x] Add unit tests for events server actions (delete, restore)
+- [ ] Add unit tests for remaining server actions (scoring, certificates, timers)
 - [ ] Add E2E tests for authenticated flows (requires test user setup)
 - [ ] Add E2E tests for event creation and management workflow
 - [ ] Add E2E tests for judging and scoring flow
@@ -25,20 +26,20 @@ These are small, well-scoped tasks ideal for first-time contributors:
 
 - [ ] Add Husky + lint-staged for pre-commit hooks
 - [ ] Add Commitlint for conventional commit enforcement
-- [ ] Set up Renovate or Dependabot for dependency updates
+- [x] Set up Dependabot for dependency updates
 - [ ] Add Docker Compose for local development (PostgreSQL + app)
-- [ ] Add database seed script for demo/development data
+- [x] Add database seed script for demo/development data
 - [ ] Add Storybook for UI component documentation
 
 ## Features — Medium
 
 - [ ] Email notifications (digest of in-app notifications)
 - [ ] Webhook support for event lifecycle changes
-- [ ] Export event data as CSV/Excel (participants, scores, results)
+- [x] Export event data as CSV (participants, scores, results)
 - [ ] Bulk judge assignment (auto-distribute submissions)
-- [ ] Event duplication (clone an event as a template)
+- [x] Event duplication (clone an event as a template)
 - [ ] Dark mode toggle persistence across devices (currently cookie-based)
-- [ ] Search and filter on events listing page
+- [x] Search and filter on events listing page
 - [ ] Pagination for large event lists
 
 ## Features — Large

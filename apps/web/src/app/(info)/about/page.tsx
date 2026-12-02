@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "About",
+  description: "Learn about Panelist — the all-in-one platform for hackathons, conferences, and competitions.",
 };
 
 export default function AboutPage() {

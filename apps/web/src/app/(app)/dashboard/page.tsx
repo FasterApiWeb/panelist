@@ -15,6 +15,7 @@ import {
 
 export const metadata: Metadata = {
   title: "Dashboard",
+  description: "Your Panelist dashboard — upcoming events, recent activity, and quick actions.",
 };
 
 async function DashboardContent() {

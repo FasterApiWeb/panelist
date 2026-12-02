@@ -17,6 +17,7 @@ import {
 
 export const metadata: Metadata = {
   title: "Admin",
+  description: "Admin panel for managing users, events, and platform-wide settings.",
 };
 
 async function AdminContent() {

@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata: Metadata = {
   title: "Contact",
+  description: "Get in touch with the Panelist team for support, partnerships, or feedback.",
 };
 
 export default function ContactPage() {

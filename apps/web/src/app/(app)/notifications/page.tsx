@@ -7,6 +7,7 @@ import { NotificationList } from "@/components/notifications/notification-list";
 
 export const metadata: Metadata = {
   title: "Notifications",
+  description: "View your notifications for event updates, announcements, and activity.",
 };
 
 async function NotificationsContent() {

@@ -8,6 +8,7 @@ import { ConnectedAccounts } from "@/components/settings/connected-accounts";
 
 export const metadata: Metadata = {
   title: "Settings",
+  description: "Manage your Panelist profile, account settings, and notification preferences.",
 };
 
 async function SettingsContent() {
