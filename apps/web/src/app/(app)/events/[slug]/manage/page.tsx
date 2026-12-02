@@ -19,6 +19,7 @@ import { TimerManager } from "@/components/events/timer-manager";
 import { AnnouncementManager } from "@/components/events/announcement-manager";
 import { TalkManager } from "@/components/events/talk-manager";
 import { SponsorManager } from "@/components/events/sponsor-manager";
+import { CertificateManager } from "@/components/events/certificate-manager";
 import { JudgingTab } from "./judging-tab";
 
 export const metadata: Metadata = {
@@ -55,6 +56,10 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
         include: { organization: { select: { name: true } } },
       },
       sponsorshipRequests: true,
+      certificates: {
+        include: { user: { select: { name: true } } },
+        orderBy: { issuedAt: "desc" },
+      },
       eventRoles: {
         include: { user: { select: { id: true, name: true, email: true } } },
       },
@@ -144,6 +149,7 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
           <TabsTrigger value="announcements">Announcements</TabsTrigger>
           <TabsTrigger value="timers">Timers</TabsTrigger>
           <TabsTrigger value="sponsors">Sponsors</TabsTrigger>
+          <TabsTrigger value="certificates">Certificates</TabsTrigger>
           <TabsTrigger value="judging">Judging</TabsTrigger>
           {event.type === "conference" && (
             <TabsTrigger value="talks">Talks</TabsTrigger>
@@ -301,6 +307,20 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
               tier: r.tier,
               message: r.message,
               status: r.status,
+            }))}
+          />
+        </TabsContent>
+
+        <TabsContent value="certificates" className="pt-4">
+          <CertificateManager
+            eventId={event.id}
+            certificates={event.certificates.map((c) => ({
+              id: c.id,
+              kind: c.kind,
+              place: c.place,
+              issuedAt: c.issuedAt.toISOString(),
+              revokedAt: c.revokedAt?.toISOString() ?? null,
+              user: { name: c.user.name },
             }))}
           />
         </TabsContent>
