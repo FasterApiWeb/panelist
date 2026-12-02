@@ -16,6 +16,8 @@ import { MentorRequestForm, MentorQueue } from "@/components/events/mentor-secti
 import { AudienceVoting } from "@/components/events/audience-vote";
 import { SubmitTalkForm } from "@/components/events/submit-talk";
 import { ComparisonJudging } from "@/components/events/comparison-judging";
+import { Leaderboard } from "@/components/events/leaderboard";
+import { AppealForm } from "@/components/events/appeal-section";
 import { getComparisonPair } from "@/lib/actions/comparisons";
 import {
   Card,
@@ -201,6 +203,47 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
         })
       )
     : [];
+
+  const eventResults = ["results", "certificates"].includes(event.status)
+    ? await prisma.result.findMany({
+        where: { eventId: event.id },
+        include: {
+          track: { select: { name: true } },
+          submission: {
+            select: {
+              title: true,
+              team: { select: { name: true } },
+            },
+          },
+        },
+        orderBy: { rank: "asc" },
+      })
+    : [];
+
+  const teamResultWithAppeal =
+    isParticipant && userTeam && event.status === "results"
+      ? await prisma.result.findFirst({
+          where: {
+            eventId: event.id,
+            submission: { teamId: userTeam.id },
+          },
+          include: {
+            appeals: {
+              where: { teamId: userTeam.id },
+              include: {
+                team: { select: { name: true } },
+                result: {
+                  include: {
+                    track: { select: { name: true } },
+                    submission: { select: { title: true } },
+                  },
+                },
+              },
+              take: 1,
+            },
+          },
+        })
+      : null;
 
   const formattedAssignments = judgeAssignments.map((a) => ({
     id: a.id,
@@ -493,6 +536,44 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
             />
           ))}
         </div>
+      )}
+
+      {eventResults.length > 0 && (
+        <Leaderboard
+          results={eventResults.map((r) => ({
+            id: r.id,
+            rank: r.rank,
+            raw: r.raw,
+            normalized: r.normalized,
+            overrideReason: r.overrideReason,
+            track: r.track,
+            submission: r.submission,
+          }))}
+          showScores={isOrganizer || isJudge}
+        />
+      )}
+
+      {teamResultWithAppeal && (
+        <AppealForm
+          resultId={teamResultWithAppeal.id}
+          existingAppeal={
+            teamResultWithAppeal.appeals[0]
+              ? {
+                  id: teamResultWithAppeal.appeals[0].id,
+                  reason: teamResultWithAppeal.appeals[0].reason,
+                  decision: teamResultWithAppeal.appeals[0].decision,
+                  at: teamResultWithAppeal.appeals[0].at.toISOString(),
+                  team: teamResultWithAppeal.appeals[0].team,
+                  result: {
+                    id: teamResultWithAppeal.appeals[0].result.id,
+                    rank: teamResultWithAppeal.appeals[0].result.rank,
+                    track: teamResultWithAppeal.appeals[0].result.track,
+                    submission: teamResultWithAppeal.appeals[0].result.submission,
+                  },
+                }
+              : null
+          }
+        />
       )}
 
       {votingOpen && votingSubmissions.length > 0 && userRole && (
