@@ -25,63 +25,60 @@ async function AdminContent() {
 
   if (!dbUser.isAdmin) redirect("/dashboard");
 
-  const eventsQuery = prisma.event.findMany({
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        type: true,
-        status: true,
-        visibility: true,
-        startsAt: true,
-        deletedAt: true,
-        createdAt: true,
-        owner: { select: { name: true, email: true } },
-        _count: {
-          select: {
-            eventRoles: true,
-            submissions: true,
-          },
-        },
-      },
-      orderBy: { createdAt: "desc" },
-      take: 50,
-    } as const);
-
-  const usersQuery = prisma.user.findMany({
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        handle: true,
-        isAdmin: true,
-        createdAt: true,
-        _count: {
-          select: {
-            eventRoles: true,
-            ownedEvents: true,
-          },
-        },
-      },
-      orderBy: { createdAt: "desc" },
-      take: 50,
-    } as const);
-
-  const reportsQuery = prisma.report.findMany({
-      include: {
-        reporter: { select: { name: true, email: true } },
-      },
-      orderBy: { createdAt: "desc" },
-      take: 50,
-    } as const);
-
-  const [userCount, eventCount, events, users, reports] = await Promise.all([
+  const [userCount, eventCount] = await Promise.all([
     prisma.user.count(),
     prisma.event.count(),
-    eventsQuery,
-    usersQuery,
-    reportsQuery,
   ]);
+
+  const events = await prisma.event.findMany({
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      type: true,
+      status: true,
+      visibility: true,
+      startsAt: true,
+      deletedAt: true,
+      createdAt: true,
+      owner: { select: { name: true, email: true } },
+      _count: {
+        select: {
+          eventRoles: true,
+          submissions: true,
+        },
+      },
+    },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+  });
+
+  const users = await prisma.user.findMany({
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      handle: true,
+      isAdmin: true,
+      createdAt: true,
+      _count: {
+        select: {
+          eventRoles: true,
+          ownedEvents: true,
+        },
+      },
+    },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+  });
+
+  const reports = await prisma.report.findMany({
+    include: {
+      reporter: { select: { name: true, email: true } },
+    },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+  });
 
   return (
     <div className="space-y-6">
