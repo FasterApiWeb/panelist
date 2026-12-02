@@ -20,6 +20,7 @@ import { AnnouncementManager } from "@/components/events/announcement-manager";
 import { TalkManager } from "@/components/events/talk-manager";
 import { SponsorManager } from "@/components/events/sponsor-manager";
 import { CertificateManager } from "@/components/events/certificate-manager";
+import { CheckinManager } from "@/components/events/checkin-manager";
 import { JudgingTab } from "./judging-tab";
 
 export const metadata: Metadata = {
@@ -61,7 +62,10 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
         orderBy: { issuedAt: "desc" },
       },
       eventRoles: {
-        include: { user: { select: { id: true, name: true, email: true } } },
+        include: {
+          user: { select: { id: true, name: true, email: true } },
+          tickets: true,
+        },
       },
       submissions: {
         include: {
@@ -149,6 +153,7 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
           <TabsTrigger value="announcements">Announcements</TabsTrigger>
           <TabsTrigger value="timers">Timers</TabsTrigger>
           <TabsTrigger value="sponsors">Sponsors</TabsTrigger>
+          <TabsTrigger value="checkin">Check-in</TabsTrigger>
           <TabsTrigger value="certificates">Certificates</TabsTrigger>
           <TabsTrigger value="judging">Judging</TabsTrigger>
           {event.type === "conference" && (
@@ -289,6 +294,23 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
               pausedAt: t.pausedAt?.toISOString() ?? null,
               graceMinutes: t.graceMinutes,
             }))}
+          />
+        </TabsContent>
+
+        <TabsContent value="checkin" className="pt-4">
+          <CheckinManager
+            eventId={event.id}
+            tickets={event.eventRoles
+              .flatMap((r) =>
+                r.tickets.map((t) => ({
+                  id: t.id,
+                  qrCode: t.qrCode,
+                  checkedInAt: t.checkedInAt?.toISOString() ?? null,
+                  user: { name: r.user.name },
+                  role: r.role,
+                }))
+              )}
+            totalAccepted={event.eventRoles.filter((r) => r.status === "accepted").length}
           />
         </TabsContent>
 
