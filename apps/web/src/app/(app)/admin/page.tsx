@@ -6,6 +6,7 @@ import { requireUser, ensureDbUser } from "@/lib/auth";
 import { prisma } from "@panelist/db";
 import { Badge } from "@/components/ui/badge";
 import { RestoreEventButton } from "@/components/events/restore-event-button";
+import { ReportManager } from "@/components/admin/report-manager";
 import {
   Card,
   CardContent,
@@ -24,7 +25,7 @@ async function AdminContent() {
 
   if (!dbUser.isAdmin) redirect("/dashboard");
 
-  const [userCount, eventCount, events, users] = await Promise.all([
+  const [userCount, eventCount, events, users, reports] = await Promise.all([
     prisma.user.count(),
     prisma.event.count(),
     prisma.event.findMany({
@@ -63,6 +64,13 @@ async function AdminContent() {
             ownedEvents: true,
           },
         },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+    }),
+    prisma.report.findMany({
+      include: {
+        reporter: { select: { name: true, email: true } },
       },
       orderBy: { createdAt: "desc" },
       take: 50,
@@ -145,6 +153,19 @@ async function AdminContent() {
           )}
         </CardContent>
       </Card>
+
+      <ReportManager
+        reports={reports.map((r) => ({
+          id: r.id,
+          targetType: r.targetType,
+          targetId: r.targetId,
+          reason: r.reason,
+          status: r.status,
+          action: r.action,
+          createdAt: r.createdAt.toISOString(),
+          reporter: r.reporter,
+        }))}
+      />
 
       <Card>
         <CardHeader>
