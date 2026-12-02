@@ -122,17 +122,17 @@ panelist/
 │   │       ├── supabase/        # Supabase client setup
 │   │       ├── validation.ts    # Zod schemas
 │   │       └── auth.ts          # Auth helpers
-│   └── vitest.config.mts        # Test config
+│   ├── e2e/                     # E2E tests (Playwright)
+│   └── vitest.config.mts        # Unit test config
 ├── packages/
 │   ├── db/                      # Prisma schema & client
 │   │   └── prisma/schema.prisma
 │   └── shared/                  # Shared types & constants
-├── docs/                        # Documentation
-│   ├── architecture.md
-│   ├── conventions.md
-│   ├── data-model.md
-│   ├── deployment.md
-│   └── event-lifecycle.md
+├── docs/                        # Documentation (MkDocs)
+│   ├── architecture/            # Architecture, data model, lifecycle
+│   ├── contributing/            # Conventions, agent rules
+│   ├── getting-started/         # Quickstart, project structure
+│   └── guides/                  # Deployment, cost comparison
 └── .github/workflows/ci.yml    # CI/CD pipeline
 ```
 
@@ -144,6 +144,8 @@ npm run build        # Production build
 npm run lint         # ESLint
 npm run typecheck    # TypeScript type check
 npm test             # Run tests (Vitest)
+npm run test:e2e     # Run E2E tests (Playwright)
+npm run test:e2e:ui  # Run E2E tests with Playwright UI
 npm run db:push      # Sync Prisma schema to database
 npm run db:studio    # Open Prisma Studio
 ```

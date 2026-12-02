@@ -51,6 +51,8 @@ npm run build        # Production build
 npm run lint         # ESLint
 npm run typecheck    # TypeScript type check
 npm test             # Run tests (Vitest)
+npm run test:e2e     # Run E2E tests (Playwright)
+npm run test:e2e:ui  # Run E2E tests with Playwright UI
 npm run db:push      # Sync Prisma schema to database
 npm run db:studio    # Open Prisma Studio
 ```

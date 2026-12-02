@@ -26,16 +26,16 @@ Panelist is an all-in-one platform where organizers run events end to end, parti
 | Dark mode | :white_check_mark: Done |
 | Audit logging | :white_check_mark: Done |
 | CI/CD with auto-deploy | :white_check_mark: Done |
-| Results and leaderboard | :material-clock-outline: Planned |
-| Certificate generation | :material-clock-outline: Planned |
-| Timer management | :material-clock-outline: Planned |
-| Notifications | :material-clock-outline: Planned |
-| Public user profiles | :material-clock-outline: Planned |
-| Conference CFP management | :material-clock-outline: Planned |
-| Sponsorship management | :material-clock-outline: Planned |
-| Ticket and check-in system | :material-clock-outline: Planned |
-| Event series | :material-clock-outline: Planned |
-| Organization management | :material-clock-outline: Planned |
+| Results and leaderboard | :white_check_mark: Done |
+| Certificate generation | :white_check_mark: Done |
+| Timer management | :white_check_mark: Done |
+| Notifications | :white_check_mark: Done |
+| Public user profiles | :white_check_mark: Done |
+| Conference CFP management | :white_check_mark: Done |
+| Sponsorship management | :white_check_mark: Done |
+| Ticket and check-in system | :white_check_mark: Done |
+| Event series | :white_check_mark: Done |
+| Organization management | :white_check_mark: Done |
 
 ## Tech Stack
 

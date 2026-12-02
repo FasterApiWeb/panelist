@@ -36,7 +36,8 @@ Configure these in **Vercel → Project Settings → Environment Variables**:
 |----------|-----------------|
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase dashboard → Settings → API → Project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase dashboard → Settings → API → anon public key |
-| `DATABASE_URL` | Supabase dashboard → Settings → Database → Connection string |
+| `POSTGRES_URL` | Auto-set by Supabase-Vercel integration (connection pooler) |
+| `DATABASE_URL` | Supabase dashboard → Settings → Database → Connection string (local dev) |
 
 !!! warning "Security"
     Never commit `.env.local` or `packages/db/.env` to git. The `.gitignore` already excludes them.
@@ -58,7 +59,8 @@ The Prisma client in `packages/db/src/index.ts` uses a lazy proxy pattern:
 
 1. At module load time, a `Proxy` is created
 2. On first database access, the proxy initializes the real `PrismaClient` with a `pg` pool
-3. Connects directly via `DATABASE_URL` environment variable
+3. Connects via `POSTGRES_URL` (connection pooler, production) or `DATABASE_URL` (direct, local dev)
+4. Overrides `sslmode` to `no-verify` for Supabase pooler compatibility
 
 ## Prisma on Vercel
 
@@ -69,6 +71,6 @@ Vercel's npm `allowScripts` blocks `@prisma/client`'s postinstall script. The `p
 | Concern | Local | Production |
 |---------|-------|-----------|
 | Runtime | Node.js | Vercel Serverless Functions |
-| DB connection | Direct `DATABASE_URL` | Direct `DATABASE_URL` |
+| DB connection | Direct `DATABASE_URL` | `POSTGRES_URL` (connection pooler) |
 | Auth | Supabase (same) | Supabase (same) |
 | Assets | Dev server | Vercel CDN |

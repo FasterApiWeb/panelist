@@ -14,13 +14,15 @@ panelist/
 │   │   │   ├── ui/              # shadcn/ui primitives
 │   │   │   ├── layout/          # Header, role system, theme
 │   │   │   ├── events/          # Event-specific components
+│   │   │   ├── notifications/    # Notification components
 │   │   │   └── settings/        # Profile & account
 │   │   └── lib/
 │   │       ├── actions/         # Server actions
 │   │       ├── supabase/        # Supabase client setup
 │   │       ├── validation.ts    # Zod schemas
 │   │       └── auth.ts          # Auth helpers
-│   └── vitest.config.mts        # Test config
+│   ├── e2e/                     # E2E tests (Playwright)
+│   └── vitest.config.mts        # Unit test config
 ├── packages/
 │   ├── db/                      # Prisma schema & client
 │   │   └── prisma/schema.prisma
