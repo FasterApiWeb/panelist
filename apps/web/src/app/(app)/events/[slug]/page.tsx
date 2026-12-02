@@ -14,6 +14,7 @@ import { ScoringPanel } from "@/components/events/scoring-panel";
 import { QASection } from "@/components/events/qa-section";
 import { MentorRequestForm, MentorQueue } from "@/components/events/mentor-section";
 import { AudienceVoting } from "@/components/events/audience-vote";
+import { SubmitTalkForm } from "@/components/events/submit-talk";
 import {
   Card,
   CardContent,
@@ -441,6 +442,10 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
           userVoteSubmissionId={userVote?.submissionId ?? null}
           showResults={isOrganizer || isJudge}
         />
+      )}
+
+      {event.type === "conference" && userRole && !isOrganizer && (
+        <SubmitTalkForm eventId={event.id} />
       )}
 
       {event.announcements.length > 0 && (

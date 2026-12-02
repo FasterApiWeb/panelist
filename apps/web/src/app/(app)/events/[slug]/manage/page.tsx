@@ -17,6 +17,7 @@ import { TrackManager } from "@/components/events/track-manager";
 import { PeopleManager } from "@/components/events/people-manager";
 import { TimerManager } from "@/components/events/timer-manager";
 import { AnnouncementManager } from "@/components/events/announcement-manager";
+import { TalkManager } from "@/components/events/talk-manager";
 import { JudgingTab } from "./judging-tab";
 
 export const metadata: Metadata = {
@@ -40,6 +41,14 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
       announcements: {
         include: { author: { select: { name: true } } },
         orderBy: { createdAt: "desc" },
+      },
+      talks: {
+        include: {
+          speakers: {
+            include: { user: { select: { name: true } } },
+          },
+        },
+        orderBy: { title: "asc" },
       },
       eventRoles: {
         include: { user: { select: { id: true, name: true, email: true } } },
@@ -283,17 +292,19 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
 
         {event.type === "conference" && (
           <TabsContent value="talks" className="pt-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Call for Papers</CardTitle>
-                <CardDescription>Manage talk submissions and schedule</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground py-4 text-center">
-                  No talk submissions yet.
-                </p>
-              </CardContent>
-            </Card>
+            <TalkManager
+              eventId={event.id}
+              talks={event.talks.map((t) => ({
+                id: t.id,
+                title: t.title,
+                abstract: t.abstract,
+                format: t.format,
+                status: t.status,
+                room: t.room,
+                startsAt: t.startsAt?.toISOString() ?? null,
+                speakers: t.speakers.map((s) => ({ name: s.user.name })),
+              }))}
+            />
           </TabsContent>
         )}
       </Tabs>
