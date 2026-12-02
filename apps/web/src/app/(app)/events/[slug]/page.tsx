@@ -15,6 +15,8 @@ import { QASection } from "@/components/events/qa-section";
 import { MentorRequestForm, MentorQueue } from "@/components/events/mentor-section";
 import { AudienceVoting } from "@/components/events/audience-vote";
 import { SubmitTalkForm } from "@/components/events/submit-talk";
+import { ComparisonJudging } from "@/components/events/comparison-judging";
+import { getComparisonPair } from "@/lib/actions/comparisons";
 import {
   Card,
   CardContent,
@@ -187,6 +189,18 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
           where: { eventId_userId: { eventId: event.id, userId: user.id } },
         })
       : null;
+
+  const comparisonData = isJudge && ["judging", "live"].includes(event.status)
+    ? await Promise.all(
+        event.tracks.map(async (t) => {
+          const pair = await getComparisonPair(event.id, t.id, user!.id);
+          const completedCount = await prisma.comparison.count({
+            where: { judgeId: user!.id, trackId: t.id },
+          });
+          return { trackId: t.id, trackName: t.name, pair, completedCount };
+        })
+      )
+    : [];
 
   const formattedAssignments = judgeAssignments.map((a) => ({
     id: a.id,
@@ -463,6 +477,21 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
         <div className="space-y-4">
           <h2 className="text-xl font-semibold">Your Assignments</h2>
           <ScoringPanel assignments={formattedAssignments} />
+        </div>
+      )}
+
+      {isJudge && comparisonData.length > 0 && (
+        <div className="space-y-4">
+          <h2 className="text-xl font-semibold">Comparison Judging</h2>
+          {comparisonData.map((cd) => (
+            <ComparisonJudging
+              key={cd.trackId}
+              trackId={cd.trackId}
+              trackName={cd.trackName}
+              pair={cd.pair}
+              completedCount={cd.completedCount}
+            />
+          ))}
         </div>
       )}
 
