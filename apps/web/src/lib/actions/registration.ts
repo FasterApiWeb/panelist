@@ -6,7 +6,7 @@ import { logAudit } from "./shared";
 import { prisma } from "@panelist/db";
 import type { EventRoleType, EventRoleStatus } from "@panelist/db";
 
-type Result = { error?: string; success?: boolean };
+type Result = { error?: string; success?: boolean; waitlisted?: boolean };
 
 export async function registerForEvent(
   eventId: string,
@@ -56,8 +56,16 @@ export async function registerForEvent(
       await prisma.eventRole.create({
         data: { eventId, userId: dbUser.id, role, status: "waitlisted" },
       });
+      await logAudit({
+        actorId: dbUser.id,
+        eventId,
+        entity: "event_role",
+        entityId: eventId,
+        action: "waitlisted",
+        after: { role },
+      });
       revalidatePath(`/events/${event.slug}`);
-      return { success: true };
+      return { success: true, waitlisted: true };
     }
   }
 
@@ -119,8 +127,130 @@ export async function updateRoleStatus(
     after: { status: newStatus },
   });
 
+  if (newStatus === "rejected" && eventRole.role === "participant") {
+    await promoteFromWaitlist(eventRole.eventId);
+  }
+
+  revalidatePath(`/events/${eventRole.event.slug}`);
   revalidatePath(`/events/${eventRole.event.slug}/manage`);
   return { success: true };
+}
+
+export async function withdrawRegistration(eventRoleId: string): Promise<Result> {
+  const user = await requireUser();
+  const dbUser = await ensureDbUser(user);
+
+  const eventRole = await prisma.eventRole.findUnique({
+    where: { id: eventRoleId },
+    include: { event: { select: { id: true, slug: true } } },
+  });
+  if (!eventRole) return { error: "Registration not found" };
+  if (eventRole.userId !== dbUser.id) return { error: "Not authorized" };
+  if (eventRole.status === "rejected") return { error: "Cannot withdraw a rejected registration" };
+
+  await prisma.eventRole.delete({ where: { id: eventRoleId } });
+
+  await logAudit({
+    actorId: dbUser.id,
+    eventId: eventRole.eventId,
+    entity: "event_role",
+    entityId: eventRoleId,
+    action: "withdrawn",
+    before: { role: eventRole.role, status: eventRole.status },
+  });
+
+  if (eventRole.role === "participant" && eventRole.status === "accepted") {
+    await promoteFromWaitlist(eventRole.eventId);
+  }
+
+  revalidatePath(`/events/${eventRole.event.slug}`);
+  revalidatePath(`/events/${eventRole.event.slug}/manage`);
+  return { success: true };
+}
+
+export async function acceptInvitation(eventRoleId: string): Promise<Result> {
+  const user = await requireUser();
+  const dbUser = await ensureDbUser(user);
+
+  const eventRole = await prisma.eventRole.findUnique({
+    where: { id: eventRoleId },
+    include: { event: { select: { id: true, slug: true } } },
+  });
+  if (!eventRole) return { error: "Invitation not found" };
+  if (eventRole.userId !== dbUser.id) return { error: "Not authorized" };
+  if (eventRole.status !== "invited") return { error: "No pending invitation" };
+
+  await prisma.eventRole.update({
+    where: { id: eventRoleId },
+    data: { status: "accepted" },
+  });
+
+  await logAudit({
+    actorId: dbUser.id,
+    eventId: eventRole.eventId,
+    entity: "event_role",
+    entityId: eventRoleId,
+    action: "invitation_accepted",
+    before: { status: "invited" },
+    after: { status: "accepted" },
+  });
+
+  revalidatePath(`/events/${eventRole.event.slug}`);
+  revalidatePath(`/events/${eventRole.event.slug}/manage`);
+  return { success: true };
+}
+
+export async function declineInvitation(eventRoleId: string): Promise<Result> {
+  const user = await requireUser();
+  const dbUser = await ensureDbUser(user);
+
+  const eventRole = await prisma.eventRole.findUnique({
+    where: { id: eventRoleId },
+    include: { event: { select: { id: true, slug: true } } },
+  });
+  if (!eventRole) return { error: "Invitation not found" };
+  if (eventRole.userId !== dbUser.id) return { error: "Not authorized" };
+  if (eventRole.status !== "invited") return { error: "No pending invitation" };
+
+  await prisma.eventRole.delete({ where: { id: eventRoleId } });
+
+  await logAudit({
+    actorId: dbUser.id,
+    eventId: eventRole.eventId,
+    entity: "event_role",
+    entityId: eventRoleId,
+    action: "invitation_declined",
+  });
+
+  revalidatePath(`/events/${eventRole.event.slug}`);
+  revalidatePath(`/events/${eventRole.event.slug}/manage`);
+  return { success: true };
+}
+
+async function promoteFromWaitlist(eventId: string) {
+  const event = await prisma.event.findUnique({
+    where: { id: eventId },
+    select: { capacity: true },
+  });
+  if (!event?.capacity) return;
+
+  const acceptedCount = await prisma.eventRole.count({
+    where: { eventId, role: "participant", status: "accepted" },
+  });
+
+  if (acceptedCount >= event.capacity) return;
+
+  const nextInLine = await prisma.eventRole.findFirst({
+    where: { eventId, role: "participant", status: "waitlisted" },
+    orderBy: { appliedAt: "asc" },
+  });
+
+  if (nextInLine) {
+    await prisma.eventRole.update({
+      where: { id: nextInLine.id },
+      data: { status: "accepted" },
+    });
+  }
 }
 
 export async function inviteToEvent(

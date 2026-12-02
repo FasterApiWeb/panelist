@@ -7,7 +7,7 @@ import { getUser } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DeleteEventButton } from "@/components/events/delete-event-button";
-import { RegisterButton } from "@/components/events/register-button";
+import { RegisterButton, RegistrationStatus } from "@/components/events/register-button";
 import { TeamSection } from "@/components/events/team-section";
 import { SubmissionForm } from "@/components/events/submission-form";
 import { ScoringPanel } from "@/components/events/scoring-panel";
@@ -53,11 +53,19 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
 
   const isOwner = user?.id === event.ownerId;
 
-  const userRole = user
-    ? await prisma.eventRole.findFirst({
+  const userRoles = user
+    ? await prisma.eventRole.findMany({
         where: { eventId: event.id, userId: user.id },
       })
-    : null;
+    : [];
+
+  const userRole = userRoles[0] ?? null;
+
+  const waitlistedCount = event.capacity
+    ? await prisma.eventRole.count({
+        where: { eventId: event.id, role: "participant", status: "waitlisted" },
+      })
+    : 0;
 
   const isOrganizer =
     userRole?.role === "organizer" || userRole?.role === "co_organizer";
@@ -260,18 +268,24 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
       {user && !isOrganizer && !isOwner && !userRole && (
         <Card>
           <CardContent className="py-6 text-center">
-            <RegisterButton eventId={event.id} />
+            <RegisterButton
+              eventId={event.id}
+              capacity={event.capacity}
+              acceptedCount={event._count.eventRoles}
+              waitlistedCount={waitlistedCount}
+            />
           </CardContent>
         </Card>
       )}
 
       {userRole && !isOrganizer && (
         <Card>
-          <CardContent className="py-4 text-sm">
-            You are registered as <span className="font-medium capitalize">{userRole.role}</span>
-            {userRole.status !== "accepted" && (
-              <Badge variant="outline" className="ml-2 capitalize">{userRole.status}</Badge>
-            )}
+          <CardContent className="py-4">
+            <RegistrationStatus
+              roleId={userRole.id}
+              role={userRole.role}
+              status={userRole.status}
+            />
           </CardContent>
         </Card>
       )}

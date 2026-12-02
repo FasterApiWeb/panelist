@@ -66,6 +66,7 @@ function RoleGroup({
 
   const applied = roles.filter((r) => r.status === "applied" || r.status === "invited");
   const accepted = roles.filter((r) => r.status === "accepted");
+  const waitlisted = roles.filter((r) => r.status === "waitlisted");
 
   function handleStatusChange(roleId: string, newStatus: "accepted" | "rejected") {
     startTransition(async () => {
@@ -78,7 +79,9 @@ function RoleGroup({
     <Card>
       <CardHeader>
         <CardTitle className="text-base">
-          {title} ({accepted.length} accepted{applied.length > 0 ? `, ${applied.length} pending` : ""})
+          {title} ({accepted.length} accepted
+          {applied.length > 0 ? `, ${applied.length} pending` : ""}
+          {waitlisted.length > 0 ? `, ${waitlisted.length} waitlisted` : ""})
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-2">
@@ -120,7 +123,43 @@ function RoleGroup({
           </div>
         )}
 
-        {accepted.length === 0 && applied.length === 0 ? (
+        {waitlisted.length > 0 && showActions && (
+          <div className="space-y-2 mb-4">
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+              Waitlisted
+            </p>
+            {waitlisted.map((r) => (
+              <div key={r.id} className="flex items-center justify-between text-sm rounded border px-3 py-2">
+                <div>
+                  <span>{r.user.name || r.user.email}</span>
+                  <Badge variant="outline" className="ml-2 text-xs">waitlisted</Badge>
+                </div>
+                <div className="flex gap-1">
+                  <Button
+                    size="sm"
+                    variant="default"
+                    className="h-7 px-2 text-xs"
+                    disabled={isPending}
+                    onClick={() => handleStatusChange(r.id, "accepted")}
+                  >
+                    Promote
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 px-2 text-xs text-destructive"
+                    disabled={isPending}
+                    onClick={() => handleStatusChange(r.id, "rejected")}
+                  >
+                    Reject
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {accepted.length === 0 && applied.length === 0 && waitlisted.length === 0 ? (
           <p className="text-sm text-muted-foreground py-2 text-center">
             None yet.
           </p>
