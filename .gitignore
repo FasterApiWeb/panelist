@@ -53,8 +53,12 @@ packages/db/prisma/*.db-journal
 # supabase
 supabase/.temp/
 
+# mkdocs
+site/
+
 # IDE
 .idea/
 .vscode/
 *.swp
 *.swo
+.claude/

@@ -1,0 +1,77 @@
+site_name: Panelist
+site_description: The judging platform for hackathons, conferences, and competitions.
+site_url: https://eshwarcvs.github.io/panelist/
+repo_url: https://github.com/EshwarCVS/panelist
+repo_name: EshwarCVS/panelist
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+  icon:
+    repo: fontawesome/brands/github
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - tables
+  - attr_list
+  - md_in_html
+  - toc:
+      permalink: true
+
+nav:
+  - Home: index.md
+  - Getting Started:
+      - Quick Start: getting-started/quickstart.md
+      - Project Structure: getting-started/structure.md
+  - Architecture:
+      - Overview: architecture/overview.md
+      - Data Model: architecture/data-model.md
+      - Event Lifecycle: architecture/event-lifecycle.md
+  - Guides:
+      - Deployment: guides/deployment.md
+      - Cost Comparison: guides/cost-comparison.md
+  - Contributing:
+      - Conventions: contributing/conventions.md
+      - Agent Rules: contributing/agents.md
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/EshwarCVS/panelist
