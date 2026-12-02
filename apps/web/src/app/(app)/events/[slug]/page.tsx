@@ -11,6 +11,7 @@ import { RegisterButton, RegistrationStatus } from "@/components/events/register
 import { TeamSection } from "@/components/events/team-section";
 import { SubmissionForm } from "@/components/events/submission-form";
 import { ScoringPanel } from "@/components/events/scoring-panel";
+import { QASection } from "@/components/events/qa-section";
 import {
   Card,
   CardContent,
@@ -40,6 +41,23 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
             },
           },
         },
+      },
+      announcements: {
+        where: { pinned: true },
+        include: { author: { select: { name: true } } },
+        orderBy: { createdAt: "desc" },
+        take: 5,
+      },
+      questions: {
+        include: {
+          author: { select: { id: true, name: true } },
+          answers: {
+            include: { author: { select: { name: true } } },
+            orderBy: { createdAt: "asc" },
+          },
+        },
+        orderBy: { upvotes: "desc" },
+        take: 20,
       },
       _count: {
         select: {
@@ -339,6 +357,49 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
           <h2 className="text-xl font-semibold">Your Assignments</h2>
           <ScoringPanel assignments={formattedAssignments} />
         </div>
+      )}
+
+      {event.announcements.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Announcements</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {event.announcements.map((a) => (
+              <div
+                key={a.id}
+                className={`rounded border px-4 py-3 ${a.urgent ? "border-destructive bg-destructive/5" : ""}`}
+              >
+                <p className="text-sm whitespace-pre-wrap">{a.body}</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {a.author.name} · {new Date(a.createdAt).toLocaleString()}
+                </p>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
+      {userRole && (
+        <QASection
+          eventId={event.id}
+          questions={event.questions.map((q) => ({
+            id: q.id,
+            body: q.body,
+            upvotes: q.upvotes,
+            createdAt: q.createdAt.toISOString(),
+            author: { name: q.author.name },
+            answers: q.answers.map((a) => ({
+              id: a.id,
+              body: a.body,
+              createdAt: a.createdAt.toISOString(),
+              author: { name: a.author.name },
+            })),
+          }))}
+          canAnswer={isOrganizer || isJudge || false}
+          canAsk={!!userRole}
+          userId={user?.id}
+        />
       )}
     </div>
   );

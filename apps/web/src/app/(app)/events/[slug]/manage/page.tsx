@@ -16,6 +16,7 @@ import { EventStatusControls } from "@/components/events/event-status-controls";
 import { TrackManager } from "@/components/events/track-manager";
 import { PeopleManager } from "@/components/events/people-manager";
 import { TimerManager } from "@/components/events/timer-manager";
+import { AnnouncementManager } from "@/components/events/announcement-manager";
 import { JudgingTab } from "./judging-tab";
 
 export const metadata: Metadata = {
@@ -36,6 +37,10 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
       },
       deadlines: true,
       timers: true,
+      announcements: {
+        include: { author: { select: { name: true } } },
+        orderBy: { createdAt: "desc" },
+      },
       eventRoles: {
         include: { user: { select: { id: true, name: true, email: true } } },
       },
@@ -122,6 +127,7 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
           <TabsTrigger value="tracks">Tracks & Rubrics</TabsTrigger>
           <TabsTrigger value="people">People</TabsTrigger>
           <TabsTrigger value="submissions">Submissions</TabsTrigger>
+          <TabsTrigger value="announcements">Announcements</TabsTrigger>
           <TabsTrigger value="timers">Timers</TabsTrigger>
           <TabsTrigger value="judging">Judging</TabsTrigger>
           {event.type === "conference" && (
@@ -236,6 +242,20 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
               )}
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="announcements" className="pt-4">
+          <AnnouncementManager
+            eventId={event.id}
+            announcements={event.announcements.map((a) => ({
+              id: a.id,
+              body: a.body,
+              urgent: a.urgent,
+              pinned: a.pinned,
+              createdAt: a.createdAt.toISOString(),
+              author: { name: a.author.name },
+            }))}
+          />
         </TabsContent>
 
         <TabsContent value="timers" className="pt-4">
