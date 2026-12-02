@@ -15,6 +15,7 @@ import {
 import { EventStatusControls } from "@/components/events/event-status-controls";
 import { TrackManager } from "@/components/events/track-manager";
 import { PeopleManager } from "@/components/events/people-manager";
+import { TimerManager } from "@/components/events/timer-manager";
 import { JudgingTab } from "./judging-tab";
 
 export const metadata: Metadata = {
@@ -121,6 +122,7 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
           <TabsTrigger value="tracks">Tracks & Rubrics</TabsTrigger>
           <TabsTrigger value="people">People</TabsTrigger>
           <TabsTrigger value="submissions">Submissions</TabsTrigger>
+          <TabsTrigger value="timers">Timers</TabsTrigger>
           <TabsTrigger value="judging">Judging</TabsTrigger>
           {event.type === "conference" && (
             <TabsTrigger value="talks">Talks</TabsTrigger>
@@ -234,6 +236,19 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
               )}
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="timers" className="pt-4">
+          <TimerManager
+            eventId={event.id}
+            timers={event.timers.map((t) => ({
+              id: t.id,
+              name: t.name,
+              endsAt: t.endsAt.toISOString(),
+              pausedAt: t.pausedAt?.toISOString() ?? null,
+              graceMinutes: t.graceMinutes,
+            }))}
+          />
         </TabsContent>
 
         <TabsContent value="judging" className="pt-4">
