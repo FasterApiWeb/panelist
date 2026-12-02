@@ -25,10 +25,7 @@ async function AdminContent() {
 
   if (!dbUser.isAdmin) redirect("/dashboard");
 
-  const [userCount, eventCount, events, users, reports] = await Promise.all([
-    prisma.user.count(),
-    prisma.event.count(),
-    prisma.event.findMany({
+  const eventsQuery = prisma.event.findMany({
       select: {
         id: true,
         name: true,
@@ -49,8 +46,9 @@ async function AdminContent() {
       },
       orderBy: { createdAt: "desc" },
       take: 50,
-    }),
-    prisma.user.findMany({
+    } as const);
+
+  const usersQuery = prisma.user.findMany({
       select: {
         id: true,
         name: true,
@@ -67,14 +65,22 @@ async function AdminContent() {
       },
       orderBy: { createdAt: "desc" },
       take: 50,
-    }),
-    prisma.report.findMany({
+    } as const);
+
+  const reportsQuery = prisma.report.findMany({
       include: {
         reporter: { select: { name: true, email: true } },
       },
       orderBy: { createdAt: "desc" },
       take: 50,
-    }),
+    } as const);
+
+  const [userCount, eventCount, events, users, reports] = await Promise.all([
+    prisma.user.count(),
+    prisma.event.count(),
+    eventsQuery,
+    usersQuery,
+    reportsQuery,
   ]);
 
   return (
