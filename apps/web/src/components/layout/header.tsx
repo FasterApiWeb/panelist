@@ -69,6 +69,14 @@ export function Header({ user, unreadNotifications = 0 }: HeaderProps) {
               >
                 Events
               </Link>
+              {canCreate && (
+                <Link
+                  href="/series"
+                  className={pathname === "/series" ? "font-medium" : "text-muted-foreground hover:text-foreground"}
+                >
+                  Series
+                </Link>
+              )}
               <Link
                 href="/settings"
                 className={pathname === "/settings" ? "font-medium" : "text-muted-foreground hover:text-foreground"}

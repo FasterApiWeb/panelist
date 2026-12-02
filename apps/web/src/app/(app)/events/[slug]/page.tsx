@@ -35,6 +35,16 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
     where: { slug, deletedAt: null },
     include: {
       owner: { select: { name: true, handle: true } },
+      series: {
+        include: {
+          events: {
+            where: { deletedAt: null },
+            select: { id: true, name: true, slug: true },
+            orderBy: { startsAt: "desc" },
+            take: 10,
+          },
+        },
+      },
       tracks: true,
       teams: {
         include: {
@@ -229,6 +239,33 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
           </div>
         )}
       </div>
+
+      {event.series && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Part of: {event.series.name}</CardTitle>
+            <CardDescription>Other events in this series</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-wrap gap-2">
+              {event.series.events
+                .filter((e) => e.id !== event.id)
+                .map((e) => (
+                  <Badge key={e.id} variant="secondary" className="text-sm">
+                    <Link href={`/events/${e.slug}`} className="hover:underline">
+                      {e.name}
+                    </Link>
+                  </Badge>
+                ))}
+              {event.series.events.filter((e) => e.id !== event.id).length === 0 && (
+                <p className="text-sm text-muted-foreground">
+                  No other events in this series yet.
+                </p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {event.description && (
         <Card>
