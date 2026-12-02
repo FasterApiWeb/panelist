@@ -4,6 +4,7 @@ import { Header } from "@/components/layout/header";
 import { RoleProvider } from "@/components/layout/role-provider";
 import { getUser, ensureDbUser } from "@/lib/auth";
 import { getActiveRole } from "@/lib/role-server";
+import { prisma } from "@panelist/db";
 
 async function AppShell({ children }: { children: React.ReactNode }) {
   await connection();
@@ -12,6 +13,7 @@ async function AppShell({ children }: { children: React.ReactNode }) {
 
   let headerUser = null;
   let isAdmin = false;
+  let unreadNotifications = 0;
   if (user) {
     const dbUser = await ensureDbUser(user);
     isAdmin = dbUser.isAdmin;
@@ -21,11 +23,14 @@ async function AppShell({ children }: { children: React.ReactNode }) {
       avatarUrl: dbUser.avatarUrl || user.user_metadata?.avatar_url,
       isAdmin,
     };
+    unreadNotifications = await prisma.notification.count({
+      where: { userId: dbUser.id, readAt: null },
+    });
   }
 
   return (
     <RoleProvider initialRole={activeRole} isAdmin={isAdmin}>
-      <Header user={headerUser} />
+      <Header user={headerUser} unreadNotifications={unreadNotifications} />
       <main className="flex-1">
         <div className="mx-auto max-w-7xl px-4 py-6">{children}</div>
       </main>
