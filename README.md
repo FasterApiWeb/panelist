@@ -2,7 +2,7 @@
   <h1 align="center">Panelist</h1>
   <p align="center">The judging platform for hackathons, conferences, and competitions.</p>
   <p align="center">
-    <a href="https://web.panelist.workers.dev">Live App</a> ·
+    <a href="https://panelist-web.vercel.app">Live App</a> ·
     <a href="https://eshwarcvs.github.io/panelist/">Documentation</a> ·
     <a href="docs/architecture/overview.md">Architecture</a> ·
     <a href="docs/contributing/conventions.md">Conventions</a> ·
@@ -13,7 +13,7 @@
 
 ---
 
-**Panelist** is a platform (think levels.fyi for hackathons) where organizers run events end to end, participants register and submit projects, judges score with rubrics, and everyone builds a verified public profile. Every role — organizer, judge, participant, mentor, speaker — lives under a single account.
+**Panelist** is an all-in-one platform where organizers run events end to end, participants register and submit projects, judges score with rubrics, and everyone builds a verified public profile. Every role — organizer, judge, participant, mentor, speaker — lives under a single account.
 
 ## Features
 
@@ -52,8 +52,7 @@
 | Auth | [Supabase Auth](https://supabase.com/auth) (magic link + OAuth) |
 | Database | PostgreSQL ([Supabase](https://supabase.com)) |
 | ORM | [Prisma](https://www.prisma.io) |
-| Hosting | [Cloudflare Workers](https://workers.cloudflare.com) via [OpenNext](https://opennext.js.org) |
-| DB Proxy | [Cloudflare Hyperdrive](https://developers.cloudflare.com/hyperdrive) |
+| Hosting | [Vercel](https://vercel.com) |
 | Monorepo | npm workspaces |
 | Testing | [Vitest](https://vitest.dev) |
 | CI/CD | GitHub Actions |
@@ -123,7 +122,6 @@ panelist/
 │   │       ├── supabase/        # Supabase client setup
 │   │       ├── validation.ts    # Zod schemas
 │   │       └── auth.ts          # Auth helpers
-│   ├── wrangler.jsonc           # Cloudflare Workers config
 │   └── vitest.config.mts        # Test config
 ├── packages/
 │   ├── db/                      # Prisma schema & client
@@ -170,7 +168,7 @@ See [docs/event-lifecycle.md](docs/event-lifecycle.md) for the full state transi
 | [Data Model](docs/architecture/data-model.md) | Entity relationships, schema design decisions |
 | [Event Lifecycle](docs/architecture/event-lifecycle.md) | Status machine, transitions, guards |
 | [Conventions](docs/contributing/conventions.md) | Branch naming, PR format, code style, testing |
-| [Deployment](docs/guides/deployment.md) | Cloudflare Workers, Hyperdrive, CI/CD, secrets |
+| [Deployment](docs/guides/deployment.md) | Vercel, Supabase, CI/CD, secrets |
 | [Cost Comparison](docs/guides/cost-comparison.md) | Hosting cost analysis vs alternatives |
 | [AGENTS.md](AGENTS.md) | Rules for AI agents working in this repo |
 
