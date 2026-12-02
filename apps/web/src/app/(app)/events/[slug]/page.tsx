@@ -13,6 +13,7 @@ import { SubmissionForm } from "@/components/events/submission-form";
 import { ScoringPanel } from "@/components/events/scoring-panel";
 import { QASection } from "@/components/events/qa-section";
 import { MentorRequestForm, MentorQueue } from "@/components/events/mentor-section";
+import { AudienceVoting } from "@/components/events/audience-vote";
 import {
   Card,
   CardContent,
@@ -154,6 +155,27 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
     isParticipant || isMentor || isOrganizer
       ? await prisma.mentorRequest.findMany(mentorRequestQuery)
       : [];
+
+  const votingOpen = ["judging", "live"].includes(event.status);
+
+  const votingQuery = {
+    where: { eventId: event.id, stage: "submitted" as const },
+    include: {
+      team: { select: { name: true } },
+      _count: { select: { audienceVotes: true } },
+    },
+  } as const;
+
+  const votingSubmissions = votingOpen
+    ? await prisma.submission.findMany(votingQuery)
+    : [];
+
+  const userVote =
+    votingOpen && user
+      ? await prisma.audienceVote.findUnique({
+          where: { eventId_userId: { eventId: event.id, userId: user.id } },
+        })
+      : null;
 
   const formattedAssignments = judgeAssignments.map((a) => ({
     id: a.id,
@@ -404,6 +426,21 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
           <h2 className="text-xl font-semibold">Your Assignments</h2>
           <ScoringPanel assignments={formattedAssignments} />
         </div>
+      )}
+
+      {votingOpen && votingSubmissions.length > 0 && userRole && (
+        <AudienceVoting
+          eventId={event.id}
+          slug={slug}
+          submissions={votingSubmissions.map((s) => ({
+            id: s.id,
+            title: s.title,
+            teamName: s.team.name,
+            voteCount: s._count.audienceVotes,
+          }))}
+          userVoteSubmissionId={userVote?.submissionId ?? null}
+          showResults={isOrganizer || isJudge}
+        />
       )}
 
       {event.announcements.length > 0 && (
