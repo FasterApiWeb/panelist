@@ -32,16 +32,16 @@
 | Dark mode | Done |
 | Audit logging | Done |
 | CI/CD with auto-deploy | Done |
-| Results and leaderboard | Planned |
-| Certificate generation | Planned |
-| Timer management | Planned |
-| Notifications | Planned |
-| Public user profiles | Planned |
-| Conference CFP management | Planned |
-| Sponsorship management | Planned |
-| Ticket and check-in system | Planned |
-| Event series | Planned |
-| Organization management | Planned |
+| Results and leaderboard | Done |
+| Certificate generation | Done |
+| Timer management | Done |
+| Notifications | Done |
+| Public user profiles | Done |
+| Conference CFP management | Done |
+| Sponsorship management | Done |
+| Ticket and check-in system | Done |
+| Event series | Done |
+| Organization management | Done |
 
 ## Tech Stack
 
