@@ -12,6 +12,7 @@ import { TeamSection } from "@/components/events/team-section";
 import { SubmissionForm } from "@/components/events/submission-form";
 import { ScoringPanel } from "@/components/events/scoring-panel";
 import { QASection } from "@/components/events/qa-section";
+import { MentorRequestForm, MentorQueue } from "@/components/events/mentor-section";
 import {
   Card,
   CardContent,
@@ -91,6 +92,8 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
     userRole?.role === "participant" && userRole.status === "accepted";
   const isJudge =
     userRole?.role === "judge" && userRole.status === "accepted";
+  const isMentor =
+    userRoles.some((r) => r.role === "mentor" && r.status === "accepted");
 
   const userTeam = isParticipant
     ? await prisma.team.findFirst({
@@ -133,6 +136,24 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
         },
       })
     : [];
+
+  const mentorRequestQuery = {
+    where: {
+      eventId: event.id,
+      ...(isParticipant && !isMentor && !isOrganizer && userTeam
+        ? { teamId: userTeam.id }
+        : {}),
+    },
+    include: {
+      team: { select: { name: true } },
+      mentor: { select: { name: true } },
+    },
+  } as const;
+
+  const mentorRequests =
+    isParticipant || isMentor || isOrganizer
+      ? await prisma.mentorRequest.findMany(mentorRequestQuery)
+      : [];
 
   const formattedAssignments = judgeAssignments.map((a) => ({
     id: a.id,
@@ -352,6 +373,32 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
         </>
       )}
 
+      {isParticipant && userTeam && (
+        <MentorRequestForm
+          eventId={event.id}
+          teamId={userTeam.id}
+          requests={mentorRequests.map((r) => ({
+            id: r.id,
+            topic: r.topic,
+            status: r.status,
+            team: { name: r.team.name },
+            mentor: r.mentor ? { name: r.mentor.name } : null,
+          }))}
+        />
+      )}
+
+      {isMentor && (
+        <MentorQueue
+          requests={mentorRequests.map((r) => ({
+            id: r.id,
+            topic: r.topic,
+            status: r.status,
+            team: { name: r.team.name },
+            mentor: r.mentor ? { name: r.mentor.name } : null,
+          }))}
+        />
+      )}
+
       {isJudge && event.status === "judging" && (
         <div className="space-y-4">
           <h2 className="text-xl font-semibold">Your Assignments</h2>
@@ -396,7 +443,7 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
               author: { name: a.author.name },
             })),
           }))}
-          canAnswer={isOrganizer || isJudge || false}
+          canAnswer={isOrganizer || isJudge || isMentor}
           canAsk={!!userRole}
           userId={user?.id}
         />
