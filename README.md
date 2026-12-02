@@ -2,12 +2,18 @@
   <h1 align="center">Panelist</h1>
   <p align="center">The judging platform for hackathons, conferences, and competitions.</p>
   <p align="center">
+    <a href="https://github.com/EshwarCVS/panelist/actions/workflows/ci.yml"><img src="https://github.com/EshwarCVS/panelist/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+    <a href="https://panelist-web.vercel.app"><img src="https://img.shields.io/badge/deploy-vercel-black?logo=vercel" alt="Deploy"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
+    <a href="https://github.com/EshwarCVS/panelist/releases"><img src="https://img.shields.io/github/v/release/EshwarCVS/panelist?include_prereleases&sort=semver" alt="Release"></a>
+    <a href="https://github.com/EshwarCVS/panelist/issues"><img src="https://img.shields.io/github/issues/EshwarCVS/panelist" alt="Issues"></a>
+    <a href="https://github.com/EshwarCVS/panelist/pulls"><img src="https://img.shields.io/github/issues-pr/EshwarCVS/panelist" alt="PRs"></a>
+  </p>
+  <p align="center">
     <a href="https://panelist-web.vercel.app">Live App</a> ·
     <a href="https://eshwarcvs.github.io/panelist/">Documentation</a> ·
-    <a href="docs/architecture/overview.md">Architecture</a> ·
-    <a href="docs/contributing/conventions.md">Conventions</a> ·
-    <a href="docs/architecture/data-model.md">Data Model</a> ·
-    <a href="docs/guides/deployment.md">Deployment</a>
+    <a href="CONTRIBUTING.md">Contributing</a> ·
+    <a href="CHANGELOG.md">Changelog</a>
   </p>
 </p>
 
@@ -174,6 +180,14 @@ See [docs/event-lifecycle.md](docs/event-lifecycle.md) for the full state transi
 | [Cost Comparison](docs/guides/cost-comparison.md) | Hosting cost analysis vs alternatives |
 | [AGENTS.md](AGENTS.md) | Rules for AI agents working in this repo |
 
+## Contributing
+
+We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Security Policy](SECURITY.md)
+- [Changelog](CHANGELOG.md)
+
 ## License
 
-Private — not open source.
+This project is licensed under the [MIT License](LICENSE).

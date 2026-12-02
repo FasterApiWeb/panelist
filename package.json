@@ -1,5 +1,16 @@
 {
   "name": "panelist",
+  "version": "0.1.0",
+  "description": "The judging platform for hackathons, conferences, and competitions",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/EshwarCVS/panelist.git"
+  },
+  "bugs": {
+    "url": "https://github.com/EshwarCVS/panelist/issues"
+  },
+  "homepage": "https://panelist-web.vercel.app",
   "private": true,
   "workspaces": [
     "apps/*",

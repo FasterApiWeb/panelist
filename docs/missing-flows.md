@@ -1,67 +1,74 @@
-# Feature Implementation Status
+# Roadmap & Contribution Opportunities
 
-All planned features have been implemented. This document tracks what was built.
+This document lists areas where contributors can make an impact. Features are grouped by complexity.
 
-## Implemented Features
+## Good First Issues
 
-### Core Event Flow
-- Event CRUD with full lifecycle (draft → certificates)
-- Event status transitions with validation
-- Participant registration with capacity and waitlist
-- Team formation with captain management and lock
-- Submission system with draft/submit stages, track selection, late handling
-- Track and rubric CRUD with locking
+These are small, well-scoped tasks ideal for first-time contributors:
 
-### Judging
-- Judge assignment (manual)
-- Rubric-based scoring with per-criterion scores
-- Judge feedback (team-visible + private notes)
-- Conflict of interest declaration
-- Comparison (pairwise) judging
-- Audience voting (one vote per user per event)
+- [ ] Add `packages/db/.env.example` with placeholder DATABASE_URL
+- [ ] Add loading skeletons to event list and event detail pages
+- [ ] Add `aria-label` attributes to icon-only buttons across the app
+- [ ] Add meta descriptions to all pages for SEO
+- [ ] Add favicon and Open Graph images
+- [ ] Improve mobile responsiveness on event manage tabs
 
-### Results & Awards
-- Results calculation with raw/normalized scores and ranking
-- Tie-breaking with override reasons
-- Leaderboard with configurable visibility
-- Prize fulfillment tracking
-- Appeals within configurable window
+## Testing
 
-### Certificates
-- Auto-generation by role kind (organizing, judging, mentoring, participation, winner, speaking, volunteering)
-- Revocation with reason
-- Display on public user profiles
+- [ ] Add unit tests for remaining server actions (events, scoring, certificates, timers)
+- [ ] Add E2E tests for authenticated flows (requires test user setup)
+- [ ] Add E2E tests for event creation and management workflow
+- [ ] Add E2E tests for judging and scoring flow
+- [ ] Add visual regression tests with Playwright screenshots
 
-### Timer System
-- Create/manage countdown timers
-- Pause/resume/grace period controls
-- Audit log of timer actions
+## Developer Experience
 
-### Communications
-- Announcements (targeted by role, urgent/pinned)
-- Q&A with upvotes and answers
-- Mentor request queue with assignment
-- In-app notifications with mark-as-read
-- Per-type, per-channel notification preferences
+- [ ] Add Husky + lint-staged for pre-commit hooks
+- [ ] Add Commitlint for conventional commit enforcement
+- [ ] Set up Renovate or Dependabot for dependency updates
+- [ ] Add Docker Compose for local development (PostgreSQL + app)
+- [ ] Add database seed script for demo/development data
+- [ ] Add Storybook for UI component documentation
 
-### Conference (CFP)
-- Talk submission (talk/workshop/panel formats)
-- Review and accept/reject/waitlist
-- Schedule with room and time
-- Multi-speaker support
+## Features — Medium
 
-### Sponsorship
-- Organization management
-- Sponsor tier assignment
-- Inbound sponsorship request handling
+- [ ] Email notifications (digest of in-app notifications)
+- [ ] Webhook support for event lifecycle changes
+- [ ] Export event data as CSV/Excel (participants, scores, results)
+- [ ] Bulk judge assignment (auto-distribute submissions)
+- [ ] Event duplication (clone an event as a template)
+- [ ] Dark mode toggle persistence across devices (currently cookie-based)
+- [ ] Search and filter on events listing page
+- [ ] Pagination for large event lists
 
-### Tickets & Check-in
-- QR code generation per ticket
-- Check-in tracking with timestamps
+## Features — Large
 
-### Other
-- Event series (group recurring events)
-- Public user profiles (`/u/{handle}`) with privacy controls
-- Moderation/report system with admin review
-- Full audit trail with before/after snapshots
-- Soft delete with admin restore
+- [ ] Real-time updates with Supabase Realtime (live scores, timer sync)
+- [ ] API documentation with OpenAPI/Swagger
+- [ ] Public API with API key authentication
+- [ ] Internationalization (i18n) support
+- [ ] Event analytics dashboard for organizers
+- [ ] Custom branding per event (logo, colors)
+- [ ] Multi-language certificate templates
+- [ ] SSO integration for enterprise organizations
+
+## Infrastructure
+
+- [ ] Add rate limiting to API routes
+- [ ] Add error monitoring (Sentry or similar)
+- [ ] Add performance monitoring
+- [ ] Database migrations workflow (currently using `db push`)
+- [ ] Staging environment with separate database
+- [ ] Automated backups documentation
+
+## Documentation
+
+- [ ] API reference documentation
+- [ ] Video walkthrough for event setup
+- [ ] Architecture decision records (ADRs)
+- [ ] Deployment guide for self-hosting (non-Vercel)
+- [ ] Translation/localization guide
+
+---
+
+Want to pick something up? Comment on the relevant [GitHub Issue](https://github.com/EshwarCVS/panelist/issues) or open a new one referencing this list.
