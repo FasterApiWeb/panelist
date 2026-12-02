@@ -298,6 +298,7 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
               id: t.id,
               name: t.name,
               captainId: t.captainId,
+              locked: t.locked,
               members: t.members.map((m) => ({
                 userId: m.userId,
                 user: { name: m.user.name, email: m.user.email },
