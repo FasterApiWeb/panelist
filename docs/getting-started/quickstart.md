@@ -8,7 +8,7 @@
 ## 1. Clone and install
 
 ```bash
-git clone https://github.com/EshwarCVS/panelist.git
+git clone https://github.com/FasterApiWeb/panelist.git
 cd panelist
 npm install
 ```

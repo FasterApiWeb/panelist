@@ -72,4 +72,4 @@ These are small, well-scoped tasks ideal for first-time contributors:
 
 ---
 
-Want to pick something up? Comment on the relevant [GitHub Issue](https://github.com/EshwarCVS/panelist/issues) or open a new one referencing this list.
+Want to pick something up? Comment on the relevant [GitHub Issue](https://github.com/FasterApiWeb/panelist/issues) or open a new one referencing this list.

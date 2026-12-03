@@ -2,16 +2,16 @@
   <h1 align="center">Panelist</h1>
   <p align="center">The judging platform for hackathons, conferences, and competitions.</p>
   <p align="center">
-    <a href="https://github.com/EshwarCVS/panelist/actions/workflows/ci.yml"><img src="https://github.com/EshwarCVS/panelist/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+    <a href="https://github.com/FasterApiWeb/panelist/actions/workflows/ci.yml"><img src="https://github.com/FasterApiWeb/panelist/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
     <a href="https://panelist-web.vercel.app"><img src="https://img.shields.io/badge/deploy-vercel-black?logo=vercel" alt="Deploy"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
-    <a href="https://github.com/EshwarCVS/panelist/releases"><img src="https://img.shields.io/github/v/release/EshwarCVS/panelist?include_prereleases&sort=semver" alt="Release"></a>
-    <a href="https://github.com/EshwarCVS/panelist/issues"><img src="https://img.shields.io/github/issues/EshwarCVS/panelist" alt="Issues"></a>
-    <a href="https://github.com/EshwarCVS/panelist/pulls"><img src="https://img.shields.io/github/issues-pr/EshwarCVS/panelist" alt="PRs"></a>
+    <a href="https://github.com/FasterApiWeb/panelist/releases"><img src="https://img.shields.io/github/v/release/FasterApiWeb/panelist?include_prereleases&sort=semver" alt="Release"></a>
+    <a href="https://github.com/FasterApiWeb/panelist/issues"><img src="https://img.shields.io/github/issues/FasterApiWeb/panelist" alt="Issues"></a>
+    <a href="https://github.com/FasterApiWeb/panelist/pulls"><img src="https://img.shields.io/github/issues-pr/FasterApiWeb/panelist" alt="PRs"></a>
   </p>
   <p align="center">
     <a href="https://panelist-web.vercel.app">Live App</a> ·
-    <a href="https://eshwarcvs.github.io/panelist/">Documentation</a> ·
+    <a href="https://fasterapiweb.github.io/panelist/">Documentation</a> ·
     <a href="CONTRIBUTING.md">Contributing</a> ·
     <a href="CHANGELOG.md">Changelog</a>
   </p>
@@ -73,7 +73,7 @@
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/EshwarCVS/panelist.git
+git clone https://github.com/FasterApiWeb/panelist.git
 cd panelist
 npm install
 ```

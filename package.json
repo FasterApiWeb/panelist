@@ -5,10 +5,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/EshwarCVS/panelist.git"
+    "url": "https://github.com/FasterApiWeb/panelist.git"
   },
   "bugs": {
-    "url": "https://github.com/EshwarCVS/panelist/issues"
+    "url": "https://github.com/FasterApiWeb/panelist/issues"
   },
   "homepage": "https://panelist-web.vercel.app",
   "private": true,

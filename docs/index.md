@@ -5,7 +5,7 @@
 Panelist is an all-in-one platform where organizers run events end to end, participants register and submit projects, judges score with rubrics, and everyone builds a verified public profile. Every role — organizer, judge, participant, mentor, speaker — lives under a single account.
 
 [Live App](https://panelist-web.vercel.app){ .md-button .md-button--primary }
-[Source Code](https://github.com/EshwarCVS/panelist){ .md-button }
+[Source Code](https://github.com/FasterApiWeb/panelist){ .md-button }
 
 ---
 

@@ -1,6 +1,6 @@
 # Agent Rules
 
-This page is for AI coding agents (Claude Code, Copilot, Cursor, etc.) working in this repository. The canonical version lives at [`AGENTS.md`](https://github.com/EshwarCVS/panelist/blob/master/AGENTS.md) in the repo root.
+This page is for AI coding agents (Claude Code, Copilot, Cursor, etc.) working in this repository. The canonical version lives at [`AGENTS.md`](https://github.com/FasterApiWeb/panelist/blob/master/AGENTS.md) in the repo root.
 
 ## Quick Reference
 
@@ -15,7 +15,7 @@ This page is for AI coding agents (Claude Code, Copilot, Cursor, etc.) working i
 
 ## Before You Start
 
-1. Read [AGENTS.md](https://github.com/EshwarCVS/panelist/blob/master/AGENTS.md) for the full rules
+1. Read [AGENTS.md](https://github.com/FasterApiWeb/panelist/blob/master/AGENTS.md) for the full rules
 2. Understand the [Architecture](../architecture/overview.md) — especially the role system and PPR rules
 3. Check the [Data Model](../architecture/data-model.md) before adding or modifying database queries
 4. Follow the [Conventions](conventions.md) for naming, branches, and PRs

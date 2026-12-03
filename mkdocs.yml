@@ -1,8 +1,8 @@
 site_name: Panelist
 site_description: The judging platform for hackathons, conferences, and competitions.
 site_url: https://eshwarcvs.github.io/panelist/
-repo_url: https://github.com/EshwarCVS/panelist
-repo_name: EshwarCVS/panelist
+repo_url: https://github.com/FasterApiWeb/panelist
+repo_name: FasterApiWeb/panelist
 
 theme:
   name: material
@@ -74,4 +74,4 @@ nav:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/EshwarCVS/panelist
+      link: https://github.com/FasterApiWeb/panelist

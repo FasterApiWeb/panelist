@@ -116,7 +116,7 @@ npm run test:e2e:ui   # E2E with Playwright UI
 
 ## Reporting Issues
 
-- Use [GitHub Issues](https://github.com/EshwarCVS/panelist/issues)
+- Use [GitHub Issues](https://github.com/FasterApiWeb/panelist/issues)
 - Include steps to reproduce, expected behavior, and actual behavior
 - Add screenshots for UI issues
 
