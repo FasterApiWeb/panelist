@@ -1,4 +1,4 @@
-"use server";
+// Internal server helpers. No "use server": these must not be client-callable actions.
 
 import { requireUser, ensureDbUser } from "@/lib/auth";
 import { prisma, Prisma } from "@panelist/db";
@@ -27,6 +27,12 @@ export async function requireOrganizerOrFail(eventId: string, userId: string): P
   const isOrg = await requireOrganizer(eventId, userId);
   if (!isOrg) return { error: "Not authorized" };
   return null;
+}
+
+/** Throwing variant: cannot be silently discarded by callers. */
+export async function assertOrganizer(eventId: string, userId: string): Promise<void> {
+  const err = await requireOrganizerOrFail(eventId, userId);
+  if (err) throw new Error("Not authorized");
 }
 
 export async function logAudit(params: {

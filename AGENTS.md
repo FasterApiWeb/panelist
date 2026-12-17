@@ -72,6 +72,14 @@ Always return `ActionResult<T>` type from `shared.ts`.
 - Build: `npm run build` from `apps/web/`
 - Database: Neon PostgreSQL (`DATABASE_URL` pooled for the app, `DATABASE_URL_UNPOOLED` for Prisma CLI)
 - Auth: Neon Auth (`@neon/auth`, Managed Better Auth) with magic link + Google + GitHub OAuth. Server: `getNeonAuth()` in `lib/neon-auth/server.ts`; browser: `authClient` in `lib/neon-auth/client.ts`; route guard: `src/proxy.ts`
-- CI/CD: Vercel auto-deploys on push to `master`; GitHub Actions for lint, test, build checks
+- CI/CD: feature PRs target `staging` (deploys to `panelist-staging.vercel.app`, staging Neon branch); release PRs go `staging` → `master` (production). GitHub Actions runs lint, test, build on both
 - Prisma: `packages/db` has a `postinstall` script that runs `prisma generate` — required because Vercel's npm blocks `@prisma/client`'s own postinstall
 - See [Deployment Guide](docs/guides/deployment.md) for secrets and environment setup.
+
+## Role Skills
+
+Named agent roles live in `.agents/skills/` (index: `.agents/skills/README.md`):
+Architect, Security Reviewer, QA Lead, and Chief of Staff. Read the role's
+`SKILL.md` before doing that kind of work. Role skills add a mandate on top of
+this file; they never override it. If a skill and this file disagree, this
+file wins and the skill gets fixed in a PR.

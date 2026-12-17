@@ -166,7 +166,7 @@ draft → open → live → grace_time → submissions_closed → judging → re
 cancelled        paused ↔ live
 ```
 
-See [docs/event-lifecycle.md](docs/event-lifecycle.md) for the full state transition table, guards, and side effects.
+See [docs/architecture/event-lifecycle.md](docs/architecture/event-lifecycle.md) for the full state transition table, guards, and side effects.
 
 ## Documentation
 

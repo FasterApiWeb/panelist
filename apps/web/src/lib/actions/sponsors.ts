@@ -47,7 +47,8 @@ export async function updateSponsorshipRequestStatus(
   });
   if (!request) return { error: "Request not found" };
 
-  await requireOrganizerOrFail(request.event.id, dbUser.id);
+  const authErr = await requireOrganizerOrFail(request.event.id, dbUser.id);
+  if (authErr) return authErr;
 
   await prisma.sponsorshipRequest.update({
     where: { id: requestId },
@@ -79,7 +80,8 @@ export async function deleteSponsorshipRequest(
   });
   if (!request) return { error: "Request not found" };
 
-  await requireOrganizerOrFail(request.event.id, dbUser.id);
+  const authErr = await requireOrganizerOrFail(request.event.id, dbUser.id);
+  if (authErr) return authErr;
 
   await prisma.sponsorshipRequest.delete({ where: { id: requestId } });
 
