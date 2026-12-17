@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ContactEmail } from "@/components/layout/contact-email";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -102,7 +103,7 @@ export default function PrivacyPage() {
       <h2>8. Contact</h2>
       <p>
         If you have questions about this Privacy Policy, please contact us at{" "}
-        <a href="mailto:privacy@panelist.app">privacy@panelist.app</a>.
+        <ContactEmail />.
       </p>
     </article>
   );

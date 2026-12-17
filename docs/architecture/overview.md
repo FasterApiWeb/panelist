@@ -116,6 +116,8 @@ This app uses `cacheComponents: true` in `apps/web/next.config.ts`, which enable
 - Wrap every page that calls `cookies()`, `params`, or Prisma in `<Suspense>`
 - Dev-mode `Date.now()` warnings are expected and informational
 
+**Not-found status (decision, #65):** a page that calls `notFound()` inside a Suspense boundary (for example a missing, draft or private `/events/<slug>`) returns **HTTP 200** with the not-found UI and `<meta name="robots" content="noindex">`, because the prerendered shell has already committed the status. Search engines honor the `noindex`, and event existence still can't be enumerated. A real 404 would need a database lookup in `proxy.ts` on every `/events/*` request, which we don't do. JSON API routes (`/api/events/...`) still return real 404s. E2E accepts either form (`apps/web/e2e/helpers/assertions.ts`).
+
 ## Database Client
 
 The Prisma client uses a lazy proxy pattern for initialization:

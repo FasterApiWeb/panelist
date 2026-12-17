@@ -39,6 +39,8 @@ test.describe("Signup page", () => {
     await expect(
       page.getByRole("checkbox", { name: /i confirm that i am at least 18 years old/i }),
     ).toBeVisible();
+    const label = page.locator('label[for="attested18Plus"]');
+    await expect(label).toHaveCSS("display", "block");
     await expect(page.getByRole("link", { name: /sign in/i })).toBeVisible();
   });
 
@@ -46,5 +48,12 @@ test.describe("Signup page", () => {
     await page.goto("/signup");
     await page.getByRole("link", { name: /sign in/i }).click();
     await expect(page).toHaveURL(/\/login/);
+  });
+});
+
+test.describe("OAuth errors", () => {
+  test("explains account_not_linked on the login page", async ({ page }) => {
+    await page.goto("/login?error=account_not_linked");
+    await expect(page.getByText(/an account with this email already exists/i)).toBeVisible();
   });
 });
