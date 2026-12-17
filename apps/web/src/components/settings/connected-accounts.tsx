@@ -11,13 +11,13 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { createClient } from "@/lib/supabase/client";
-import { disconnectAccount } from "@/lib/actions/account";
+import { authClient, authErrorFrom } from "@/lib/better-auth/client";
 
 interface ConnectedAccountsProps {
   identities: Array<{
     id: string;
     provider: string;
+    providerUid: string;
     email: string | null;
     verified: boolean;
     createdAt: string;
@@ -55,31 +55,25 @@ export function ConnectedAccounts({
   async function handleConnect(provider: OAuthProvider) {
     setLoading(provider);
     setError(null);
-    const supabase = createClient();
-    const { error } = await supabase.auth.linkIdentity({
-      provider,
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=/settings`,
-      },
-    });
+    const error = await authErrorFrom(
+      authClient.linkSocial({ provider, callbackURL: "/settings" }),
+      "Could not connect the account",
+    );
     if (error) {
-      if (error.message.includes("Manual linking is disabled")) {
-        setError(
-          "Account linking needs to be enabled. Go to Supabase Dashboard → Authentication → Providers → Enable Manual Linking."
-        );
-      } else {
-        setError(error.message);
-      }
+      setError(error);
       setLoading(null);
     }
   }
 
-  async function handleDisconnect(provider: string) {
+  async function handleDisconnect(provider: string, accountId: string) {
     setLoading(provider);
     setError(null);
-    const result = await disconnectAccount(provider);
-    if (result.error) {
-      setError(result.error);
+    const error = await authErrorFrom(
+      authClient.unlinkAccount({ accountId }),
+      "Could not disconnect the account",
+    );
+    if (error) {
+      setError(error);
     } else {
       router.refresh();
     }
@@ -152,7 +146,7 @@ export function ConnectedAccounts({
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => handleDisconnect(provider.id)}
+                        onClick={() => handleDisconnect(provider.id, identity.providerUid)}
                         disabled={loading === provider.id}
                       >
                         Disconnect

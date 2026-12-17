@@ -13,7 +13,7 @@ async function HomeHeader() {
     <Header
       user={
         user
-          ? { email: user.email ?? "", name: user.user_metadata?.name }
+          ? { email: user.email, name: user.name }
           : null
       }
     />

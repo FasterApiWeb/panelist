@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - CHANGELOG to track project changes
 
 ### Changed
+- Moved the database from Supabase to Neon PostgreSQL and auth from Supabase Auth to self-hosted Better Auth; route protection moved to `src/proxy.ts`
 - Updated documentation to reflect all features as implemented
 - Updated deployment docs for Supabase connection pooler (POSTGRES_URL)
 

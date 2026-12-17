@@ -14,7 +14,7 @@ Thank you for your interest in contributing to Panelist! This guide will help yo
    ```bash
    npm install
    ```
-4. **Set up environment** — copy the example files and add your Supabase credentials:
+4. **Set up environment** — copy the example files and add your auth secret and database credentials:
    ```bash
    cp apps/web/.env.example apps/web/.env.local
    cp packages/db/.env.example packages/db/.env

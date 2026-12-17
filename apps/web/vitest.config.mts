@@ -8,7 +8,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/lib/**/*.ts"],
-      exclude: ["src/lib/supabase/**"],
+      exclude: ["src/lib/better-auth/**"],
     },
   },
   resolve: {

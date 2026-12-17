@@ -45,7 +45,7 @@ Always return `ActionResult<T>` type from `shared.ts`.
 
 ## Database
 
-- Run `npx prisma db push` from `packages/db/` to sync schema to Supabase.
+- Run `npx prisma db push` from `packages/db/` to sync schema to Neon (uses `DATABASE_URL_UNPOOLED`).
 - Always add `@map("snake_case")` for new fields to keep PostgreSQL column names snake_case.
 - Use `@default(dbgenerated("gen_random_uuid()"))` for IDs.
 - Add `deletedAt: null` filter to all user-facing queries for models with soft delete.
@@ -70,9 +70,9 @@ Always return `ActionResult<T>` type from `shared.ts`.
 
 - Target: **Vercel** at `https://panelist-web.vercel.app`
 - Build: `npm run build` from `apps/web/`
-- Database: Supabase PostgreSQL via direct connection (`DATABASE_URL` env var)
-- Auth: Supabase Auth with magic link + Google + GitHub OAuth
-- CI/CD: feature PRs target `staging` (deploys to `panelist-staging.vercel.app`, staging Supabase); release PRs go `staging` → `master` (production). GitHub Actions runs lint, test, build on both
+- Database: Neon PostgreSQL (`DATABASE_URL` pooled for the app, `DATABASE_URL_UNPOOLED` for Prisma CLI)
+- Auth: self-hosted Better Auth with magic link (Resend) + Google + GitHub OAuth. Users live in the app's `users` table; `sessions`, `accounts`, `verifications` are Better Auth's tables. Server: `getAuth()` in `lib/better-auth/server.ts`; browser: `authClient` in `lib/better-auth/client.ts`; route guard (cookie check only): `src/proxy.ts`
+- CI/CD: feature PRs target `staging` (deploys to `panelist-staging.vercel.app`, staging Neon branch); release PRs go `staging` → `master` (production). GitHub Actions runs lint, test, build on both
 - Prisma: `packages/db` has a `postinstall` script that runs `prisma generate` — required because Vercel's npm blocks `@prisma/client`'s own postinstall
 - See [Deployment Guide](docs/guides/deployment.md) for secrets and environment setup.
 
