@@ -1,6 +1,6 @@
 # Contributing to Panelist
 
-Thank you for your interest in contributing to Panelist! This guide will help you get started.
+Thank you for your interest in contributing to Panelist! Panelist is a free, hobby, open-source platform for users **18+** with no in-app payments and no hiring marketplace features. This guide will help you get started.
 
 ## Getting Started
 
@@ -10,39 +10,41 @@ Thank you for your interest in contributing to Panelist! This guide will help yo
    git clone https://github.com/<your-username>/panelist.git
    cd panelist
    ```
-3. **Install dependencies**:
+3. **Install dependencies** (also installs Husky pre-commit hooks):
    ```bash
    npm install
    ```
-4. **Set up environment** — copy the example files and add your auth secret and database credentials:
+4. **Set up environment** — copy the example files and add your auth secret and database credentials (or use `docker compose up -d db` for a local PostgreSQL 16 container):
    ```bash
    cp apps/web/.env.example apps/web/.env.local
    cp packages/db/.env.example packages/db/.env
    ```
-5. **Push the database schema**:
+5. **Generate the Prisma client, push the schema, and seed demo data**:
    ```bash
-   npm run db:push
+   npm run db:generate && npm run db:push && npm run db:seed
    ```
 6. **Start the dev server**:
    ```bash
    npm run dev
    ```
 
+See [docs/RUNBOOK.md](docs/RUNBOOK.md) for Docker Compose workflows, environment variable details, and troubleshooting.
+
 ## Development Workflow
 
-1. Create a feature branch from `master`:
+1. Create a feature branch from `staging`:
    ```bash
    git checkout -b feat/your-feature
    ```
-2. Make your changes
-3. Run checks before committing:
+2. Make your changes (Husky + `lint-staged` automatically checks staged TypeScript/JavaScript files on commit)
+3. Run checks before opening a PR:
    ```bash
    npm run lint
    npm run typecheck
    npm test
    ```
 4. Commit with a descriptive message (see [Commit Messages](#commit-messages))
-5. Push your branch and open a pull request
+5. Push your branch and open a pull request targeting `staging`
 
 ## Branch Naming
 
@@ -62,7 +64,7 @@ Use conventional commit style:
 feat: add audience voting to event detail page
 fix: prevent duplicate judge assignments
 docs: update deployment guide for connection pooler
-chore: upgrade prisma to 6.x
+chore: upgrade vitest to v4
 ```
 
 ## Pull Request Guidelines
@@ -70,7 +72,7 @@ chore: upgrade prisma to 6.x
 - Keep PRs focused — one feature or fix per PR
 - Include a clear description of what changed and why
 - Add or update tests if applicable
-- Ensure CI passes (lint, typecheck, build)
+- Ensure CI passes (`lint`, `typecheck`, `test`, `build`, `e2e`)
 - Link any related issues
 
 ## Code Style
@@ -79,7 +81,7 @@ chore: upgrade prisma to 6.x
 - **One component per file**
 - **Server and client separation** — no `"use client"` in files that need server APIs
 - **Soft delete** — use `deletedAt` timestamp pattern, filter with `deletedAt: null`
-- **Server actions** return `ActionResult<T>` and go through auth → validate → authorize → mutate → audit → revalidate
+- **Server actions** return `ActionResult<T>` and go through auth → validate → authorize → mutate → audit → revalidate (see [docs/API_GUIDE.md](docs/API_GUIDE.md))
 
 See [Conventions](docs/contributing/conventions.md) for the full style guide.
 
@@ -88,16 +90,18 @@ See [Conventions](docs/contributing/conventions.md) for the full style guide.
 ```
 panelist/
 ├── apps/web/          # Next.js application
-├── packages/db/       # Prisma schema & client
-├── packages/shared/   # Shared types & constants
-└── docs/              # MkDocs documentation
+├── packages/db/       # Prisma schema, seed, & client
+├── packages/shared/   # Shared types, constants, & JSON logger
+├── contracts/         # Shared TypeScript contracts
+├── security/          # Threat model, security controls & audit log
+└── docs/              # Documentation (MkDocs & engineering guides)
 ```
 
 Packages are linked via npm workspaces: `@panelist/db` and `@panelist/shared`.
 
 ## Testing
 
-- **Unit tests**: Vitest for validation schemas and business logic
+- **Unit tests**: Vitest for validation schemas and pure business logic
 - **E2E tests**: Playwright for user flows
 - **Browser testing**: Always test UI changes in the browser before marking done
 
@@ -112,7 +116,7 @@ npm run test:e2e:ui   # E2E with Playwright UI
 - Edit `packages/db/prisma/schema.prisma`
 - Add `@map("snake_case")` for new fields
 - Use `@default(dbgenerated("gen_random_uuid()"))` for IDs
-- Run `npm run db:push` from `packages/db/` to sync
+- Run `npm run db:generate && npm run db:push` to sync
 
 ## Reporting Issues
 

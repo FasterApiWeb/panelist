@@ -56,7 +56,6 @@ export function TimerManager({
       <CardContent className="space-y-4">
         {showCreate && (
           <CreateTimerForm
-            eventId={eventId}
             isPending={isPending}
             onSubmit={(data) => {
               handleAction(() => createTimer(eventId, data));
@@ -90,12 +89,10 @@ export function TimerManager({
 }
 
 function CreateTimerForm({
-  eventId,
   isPending,
   onSubmit,
   onCancel,
 }: {
-  eventId: string;
   isPending: boolean;
   onSubmit: (data: { name: string; durationMinutes: number; graceMinutes: number }) => void;
   onCancel: () => void;

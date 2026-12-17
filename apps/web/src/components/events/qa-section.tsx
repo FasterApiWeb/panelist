@@ -4,7 +4,6 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   askQuestion,
@@ -112,10 +111,11 @@ export function QASection({
                     variant="ghost"
                     size="sm"
                     className="h-7 w-7 p-0"
+                    aria-label="Upvote question"
                     disabled={isPending}
                     onClick={() => handleAction(() => upvoteQuestion(q.id))}
                   >
-                    &#9650;
+                    <span aria-hidden="true">&#9650;</span>
                   </Button>
                   <span className="text-sm font-medium tabular-nums">{q.upvotes}</span>
                 </div>

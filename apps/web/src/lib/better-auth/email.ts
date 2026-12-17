@@ -5,7 +5,7 @@ function escapeHtml(value: string) {
 export async function sendMagicLinkEmail(email: string, url: string) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
-    if (process.env.NODE_ENV !== "production") {
+    if (process.env.NODE_ENV === "development" && !process.env.VERCEL) {
       console.info(`[auth] Magic link for ${email}: ${url}`);
       return;
     }

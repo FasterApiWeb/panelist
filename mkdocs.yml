@@ -60,12 +60,21 @@ nav:
   - Getting Started:
       - Quick Start: getting-started/quickstart.md
       - Project Structure: getting-started/structure.md
+  - Product:
+      - Specification: SPEC.md
+      - User Stories: USER_STORIES.md
+      - Edge Cases: EDGE_CASES.md
+      - Roadmap: missing-flows.md
   - Architecture:
       - Overview: architecture/overview.md
+      - Sprint Design: ARCHITECTURE.md
       - Data Model: architecture/data-model.md
       - Event Lifecycle: architecture/event-lifecycle.md
+      - API & Server Actions: API_GUIDE.md
+      - Design System: DESIGN_SYSTEM.md
   - Guides:
       - Deployment: guides/deployment.md
+      - Runbook: RUNBOOK.md
       - Cost Comparison: guides/cost-comparison.md
   - Contributing:
       - Conventions: contributing/conventions.md

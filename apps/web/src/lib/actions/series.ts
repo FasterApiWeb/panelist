@@ -86,7 +86,7 @@ export async function addEventToSeries(
   if (series.ownerId !== dbUser.id) return { error: "Not authorized" };
 
   const event = await prisma.event.findUnique({
-    where: { id: eventId },
+    where: { id: eventId, deletedAt: null },
     select: { ownerId: true, slug: true },
   });
   if (!event) return { error: "Event not found" };
@@ -109,7 +109,7 @@ export async function removeEventFromSeries(
   const dbUser = await ensureDbUser(user);
 
   const event = await prisma.event.findUnique({
-    where: { id: eventId },
+    where: { id: eventId, deletedAt: null },
     select: { ownerId: true, slug: true, seriesId: true },
   });
   if (!event) return { error: "Event not found" };

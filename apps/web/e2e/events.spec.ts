@@ -1,41 +1,42 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, gotoExpectStatus } from "./helpers/assertions";
+import { SEEDED_EVENTS } from "./helpers/auth";
 
 test.describe("Events listing", () => {
-  test("events page loads and shows heading", async ({ page }) => {
-    await page.goto("/events");
-    await expect(
-      page.getByRole("heading", { name: /events/i })
-    ).toBeVisible();
-  });
-
-  test("events page shows browse description", async ({ page }) => {
-    await page.goto("/events");
-    await expect(
-      page.getByText(/browse hackathons, conferences, and competitions/i)
-    ).toBeVisible();
-  });
-
-  test("events page returns 200", async ({ page }) => {
+  test("events page loads, shows public seeded events, and excludes private/draft/deleted", async ({
+    page,
+  }) => {
     const response = await page.goto("/events");
-    expect(response?.status()).toBeLessThan(500);
-  });
+    expect(response?.status()).toBe(200);
+    await expect(
+      page.getByRole("heading", { name: /^events$/i }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/browse hackathons, conferences, and competitions/i),
+    ).toBeVisible();
 
-  test("events page has footer", async ({ page }) => {
-    await page.goto("/events");
+    await expect(page.getByText("Demo Hackathon 2026")).toBeVisible();
+    await expect(page.getByText("Judging Hackathon 2026")).toBeVisible();
+
+    await expect(page.getByText("Draft Event 2026")).toHaveCount(0);
+    await expect(page.getByText("Invite-Only Summit 2026")).toHaveCount(0);
+    await expect(page.getByText("Deleted Event 2026")).toHaveCount(0);
     await expect(page.getByText(/© \d{4}/)).toBeVisible();
   });
 });
 
 test.describe("Event detail", () => {
-  test("nonexistent event slug returns 404", async ({ page }) => {
-    const response = await page.goto("/events/nonexistent-event-slug-xyz");
-    expect(response?.status()).toBe(404);
-  });
-
-  test("event detail page does not crash on valid slug pattern", async ({
+  test("public seeded event detail renders tracks and status", async ({
     page,
   }) => {
-    const response = await page.goto("/events/test-event");
-    expect(response?.status()).toBeLessThan(500);
+    const response = await page.goto(`/events/${SEEDED_EVENTS.demo}`);
+    expect(response?.status()).toBe(200);
+    await expect(
+      page.getByRole("heading", { name: "Demo Hackathon 2026" }),
+    ).toBeVisible();
+    await expect(page.getByText("General")).toBeVisible();
+  });
+
+  test("nonexistent event slug returns 404", async ({ page }) => {
+    await gotoExpectStatus(page, "/events/nonexistent-event-slug-xyz", 404);
   });
 });

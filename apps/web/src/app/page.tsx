@@ -1,22 +1,48 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
+import { prisma } from "@panelist/db";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
-import { getUser } from "@/lib/auth";
+import { RoleProvider } from "@/components/layout/role-provider";
+import { HomeRoleShowcase } from "@/components/layout/home-role-showcase";
+import { ensureDbUser, getUser } from "@/lib/auth";
+import { getActiveRole } from "@/lib/role-server";
 
 async function HomeHeader() {
-  const user = await getUser();
+  await connection();
+  const [user, activeRole] = await Promise.all([getUser(), getActiveRole()]);
+
+  let headerUser: {
+    email: string;
+    name?: string;
+    avatarUrl?: string;
+    isAdmin?: boolean;
+  } | null = null;
+  let isAdmin = false;
+  let unreadNotifications = 0;
+
+  if (user) {
+    const dbUser = await ensureDbUser(user);
+    isAdmin = dbUser.isAdmin;
+    headerUser = {
+      email: user.email,
+      name: dbUser.displayName || dbUser.name || user.name,
+      avatarUrl: dbUser.avatarUrl || user.image,
+      isAdmin,
+    };
+    unreadNotifications = await prisma.notification.count({
+      where: { userId: dbUser.id, readAt: null },
+    });
+  }
+
   return (
-    <Header
-      user={
-        user
-          ? { email: user.email, name: user.name }
-          : null
-      }
-    />
+    <RoleProvider initialRole={activeRole} isAdmin={isAdmin}>
+      <Header user={headerUser} unreadNotifications={unreadNotifications} />
+    </RoleProvider>
   );
 }
 
@@ -178,81 +204,7 @@ export default function HomePage() {
                 One account, every perspective
               </p>
             </div>
-            <div className="grid gap-8 md:grid-cols-3">
-              <Card className="border-2 hover:border-primary/30 transition-colors">
-                <CardContent className="p-8 text-center space-y-4">
-                  <div className="flex justify-center">
-                    <div className="h-16 w-16 rounded-full bg-blue-500/10 flex items-center justify-center">
-                      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgb(59, 130, 246)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M12 15a3 3 0 100-6 3 3 0 000 6z" />
-                        <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z" />
-                      </svg>
-                    </div>
-                  </div>
-                  <h3 className="text-xl font-semibold">For Organizers</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    Create events, define tracks and rubrics, manage teams,
-                    assign judges, run timers, finalize results, and issue
-                    certificates — all from one dashboard.
-                  </p>
-                  <div className="flex flex-wrap justify-center gap-2 pt-2">
-                    <Badge variant="outline" className="text-xs">Event Setup</Badge>
-                    <Badge variant="outline" className="text-xs">Team Management</Badge>
-                    <Badge variant="outline" className="text-xs">Judging Config</Badge>
-                    <Badge variant="outline" className="text-xs">Certificates</Badge>
-                  </div>
-                </CardContent>
-              </Card>
-              <Card className="border-2 hover:border-primary/30 transition-colors">
-                <CardContent className="p-8 text-center space-y-4">
-                  <div className="flex justify-center">
-                    <div className="h-16 w-16 rounded-full bg-amber-500/10 flex items-center justify-center">
-                      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgb(245, 158, 11)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                      </svg>
-                    </div>
-                  </div>
-                  <h3 className="text-xl font-semibold">For Judges</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    Score projects with clear rubrics, run side-by-side
-                    comparisons, declare conflicts of interest, and build a
-                    portable judging record across events.
-                  </p>
-                  <div className="flex flex-wrap justify-center gap-2 pt-2">
-                    <Badge variant="outline" className="text-xs">Rubric Scoring</Badge>
-                    <Badge variant="outline" className="text-xs">Comparisons</Badge>
-                    <Badge variant="outline" className="text-xs">Conflict Mgmt</Badge>
-                    <Badge variant="outline" className="text-xs">Track Record</Badge>
-                  </div>
-                </CardContent>
-              </Card>
-              <Card className="border-2 hover:border-primary/30 transition-colors">
-                <CardContent className="p-8 text-center space-y-4">
-                  <div className="flex justify-center">
-                    <div className="h-16 w-16 rounded-full bg-green-500/10 flex items-center justify-center">
-                      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgb(34, 197, 94)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
-                        <circle cx="8.5" cy="7" r="4" />
-                        <line x1="20" y1="8" x2="20" y2="14" />
-                        <line x1="23" y1="11" x2="17" y2="11" />
-                      </svg>
-                    </div>
-                  </div>
-                  <h3 className="text-xl font-semibold">For Participants</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    Register for events, form teams, submit projects, track
-                    your results, and earn certificates. Every participation
-                    becomes a verified, shareable profile entry.
-                  </p>
-                  <div className="flex flex-wrap justify-center gap-2 pt-2">
-                    <Badge variant="outline" className="text-xs">Team Formation</Badge>
-                    <Badge variant="outline" className="text-xs">Submissions</Badge>
-                    <Badge variant="outline" className="text-xs">Certificates</Badge>
-                    <Badge variant="outline" className="text-xs">Public Profile</Badge>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+            <HomeRoleShowcase />
           </div>
         </section>
 

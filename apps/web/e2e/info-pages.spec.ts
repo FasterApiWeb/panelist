@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./helpers/assertions";
 
 test.describe("Info pages", () => {
   test("about page loads", async ({ page }) => {
@@ -11,7 +11,7 @@ test.describe("Info pages", () => {
     const response = await page.goto("/contact");
     expect(response?.status()).toBe(200);
     await expect(
-      page.getByRole("heading", { name: /contact/i })
+      page.getByRole("heading", { name: /contact/i }),
     ).toBeVisible();
   });
 
@@ -19,13 +19,16 @@ test.describe("Info pages", () => {
     const response = await page.goto("/privacy");
     expect(response?.status()).toBe(200);
     await expect(
-      page.getByRole("heading", { name: /privacy/i })
+      page.getByRole("heading", { name: /privacy/i }),
     ).toBeVisible();
   });
 
-  test("terms page loads", async ({ page }) => {
+  test("terms page loads and enforces 18+ age requirement", async ({
+    page,
+  }) => {
     const response = await page.goto("/terms");
     expect(response?.status()).toBe(200);
     await expect(page.getByRole("heading", { name: /terms/i })).toBeVisible();
+    await expect(page.getByText(/at least 18 years old/i)).toBeVisible();
   });
 });

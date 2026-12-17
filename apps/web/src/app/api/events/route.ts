@@ -1,18 +1,38 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@panelist/db";
+import { validateEventsListQuery } from "@/lib/auth-rbac";
+import {
+  buildRateLimitHeaders,
+  checkRateLimit,
+  extractClientIp,
+  rateLimitResponse,
+} from "@/lib/rate-limit";
+import { PUBLIC_EVENT_DIRECTORY_WHERE } from "@/lib/visibility";
 
 export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const type = searchParams.get("type");
-  const status = searchParams.get("status");
-  const limit = Math.min(parseInt(searchParams.get("limit") || "20"), 100);
-  const offset = parseInt(searchParams.get("offset") || "0");
+  const ip = extractClientIp(request.headers);
+  const rl = await checkRateLimit("public_read", ip);
+  if (!rl.allowed) {
+    return rateLimitResponse(rl);
+  }
 
-  const where: Record<string, unknown> = {
-    visibility: "public",
+  const rlHeaders = buildRateLimitHeaders(rl);
+  const { searchParams } = new URL(request.url);
+  const parsed = validateEventsListQuery(searchParams);
+  if (!parsed.ok) {
+    return NextResponse.json(parsed.response, {
+      status: 400,
+      headers: { ...rlHeaders },
+    });
+  }
+
+  const { type, status, limit, offset } = parsed.data;
+
+  const where = {
+    ...PUBLIC_EVENT_DIRECTORY_WHERE,
+    ...(type ? { type } : {}),
+    ...(status ? { status } : {}),
   };
-  if (type) where.type = type;
-  if (status) where.status = status;
 
   const [events, total] = await Promise.all([
     prisma.event.findMany({
@@ -27,6 +47,7 @@ export async function GET(request: Request) {
         endsAt: true,
         location: true,
         isOnline: true,
+        visibility: true,
         topics: true,
         coverImage: true,
         owner: { select: { name: true, handle: true } },
@@ -45,5 +66,8 @@ export async function GET(request: Request) {
     prisma.event.count({ where }),
   ]);
 
-  return NextResponse.json({ events, total, limit, offset });
+  return NextResponse.json(
+    { events, total, limit, offset },
+    { headers: { ...rlHeaders } },
+  );
 }

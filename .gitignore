@@ -5,6 +5,8 @@ node_modules/
 
 # testing
 coverage/
+playwright-report/
+test-results/
 
 # next.js
 apps/web/.next/
@@ -39,10 +41,6 @@ Panelist_PRD.md
 
 # vercel
 .vercel
-
-# cloudflare
-.open-next/
-.wrangler/
 
 # turbo
 .turbo

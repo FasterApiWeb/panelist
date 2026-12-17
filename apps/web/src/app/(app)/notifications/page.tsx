@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { prisma } from "@panelist/db";
 import { requireUser, ensureDbUser } from "@/lib/auth";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { NotificationList } from "@/components/notifications/notification-list";
 
 export const metadata: Metadata = {

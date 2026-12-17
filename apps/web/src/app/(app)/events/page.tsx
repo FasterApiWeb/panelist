@@ -4,6 +4,13 @@ import Link from "next/link";
 import { prisma } from "@panelist/db";
 import { getUser, ensureDbUser } from "@/lib/auth";
 import { getActiveRole } from "@/lib/role-server";
+import {
+  EVENT_STATUSES,
+  EVENT_TYPES,
+  PUBLIC_EVENT_DIRECTORY_WHERE,
+  type EventStatus,
+  type EventType,
+} from "@/lib/visibility";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -134,11 +141,19 @@ async function EventsList({
   const searchFilter = q
     ? { name: { contains: q, mode: "insensitive" as const } }
     : {};
-  const typeFilter =
-    type && type !== "all" ? { type: type as "hackathon" | "conference" | "competition" } : {};
-  const statusFilter =
-    status && status !== "all" ? { status: status as "draft" | "open" | "live" | "judging" | "results" | "certificates" } : {};
-  const filters = { ...searchFilter, ...typeFilter, ...statusFilter };
+  const validType =
+    type && (EVENT_TYPES as readonly string[]).includes(type)
+      ? (type as EventType)
+      : undefined;
+  const validStatus =
+    status && (EVENT_STATUSES as readonly string[]).includes(status)
+      ? (status as EventStatus)
+      : undefined;
+
+  const typeFilter = validType ? { type: validType } : {};
+  const myStatusFilter = validStatus ? { status: validStatus } : {};
+  const publicStatusFilter =
+    validStatus && validStatus !== "draft" ? { status: validStatus } : {};
 
   if (user) {
     const dbUser = await ensureDbUser(user);
@@ -147,27 +162,43 @@ async function EventsList({
     myEvents = await prisma.event.findMany({
       where: {
         deletedAt: null,
-        eventRoles: { some: { userId: dbUser.id, role: "organizer", status: "accepted" } },
-        ...filters,
+        OR: [
+          { ownerId: dbUser.id },
+          {
+            eventRoles: {
+              some: {
+                userId: dbUser.id,
+                status: { in: ["accepted", "invited"] },
+              },
+            },
+          },
+        ],
+        ...searchFilter,
+        ...typeFilter,
+        ...myStatusFilter,
       },
       select: eventSelect,
       orderBy: { createdAt: "desc" },
     });
   }
 
-  const publicEvents = await prisma.event.findMany({
-    where: {
-      deletedAt: null,
-      visibility: "public",
-      ...filters,
-      ...(myEvents.length > 0
-        ? { id: { notIn: myEvents.map((e) => e.id) } }
-        : {}),
-    },
-    select: eventSelect,
-    orderBy: { createdAt: "desc" },
-    take: 50,
-  });
+  const publicEvents =
+    validStatus === "draft"
+      ? []
+      : await prisma.event.findMany({
+          where: {
+            ...PUBLIC_EVENT_DIRECTORY_WHERE,
+            ...searchFilter,
+            ...typeFilter,
+            ...publicStatusFilter,
+            ...(myEvents.length > 0
+              ? { id: { notIn: myEvents.map((e) => e.id) } }
+              : {}),
+          },
+          select: eventSelect,
+          orderBy: { createdAt: "desc" },
+          take: 50,
+        });
 
   const canCreate = activeRole === "organizer" || isAdmin;
 

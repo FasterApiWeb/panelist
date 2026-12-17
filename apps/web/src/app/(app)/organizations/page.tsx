@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { requireUser } from "@/lib/auth";
-import { prisma } from "@panelist/db";
+import { ensureDbUser, requireUser } from "@/lib/auth";
+import { listOrganizationsForActor } from "@/lib/queries/organizations";
 import { OrgManager } from "@/components/events/org-manager";
+import { OrgSponsorManager } from "@/components/sponsors/org-sponsor-manager";
 
 export const metadata: Metadata = {
   title: "Organizations",
@@ -10,11 +11,12 @@ export const metadata: Metadata = {
 };
 
 async function OrganizationsContent() {
-  await requireUser();
+  const user = await requireUser();
+  const dbUser = await ensureDbUser(user);
 
-  const organizations = await prisma.organization.findMany({
-    include: { _count: { select: { sponsors: true } } },
-    orderBy: { name: "asc" },
+  const organizations = await listOrganizationsForActor({
+    id: dbUser.id,
+    isAdmin: dbUser.isAdmin,
   });
 
   return (
@@ -26,6 +28,35 @@ async function OrganizationsContent() {
         </p>
       </div>
       <OrgManager organizations={organizations} />
+      <OrgSponsorManager
+        organizations={organizations.map((org) => ({
+          id: org.id,
+          ownerId: org.ownerId ?? null,
+          name: org.name,
+          domain: org.domain,
+          verified: org.verified,
+          publicSponsorProfileEnabled: org.publicSponsorProfileEnabled,
+          sponsorSummary: org.sponsorSummary,
+          members: org.members.map((m) => ({
+            id: m.id,
+            userId: m.userId,
+            role: m.role,
+            createdAt: m.createdAt.toISOString(),
+            user: m.user,
+          })),
+          sponsorshipRequests: org.sponsorshipRequests.map((r) => ({
+            id: r.id,
+            eventId: r.eventId,
+            direction: r.direction,
+            tier: r.tier,
+            status: r.status,
+            message: r.message,
+            createdAt: r.createdAt.toISOString(),
+            event: r.event,
+          })),
+        }))}
+        currentUser={{ id: dbUser.id, isAdmin: dbUser.isAdmin }}
+      />
     </div>
   );
 }

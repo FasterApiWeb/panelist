@@ -6,6 +6,7 @@ import { isValidTransition } from "@/lib/validation";
 import { logAudit } from "./shared";
 import { prisma } from "@panelist/db";
 import type { EventStatus } from "@panelist/db";
+import { logger } from "@panelist/shared";
 
 type Result = { error?: string; success?: boolean };
 
@@ -65,6 +66,13 @@ export async function transitionEventStatus(
     action: "status_changed",
     before: { status: previousStatus },
     after: { status: targetStatus },
+  });
+
+  logger.info("event.status_changed", {
+    actorId: dbUser.id,
+    eventId: event.id,
+    outcome: "success",
+    metadata: { from: previousStatus, to: targetStatus },
   });
 
   revalidatePath(`/events/${event.slug}`);

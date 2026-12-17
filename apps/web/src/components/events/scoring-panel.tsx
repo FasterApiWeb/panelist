@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { safeHref } from "@/components/url-safety";
 import { scoreSubmission } from "@/lib/actions/judging";
 
 type AssignmentData = {
@@ -136,18 +137,25 @@ function ScoringCard({ assignment }: { assignment: AssignmentData }) {
           <p className="text-sm text-muted-foreground">{assignment.submission.description}</p>
         )}
 
-        <div className="flex gap-3 text-sm">
-          {assignment.submission.repoUrl && (
-            <a href={assignment.submission.repoUrl} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">
-              Repo
-            </a>
-          )}
-          {assignment.submission.demoUrl && (
-            <a href={assignment.submission.demoUrl} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">
-              Demo
-            </a>
-          )}
-        </div>
+        {(() => {
+          const repoHref = safeHref(assignment.submission.repoUrl);
+          const demoHref = safeHref(assignment.submission.demoUrl);
+          if (!repoHref && !demoHref) return null;
+          return (
+            <div className="flex gap-3 text-sm">
+              {repoHref && (
+                <a href={repoHref} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">
+                  Repo
+                </a>
+              )}
+              {demoHref && (
+                <a href={demoHref} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">
+                  Demo
+                </a>
+              )}
+            </div>
+          );
+        })()}
 
         <div className="space-y-3">
           {criteria.map((criterion) => (
