@@ -116,6 +116,7 @@ Every Sprint 1+ PR touching `apps/`, `packages/`, `.github/`, or dependencies MU
 | `2026-12-17T15:15:00Z` | Baseline AppSec Audit (`staging`) | **FAIL (6 Critical, 10 High, 7 Medium, 2 Low, 3 Dependabot)** | Audited `apps/web/src/`, `next.config.ts`, `packages/db/prisma/schema.prisma`, `package-lock.json`, `.github/workflows/`. Published `THREAT_MODEL.md`, `SECURITY_CONTROLS.md`, `AUDIT_LOG.md`. |
 | `2026-12-17T15:45:00Z` | Sprint 1 PR Security Gate (`staging` @ `b261a77`) | **CONDITIONAL FAIL (2 Gate Blockers)** | Audited `1d67d2d`, `68ca3fa`, `504ae66`, `9527257`, `0ff121d`, `b261a77`. All `SEC-F01`..`SEC-F13`, `SEC-F15`..`SEC-F23` code fixes verified PASS, except 2 merge blockers: (1) `proxy.ts:28` `'strict-dynamic'` breaks PPR hydration without script nonces; (2) `npm run typecheck` / `npm run test` red until `@qe` (`#26`) lands test updates. |
 | `2026-12-17T15:50:00Z` | Sprint 1 PR Security Gate Re-Audit (`staging` @ `15b223b`) | **PASS (Merge Approved upon `@qa` green CI check)** | Verified `1516b42` cleared BLOCKER-1 (`proxy.ts:29`, `tracks.ts`, `registration.ts` `acceptInvitation` 18+) and `15b223b` cleared BLOCKER-2 (12 test files, 230/230 Vitest passing). Track CSP `self.__next_f` runtime hydration check in Sprint 3 E2E (`#43`). |
+| `2026-12-17T16:00:00Z` | Sprint 2 PR Security Gate (`staging` @ `e900fed`) | **PASS** | Audited `6af9106` (UI/UX skeletons, error/not-found, UI a11y) and `e900fed` (`/tickets`, `MyTicketsList`, `CheckinManager`, `QrCodeSvg`, `HomeRoleShowcase`, `RegistrationStatus`, mobile nav/tabs). Zero security findings. |
 
 ---
 
@@ -147,3 +148,19 @@ Every Sprint 1+ PR touching `apps/`, `packages/`, `.github/`, or dependencies MU
 - **CSP Runtime Hydration Check (Sprint 3 E2E `#43` / `QA-01`)**: Next.js App Router (`next start`) emits inline `<script>self.__next_f.push(...)</script>` tags without nonces unless `'nonce-...'` is present on `Content-Security-Policy` (or `experimental.sri` is configured). Playwright E2E against `next start` must verify zero CSP console errors across both dynamic `(app)` pages and static `(info)`/`(auth)` pages.
 - **Registration Invitation UI UX (Sprint 2/3)**: `acceptInvitation` safely fails closed if a newly invited user has neither `attested18PlusAt` nor `dob`; `RegistrationStatus` (`register-button.tsx`) can surface an optional 18+ confirmation checkbox when accepting an invitation if `attested18PlusAt` is unset.
 - **In-Memory Upvote Dedup (`apps/web/src/lib/actions/qa.ts:13-25`)**: `recentUpvotes` resets across serverless cold starts (mitigated by `checkRateLimit`); add a `QuestionUpvote` DB unique constraint if strict cross-instance deduplication is required.
+
+---
+
+## 6. Sprint 2 PR Security Gate Audit (`staging` @ `e900fed`)
+
+- **Audit Timestamp**: `2026-12-17T16:00:00Z`
+- **Commits Audited**: `6af9106` (`uiux`: Design System, `#1` Skeletons, `#41` Error/Not-Found, `#2` UI A11y), `e900fed` (`frontend-2`: `#41` Homepage Role Toggle, Mobile Nav, Scannable QR & Check-In Scanner, `#2` Icon A11y, `#3` Mobile Manage Tabs, Sprint 1 Follow-ups)
+- **Gate Verdict**: **PASS — Safe to Merge**
+
+### 6.1 Verified Controls
+- **Owner-Only Ticket QR Disclosure (`apps/web/src/app/(app)/tickets/page.tsx`, `apps/web/src/components/tickets/my-tickets-list.tsx`)**: `PASS` — Calls `requireUser()` + `ensureDbUser()` inside `<Suspense>`, scopes `prisma.ticket.findMany` to `eventRole: { userId: dbUser.id, status: "accepted", event: { deletedAt: null } }`, and renders only the authenticated owner's tickets.
+- **Zero-Exfiltration Pure SVG QR Rendering (`apps/web/src/components/events/qr-code-svg.tsx`)**: `PASS` — Pure TypeScript local ISO/IEC 18004 SVG `<rect>` + `<path>` generator; zero third-party QR image requests (128-bit `qrCode` tokens never leave the origin) and zero `dangerouslySetInnerHTML`.
+- **Organizer Camera QR Check-In (`apps/web/src/components/events/checkin-manager.tsx`)**: `PASS` — Gated under organizer-only `manage/page.tsx`, uses browser `BarcodeDetector` + `getUserMedia`, tears down camera tracks & timers cleanly (`stopCamera` + unmount cleanup), gracefully falls back to manual code input, and calls rate-limited/event-scoped `checkIn(trimmed, eventId)`.
+- **Error & Not-Found Boundaries (`apps/web/src/app/(app)/error.tsx`, `(app)/not-found.tsx`, `app/not-found.tsx`)**: `PASS` — `error.tsx` displays only generic error copy and optional `error.digest` (no raw `error.message` or stack traces); `not-found.tsx` avoids confirming existence of private/invite-only resources.
+- **Homepage Role Toggle & Header (`apps/web/src/app/page.tsx`, `home-role-showcase.tsx`, `header.tsx`)**: `PASS` — `HomeRoleShowcase` switches UI state locally with static internal `ctaHref`s; `HomeHeader` calls `connection()`, `getUser()`, `getActiveRole()`, keeping `panelist_role` strictly UI-only.
+- **Invite-Accept 18+ Checkbox (`apps/web/src/components/events/register-button.tsx`)**: `PASS` — Passes `{ attested18Plus: true }` when checked, pairing with server-side fail-closed `acceptInvitation` enforcement (`1516b42`).
