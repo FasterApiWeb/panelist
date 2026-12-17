@@ -6,6 +6,7 @@ import { requireUser, ensureDbUser } from "@/lib/auth";
 import { createEventSchema, slugify } from "@/lib/validation";
 import { logAudit } from "./shared";
 import { prisma } from "@panelist/db";
+import { logger } from "@panelist/shared";
 
 export type EventState = { error?: string; success?: boolean };
 
@@ -92,6 +93,13 @@ export async function createEvent(
     after: { name: event.name, type: event.type },
   });
 
+  logger.info("event.created", {
+    actorId: dbUser.id,
+    eventId: event.id,
+    outcome: "success",
+    metadata: { type: event.type, visibility: event.visibility },
+  });
+
   revalidatePath("/dashboard");
   revalidatePath("/events");
   redirect(`/events/${slug}`);
@@ -108,6 +116,11 @@ export async function deleteEvent(eventId: string): Promise<EventState> {
 
   if (!event || event.deletedAt) return { error: "Event not found" };
   if (event.ownerId !== dbUser.id && !dbUser.isAdmin) {
+    logger.warn("event.deleted", {
+      actorId: dbUser.id,
+      eventId: event.id,
+      outcome: "denied",
+    });
     return { error: "Not authorized" };
   }
   if (event.status !== "draft") {
@@ -128,6 +141,12 @@ export async function deleteEvent(eventId: string): Promise<EventState> {
     data: { deletedAt: new Date() },
   });
 
+  logger.info("event.deleted", {
+    actorId: dbUser.id,
+    eventId: event.id,
+    outcome: "success",
+  });
+
   revalidatePath("/dashboard");
   revalidatePath("/events");
   redirect("/events");
@@ -137,7 +156,14 @@ export async function restoreEvent(eventId: string): Promise<EventState> {
   const user = await requireUser();
   const dbUser = await ensureDbUser(user);
 
-  if (!dbUser.isAdmin) return { error: "Not authorized" };
+  if (!dbUser.isAdmin) {
+    logger.warn("event.restored", {
+      actorId: dbUser.id,
+      eventId,
+      outcome: "denied",
+    });
+    return { error: "Not authorized" };
+  }
 
   const event = await prisma.event.findUnique({
     where: { id: eventId },
@@ -159,6 +185,12 @@ export async function restoreEvent(eventId: string): Promise<EventState> {
   await prisma.event.update({
     where: { id: event.id },
     data: { deletedAt: null },
+  });
+
+  logger.info("event.restored", {
+    actorId: dbUser.id,
+    eventId: event.id,
+    outcome: "success",
   });
 
   revalidatePath("/admin");
@@ -272,6 +304,13 @@ export async function duplicateEvent(eventId: string): Promise<EventState> {
     entityId: clone.id,
     action: "created",
     after: { name: clone.name, duplicatedFrom: source.id },
+  });
+
+  logger.info("event.duplicated", {
+    actorId: dbUser.id,
+    eventId: clone.id,
+    outcome: "success",
+    metadata: { sourceEventId: source.id },
   });
 
   revalidatePath("/dashboard");

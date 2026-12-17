@@ -5,6 +5,7 @@ import { requireUser, ensureDbUser } from "@/lib/auth";
 import { trackSchema, criterionSchema, uuidSchema } from "@/lib/validation";
 import { requireOrganizer, logAudit } from "./shared";
 import { prisma } from "@panelist/db";
+import { logger } from "@panelist/shared";
 
 type Result = { error?: string; success?: boolean; id?: string };
 
@@ -19,9 +20,16 @@ export async function createTrack(eventId: string, formData: FormData): Promise<
     return { error: "Not authorized" };
   }
 
+  const sponsorIdRaw = formData.get("sponsorId");
+  const sponsorId =
+    typeof sponsorIdRaw === "string" && sponsorIdRaw.trim()
+      ? sponsorIdRaw.trim()
+      : undefined;
+
   const parsed = trackSchema.safeParse({
     name: formData.get("name"),
     prize: formData.get("prize") || undefined,
+    sponsorId,
   });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
@@ -31,6 +39,20 @@ export async function createTrack(eventId: string, formData: FormData): Promise<
   });
   if (!event) return { error: "Event not found" };
 
+  if (parsed.data.sponsorId) {
+    const sponsor = await prisma.sponsor.findFirst({
+      where: {
+        id: parsed.data.sponsorId,
+        eventId: parsedEventId.data,
+        status: "confirmed",
+      },
+      select: { id: true },
+    });
+    if (!sponsor) {
+      return { error: "Sponsor must belong to this event and be confirmed" };
+    }
+  }
+
   const rubric = await prisma.rubric.create({ data: { eventId: parsedEventId.data } });
 
   const track = await prisma.track.create({
@@ -38,6 +60,7 @@ export async function createTrack(eventId: string, formData: FormData): Promise<
       eventId: parsedEventId.data,
       name: parsed.data.name,
       prize: parsed.data.prize || null,
+      sponsorId: parsed.data.sponsorId ?? null,
       rubricId: rubric.id,
     },
   });
@@ -45,10 +68,18 @@ export async function createTrack(eventId: string, formData: FormData): Promise<
   await logAudit({
     actorId: dbUser.id,
     eventId: parsedEventId.data,
+    category: "event",
     entity: "track",
     entityId: track.id,
     action: "created",
-    after: { name: track.name },
+    after: { name: track.name, sponsorId: track.sponsorId },
+  });
+
+  logger.info("track.created", {
+    actorId: dbUser.id,
+    eventId: parsedEventId.data,
+    outcome: "success",
+    metadata: { trackId: track.id, sponsorId: track.sponsorId },
   });
 
   revalidatePath(`/events/${event.slug}/manage`);

@@ -2,13 +2,22 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser, ensureDbUser } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rate-limit";
+import {
+  parseSubmissionConsentFlags,
+  type PreferredContactMethod,
+  type SubmissionConsentFlags,
+} from "@/lib/sponsors";
 import {
   submissionSchema,
   updateSubmissionSchema,
+  updateWinnerContactConsentSchema,
   uuidSchema,
+  validateSponsorPayload,
 } from "@/lib/validation";
 import { logAudit } from "./shared";
-import { prisma } from "@panelist/db";
+import { prisma, Prisma } from "@panelist/db";
+import { logger } from "@panelist/shared";
 
 type Result = { error?: string; success?: boolean; id?: string };
 
@@ -94,10 +103,18 @@ export async function createSubmission(
   await logAudit({
     actorId: dbUser.id,
     eventId: event.id,
+    category: "domain",
     entity: "submission",
     entityId: submission.id,
     action: "submitted",
     after: { title: submission.title, isLate: submission.isLate },
+  });
+
+  logger.info("submission.created", {
+    actorId: dbUser.id,
+    eventId: event.id,
+    outcome: "success",
+    metadata: { submissionId: submission.id, isLate: submission.isLate },
   });
 
   revalidatePath(`/events/${event.slug}`);
@@ -167,10 +184,115 @@ export async function updateSubmission(
   await logAudit({
     actorId: dbUser.id,
     eventId: submission.event.id,
+    category: "domain",
     entity: "submission",
     entityId: submission.id,
     action: "updated",
     after: { title: parsed.data.title },
+  });
+
+  logger.info("submission.updated", {
+    actorId: dbUser.id,
+    eventId: submission.event.id,
+    outcome: "success",
+    metadata: { submissionId: submission.id },
+  });
+
+  revalidatePath(`/events/${submission.event.slug}`);
+  return { success: true };
+}
+
+export async function updateWinnerContactConsent(
+  submissionId: string,
+  data: {
+    sponsorContactConsent: boolean;
+    preferredContactMethod?: PreferredContactMethod | null;
+  },
+): Promise<Result> {
+  const user = await requireUser();
+  const dbUser = await ensureDbUser(user);
+
+  const rl = await checkRateLimit("mutation_action", `consent:${dbUser.id}`);
+  if (!rl.allowed) {
+    return { error: "Too many requests. Please try again later." };
+  }
+
+  const validation = validateSponsorPayload(updateWinnerContactConsentSchema, {
+    submissionId,
+    ...data,
+  });
+  if (!validation.ok) {
+    return { error: validation.error };
+  }
+
+  const submission = await prisma.submission.findUnique({
+    where: { id: validation.data.submissionId },
+    include: {
+      team: { include: { members: { select: { userId: true } } } },
+      event: { select: { id: true, slug: true, deletedAt: true } },
+    },
+  });
+  if (!submission || submission.event.deletedAt !== null) {
+    return { error: "Submission not found" };
+  }
+
+  const isTeamMember =
+    submission.team.captainId === dbUser.id ||
+    submission.team.members.some((m) => m.userId === dbUser.id);
+  if (!isTeamMember) {
+    logger.warn("submission.winner_consent_updated", {
+      actorId: dbUser.id,
+      eventId: submission.event.id,
+      outcome: "denied",
+      metadata: { submissionId: submission.id },
+    });
+    return { error: "Only team members can update winner contact consent" };
+  }
+
+  const prevFlags = parseSubmissionConsentFlags(submission.consentFlags);
+  const nextFlags: SubmissionConsentFlags = {
+    sponsorContactConsent: validation.data.sponsorContactConsent,
+    consentUpdatedAt: new Date().toISOString(),
+    preferredContactMethod: validation.data.sponsorContactConsent
+      ? (validation.data.preferredContactMethod ??
+        prevFlags.preferredContactMethod ??
+        "handle_profile")
+      : null,
+  };
+
+  await prisma.submission.update({
+    where: { id: submission.id },
+    data: {
+      consentFlags: nextFlags as unknown as Prisma.InputJsonValue,
+    },
+  });
+
+  await logAudit({
+    actorId: dbUser.id,
+    eventId: submission.event.id,
+    category: "sponsor",
+    entity: "submission",
+    entityId: submission.id,
+    action: "winner_consent_updated",
+    before: {
+      sponsorContactConsent: prevFlags.sponsorContactConsent,
+      preferredContactMethod: prevFlags.preferredContactMethod ?? null,
+    },
+    after: {
+      sponsorContactConsent: nextFlags.sponsorContactConsent,
+      preferredContactMethod: nextFlags.preferredContactMethod ?? null,
+    },
+  });
+
+  logger.info("submission.winner_consent_updated", {
+    actorId: dbUser.id,
+    eventId: submission.event.id,
+    outcome: "success",
+    metadata: {
+      submissionId: submission.id,
+      sponsorContactConsent: nextFlags.sponsorContactConsent,
+      preferredContactMethod: nextFlags.preferredContactMethod ?? null,
+    },
   });
 
   revalidatePath(`/events/${submission.event.slug}`);

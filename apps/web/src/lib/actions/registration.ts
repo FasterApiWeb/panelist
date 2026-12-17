@@ -22,6 +22,7 @@ import { resolveUserEventRoles } from "@/lib/visibility";
 import { logAudit } from "./shared";
 import { prisma } from "@panelist/db";
 import type { EventRoleType, EventRoleStatus } from "@panelist/db";
+import { logger } from "@panelist/shared";
 
 type Result = { error?: string; success?: boolean; waitlisted?: boolean };
 
@@ -35,6 +36,11 @@ export async function registerForEvent(
 
   const rl = await checkRateLimit("mutation_action", `register:${dbUser.id}`);
   if (!rl.allowed) {
+    logger.warn("registration.register", {
+      actorId: dbUser.id,
+      eventId,
+      outcome: "rate_limited",
+    });
     return { error: "Too many requests. Please try again later." };
   }
 
@@ -135,6 +141,12 @@ export async function registerForEvent(
         action: "waitlisted",
         after: { role: parsed.data.role },
       });
+      logger.info("registration.waitlisted", {
+        actorId: dbUser.id,
+        eventId: event.id,
+        outcome: "success",
+        metadata: { role: parsed.data.role },
+      });
       revalidatePath(`/events/${event.slug}`);
       return { success: true, waitlisted: true };
     }
@@ -166,6 +178,13 @@ export async function registerForEvent(
     entityId: event.id,
     action: "registered",
     after: { role: parsed.data.role, status },
+  });
+
+  logger.info("registration.registered", {
+    actorId: dbUser.id,
+    eventId: event.id,
+    outcome: "success",
+    metadata: { role: parsed.data.role, status },
   });
 
   revalidatePath(`/events/${event.slug}`);
@@ -220,6 +239,12 @@ export async function updateRoleStatus(
     },
   );
   if (!perm.allowed) {
+    logger.warn("registration.role_status_changed", {
+      actorId: dbUser.id,
+      eventId: eventRole.eventId,
+      outcome: "denied",
+      metadata: { eventRoleId: eventRole.id, targetRole: eventRole.role },
+    });
     return { error: perm.reason };
   }
 
@@ -254,6 +279,17 @@ export async function updateRoleStatus(
     action: "role_status_changed",
     before: { status: eventRole.status },
     after: { status: parsed.data.newStatus },
+  });
+
+  logger.info("registration.role_status_changed", {
+    actorId: dbUser.id,
+    eventId: eventRole.eventId,
+    outcome: "success",
+    metadata: {
+      eventRoleId: eventRole.id,
+      role: eventRole.role,
+      status: parsed.data.newStatus,
+    },
   });
 
   if (parsed.data.newStatus === "rejected" && eventRole.role === "participant") {
@@ -301,6 +337,13 @@ export async function withdrawRegistration(eventRoleId: string): Promise<Result>
     entityId: eventRole.id,
     action: "withdrawn",
     before: { role: eventRole.role, status: eventRole.status },
+  });
+
+  logger.info("registration.withdrawn", {
+    actorId: dbUser.id,
+    eventId: eventRole.eventId,
+    outcome: "success",
+    metadata: { eventRoleId: eventRole.id, role: eventRole.role },
   });
 
   if (eventRole.role === "participant" && eventRole.status === "accepted") {
@@ -382,6 +425,13 @@ export async function acceptInvitation(
     after: { status: "accepted" },
   });
 
+  logger.info("registration.invitation_accepted", {
+    actorId: dbUser.id,
+    eventId: eventRole.eventId,
+    outcome: "success",
+    metadata: { eventRoleId: eventRole.id, role: eventRole.role },
+  });
+
   revalidatePath(`/events/${eventRole.event.slug}`);
   revalidatePath(`/events/${eventRole.event.slug}/manage`);
   return { success: true };
@@ -412,6 +462,13 @@ export async function declineInvitation(eventRoleId: string): Promise<Result> {
     entity: "event_role",
     entityId: eventRole.id,
     action: "invitation_declined",
+  });
+
+  logger.info("registration.invitation_declined", {
+    actorId: dbUser.id,
+    eventId: eventRole.eventId,
+    outcome: "success",
+    metadata: { eventRoleId: eventRole.id, role: eventRole.role },
   });
 
   revalidatePath(`/events/${eventRole.event.slug}`);
@@ -500,6 +557,12 @@ export async function inviteToEvent(
     },
   );
   if (!perm.allowed) {
+    logger.warn("registration.invited", {
+      actorId: dbUser.id,
+      eventId: event.id,
+      outcome: "denied",
+      metadata: { targetRole: parsed.data.role },
+    });
     return { error: perm.reason };
   }
 
@@ -552,6 +615,13 @@ export async function inviteToEvent(
     entityId: invitedRole.id,
     action: "invited",
     after: { email: normalizedEmail, role: parsed.data.role },
+  });
+
+  logger.info("registration.invited", {
+    actorId: dbUser.id,
+    eventId: event.id,
+    outcome: "success",
+    metadata: { eventRoleId: invitedRole.id, role: parsed.data.role },
   });
 
   revalidatePath(`/events/${event.slug}/manage`);

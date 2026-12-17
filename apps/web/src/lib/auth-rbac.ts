@@ -21,6 +21,7 @@ export const INVITABLE_ROLES = [
   "co_organizer",
   "speaker",
   "participant",
+  "sponsor_rep",
 ] as const;
 export type InvitableRole = (typeof INVITABLE_ROLES)[number];
 
@@ -54,13 +55,14 @@ export function canSelfRegisterForEvent(
 // ─── 3. Bidirectional Role Conflict Matrix (#39) ──────────────────────────────
 
 export const CONFLICTING_ROLES_MAP: Record<EventRoleType, readonly EventRoleType[]> = {
-  participant: ["organizer", "co_organizer", "judge", "mentor"],
+  participant: ["organizer", "co_organizer", "judge", "mentor", "sponsor_rep"],
   judge: ["participant"],
   mentor: ["participant"],
   organizer: ["participant"],
   co_organizer: ["participant"],
   speaker: [],
   volunteer: [],
+  sponsor_rep: ["participant"],
 } as const;
 
 export interface ExistingRoleRecord {

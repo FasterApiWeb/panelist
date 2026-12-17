@@ -5,6 +5,7 @@ import { requireUser, ensureDbUser } from "@/lib/auth";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { resolveReportSchema, submitReportSchema } from "@/lib/validation";
 import { prisma } from "@panelist/db";
+import { logger } from "@panelist/shared";
 import { logAudit, type ActionResult } from "./shared";
 
 async function targetExists(
@@ -53,6 +54,10 @@ export async function submitReport(data: {
 
   const rl = await checkRateLimit("mutation_action", `report:${dbUser.id}`);
   if (!rl.allowed) {
+    logger.warn("report.submitted", {
+      actorId: dbUser.id,
+      outcome: "rate_limited",
+    });
     return { error: "Too many requests. Please try again later." };
   }
 
@@ -93,6 +98,16 @@ export async function submitReport(data: {
     after: { targetType: parsed.data.targetType, targetId: parsed.data.targetId },
   });
 
+  logger.info("report.submitted", {
+    actorId: dbUser.id,
+    outcome: "success",
+    metadata: {
+      reportId: report.id,
+      targetType: parsed.data.targetType,
+      targetId: parsed.data.targetId,
+    },
+  });
+
   return { success: true };
 }
 
@@ -118,7 +133,14 @@ export async function resolveReport(
     where: { id: dbUser.id },
     select: { isAdmin: true },
   });
-  if (!adminCheck?.isAdmin) return { error: "Only admins can resolve reports" };
+  if (!adminCheck?.isAdmin) {
+    logger.warn("report.resolved", {
+      actorId: dbUser.id,
+      outcome: "denied",
+      metadata: { reportId: report.id },
+    });
+    return { error: "Only admins can resolve reports" };
+  }
 
   await prisma.report.update({
     where: { id: report.id },
@@ -135,6 +157,12 @@ export async function resolveReport(
     action: "resolved",
     before: { status: report.status },
     after: { status: parsed.data.status, action: parsed.data.action ?? null },
+  });
+
+  logger.info("report.resolved", {
+    actorId: dbUser.id,
+    outcome: "success",
+    metadata: { reportId: report.id, status: parsed.data.status },
   });
 
   revalidatePath("/admin");

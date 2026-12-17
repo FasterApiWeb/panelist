@@ -3,8 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { requireUser, ensureDbUser } from "@/lib/auth";
 import { scoreSubmissionSchema, uuidSchema } from "@/lib/validation";
+import { canSponsorRepJudgeTrack } from "@/lib/sponsors";
+import { getActorSponsorScopeForEvent } from "@/lib/queries/sponsors";
 import { requireOrganizer, logAudit } from "./shared";
 import { prisma } from "@panelist/db";
+import { logger } from "@panelist/shared";
 
 type Result = { error?: string; success?: boolean };
 
@@ -59,6 +62,47 @@ export async function autoAssignJudges(eventId: string): Promise<Result> {
     existingAssignments.map((a) => `${a.judgeId}:${a.submissionId}:${a.trackId}`),
   );
 
+  const [tracks, sponsorRepRoles] = await Promise.all([
+    prisma.track.findMany({
+      where: { eventId: parsedId.data },
+      select: { id: true, sponsorId: true },
+    }),
+    prisma.eventRole.findMany({
+      where: { eventId: parsedId.data, role: "sponsor_rep", status: "accepted" },
+      select: { userId: true },
+    }),
+  ]);
+
+  const trackSponsorMap = new Map(tracks.map((t) => [t.id, t.sponsorId]));
+  const sponsorRepUserIds = new Set(sponsorRepRoles.map((r) => r.userId));
+  const sponsorIdsByUserId = new Map<string, string[]>();
+
+  if (sponsorRepUserIds.size > 0) {
+    const confirmedSponsors = await prisma.sponsor.findMany({
+      where: { eventId: parsedId.data, status: "confirmed" },
+      select: {
+        id: true,
+        organization: {
+          select: {
+            ownerId: true,
+            members: { select: { userId: true } },
+          },
+        },
+      },
+    });
+    for (const s of confirmedSponsors) {
+      const userIds = new Set<string>();
+      if (s.organization.ownerId) userIds.add(s.organization.ownerId);
+      for (const m of s.organization.members) userIds.add(m.userId);
+      for (const uid of userIds) {
+        if (!sponsorRepUserIds.has(uid)) continue;
+        const list = sponsorIdsByUserId.get(uid) ?? [];
+        list.push(s.id);
+        sponsorIdsByUserId.set(uid, list);
+      }
+    }
+  }
+
   const judgesPerProject = Math.min(3, judges.length);
   const assignments: { judgeId: string; submissionId: string; trackId: string }[] = [];
   const judgeCounts: Record<string, number> = {};
@@ -85,6 +129,15 @@ export async function autoAssignJudges(eventId: string): Promise<Result> {
           continue;
         }
         if (conflictSet.has(`${judge.userId}:${submission.id}`)) continue;
+        if (
+          !canSponsorRepJudgeTrack({
+            isSponsorRepForEvent: sponsorRepUserIds.has(judge.userId),
+            actorSponsorIds: sponsorIdsByUserId.get(judge.userId) ?? [],
+            trackSponsorId: trackSponsorMap.get(st.trackId) ?? null,
+          })
+        ) {
+          continue;
+        }
 
         assignments.push({
           judgeId: judge.userId,
@@ -104,10 +157,18 @@ export async function autoAssignJudges(eventId: string): Promise<Result> {
   await logAudit({
     actorId: dbUser.id,
     eventId: parsedId.data,
+    category: "judging",
     entity: "assignment",
     entityId: parsedId.data,
     action: "auto_assigned",
     after: { count: assignments.length },
+  });
+
+  logger.info("judging.auto_assigned", {
+    actorId: dbUser.id,
+    eventId: parsedId.data,
+    outcome: "success",
+    metadata: { count: assignments.length },
   });
 
   revalidatePath(`/events/${event.slug}/manage`);
@@ -139,13 +200,51 @@ export async function scoreSubmission(
           event: { select: { slug: true, status: true, deletedAt: true } },
         },
       },
-      track: { include: { rubric: { include: { criteria: true } } } },
+      track: {
+        select: {
+          id: true,
+          sponsorId: true,
+          rubric: { include: { criteria: true } },
+        },
+      },
     },
   });
   if (!assignment || assignment.submission.event.deletedAt !== null) {
     return { error: "Assignment not found" };
   }
-  if (assignment.judgeId !== dbUser.id) return { error: "Not your assignment" };
+  if (assignment.judgeId !== dbUser.id) {
+    logger.warn("judging.score_submitted", {
+      actorId: dbUser.id,
+      eventId: assignment.submission.eventId,
+      outcome: "denied",
+      metadata: { assignmentId: assignment.id },
+    });
+    return { error: "Not your assignment" };
+  }
+
+  const sponsorScope = await getActorSponsorScopeForEvent(
+    assignment.submission.eventId,
+    dbUser.id,
+  );
+  if (
+    !canSponsorRepJudgeTrack({
+      isSponsorRepForEvent: sponsorScope.isSponsorRepForEvent,
+      actorSponsorIds: sponsorScope.actorSponsorIds,
+      trackSponsorId: assignment.track.sponsorId,
+    })
+  ) {
+    logger.warn("judging.score_submitted", {
+      actorId: dbUser.id,
+      eventId: assignment.submission.eventId,
+      outcome: "denied",
+      metadata: { assignmentId: assignment.id, reason: "sponsor_track_scope" },
+    });
+    return {
+      error:
+        "Sponsor representatives may only score tracks linked to their confirmed sponsorship",
+    };
+  }
+
   if (assignment.submission.event.status !== "judging") {
     return { error: "Judging is not active" };
   }
@@ -212,10 +311,21 @@ export async function scoreSubmission(
   await logAudit({
     actorId: dbUser.id,
     eventId: assignment.submission.eventId,
+    category: "judging",
     entity: "score",
     entityId: assignment.id,
     action: "scored",
     after: { scores: parsed.data.scores },
+  });
+
+  logger.info("judging.score_submitted", {
+    actorId: dbUser.id,
+    eventId: assignment.submission.eventId,
+    outcome: "success",
+    metadata: {
+      assignmentId: assignment.id,
+      allCriteriaScored,
+    },
   });
 
   revalidatePath(`/events/${assignment.submission.event.slug}/manage`);
@@ -320,9 +430,17 @@ export async function finalizeResults(eventId: string): Promise<Result> {
   await logAudit({
     actorId: dbUser.id,
     eventId: parsedId.data,
+    category: "judging",
     entity: "result",
     entityId: parsedId.data,
     action: "finalized",
+  });
+
+  logger.info("judging.results_finalized", {
+    actorId: dbUser.id,
+    eventId: parsedId.data,
+    outcome: "success",
+    metadata: { trackCount: tracks.length },
   });
 
   revalidatePath(`/events/${event.slug}/manage`);

@@ -15,6 +15,8 @@ import {
   sanitizeLeaderboardEntry,
 } from "@/lib/visibility";
 import { getComparisonPair } from "@/lib/queries/comparisons";
+import { getActorSponsorScopeForEvent } from "@/lib/queries/sponsors";
+import { canSponsorRepJudgeTrack } from "@/lib/sponsors";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DeleteEventButton } from "@/components/events/delete-event-button";
@@ -83,6 +85,7 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
     isParticipant,
     isJudge,
     isMentor,
+    isSponsorRep,
     hasAnyActiveRole,
   } = resolvedRoles;
 
@@ -187,6 +190,11 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
       })
     : null;
 
+  const sponsorScope =
+    isJudge && isSponsorRep && actor
+      ? await getActorSponsorScopeForEvent(event.id, actor.id)
+      : { isSponsorRepForEvent: false, actorSponsorIds: [] as string[] };
+
   const judgeAssignments =
     isJudge && actor
       ? await prisma.assignment.findMany({
@@ -198,6 +206,7 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
             track: {
               select: {
                 name: true,
+                sponsorId: true,
                 rubric: { include: { criteria: true } },
               },
             },
@@ -206,6 +215,14 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
           },
         })
       : [];
+
+  const scopedJudgeAssignments = judgeAssignments.filter((a) =>
+    canSponsorRepJudgeTrack({
+      isSponsorRepForEvent: sponsorScope.isSponsorRepForEvent,
+      actorSponsorIds: sponsorScope.actorSponsorIds,
+      trackSponsorId: a.track.sponsorId,
+    }),
+  );
 
   const mentorRequests =
     isParticipant || isMentor || isOrganizer
@@ -248,7 +265,15 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
   const comparisonData =
     isJudge && actor && ["judging", "live"].includes(event.status)
       ? await Promise.all(
-          event.tracks.map(async (t) => {
+          event.tracks
+            .filter((t) =>
+              canSponsorRepJudgeTrack({
+                isSponsorRepForEvent: sponsorScope.isSponsorRepForEvent,
+                actorSponsorIds: sponsorScope.actorSponsorIds,
+                trackSponsorId: t.sponsorId,
+              }),
+            )
+            .map(async (t) => {
             const [pair, completedCount] = await Promise.all([
               getComparisonPair(event.id, t.id, actor.id),
               prisma.comparison.count({
@@ -355,7 +380,7 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
         })
       : null;
 
-  const formattedAssignments = judgeAssignments.map((a) => ({
+  const formattedAssignments = scopedJudgeAssignments.map((a) => ({
     id: a.id,
     status: a.status,
     submission: {

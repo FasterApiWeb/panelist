@@ -3,7 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { requireUser, ensureDbUser } from "@/lib/auth";
 import { submitComparisonSchema } from "@/lib/validation";
+import { canSponsorRepJudgeTrack } from "@/lib/sponsors";
+import { getActorSponsorScopeForEvent } from "@/lib/queries/sponsors";
 import { prisma } from "@panelist/db";
+import { logger } from "@panelist/shared";
 import { logAudit } from "./shared";
 import type { ActionResult } from "./shared";
 
@@ -28,6 +31,7 @@ export async function submitComparison(data: {
     where: { id: parsed.data.trackId },
     select: {
       eventId: true,
+      sponsorId: true,
       event: { select: { slug: true, status: true, deletedAt: true } },
     },
   });
@@ -47,6 +51,39 @@ export async function submitComparison(data: {
     },
   });
   if (!isJudge) return { error: "Only judges can make comparisons" };
+
+  const sponsorRepRole = await prisma.eventRole.findFirst({
+    where: {
+      eventId: track.eventId,
+      userId: dbUser.id,
+      role: "sponsor_rep",
+      status: "accepted",
+    },
+  });
+  if (sponsorRepRole?.role === "sponsor_rep") {
+    const sponsorScope = await getActorSponsorScopeForEvent(
+      track.eventId,
+      dbUser.id,
+    );
+    if (
+      !canSponsorRepJudgeTrack({
+        isSponsorRepForEvent: sponsorScope.isSponsorRepForEvent,
+        actorSponsorIds: sponsorScope.actorSponsorIds,
+        trackSponsorId: track.sponsorId ?? null,
+      })
+    ) {
+      logger.warn("judging.comparison_submitted", {
+        actorId: dbUser.id,
+        eventId: track.eventId,
+        outcome: "denied",
+        metadata: { trackId: parsed.data.trackId, reason: "sponsor_track_scope" },
+      });
+      return {
+        error:
+          "Sponsor representatives may only compare submissions on tracks linked to their confirmed sponsorship",
+      };
+    }
+  }
 
   const validSubmissionsCount = await prisma.submission.count({
     where: {
@@ -84,10 +121,18 @@ export async function submitComparison(data: {
   await logAudit({
     actorId: dbUser.id,
     eventId: track.eventId,
+    category: "judging",
     entity: "comparison",
     entityId: comparison.id,
     action: "submitted",
     after: { winnerId: parsed.data.winnerId, loserId: parsed.data.loserId },
+  });
+
+  logger.info("judging.comparison_submitted", {
+    actorId: dbUser.id,
+    eventId: track.eventId,
+    outcome: "success",
+    metadata: { comparisonId: comparison.id, trackId: parsed.data.trackId },
   });
 
   revalidatePath(`/events/${track.event.slug}`);

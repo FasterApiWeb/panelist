@@ -4,6 +4,12 @@ import {
   ROLE_DECISION_STATUSES,
   SELF_REGISTRATION_ROLES,
 } from "./auth-rbac";
+import {
+  ORGANIZATION_MEMBER_ROLES,
+  PREFERRED_CONTACT_METHODS,
+  SPONSORSHIP_REQUEST_DIRECTIONS,
+  findForbiddenSponsorField,
+} from "./sponsors";
 import { EVENT_ROLE_TYPES } from "./visibility";
 
 export const uuidSchema = z.string().uuid("Invalid ID format");
@@ -83,6 +89,7 @@ export const updateSubmissionSchema = z.object({
 export const trackSchema = z.object({
   name: z.string().min(1).max(200),
   prize: z.string().max(500).optional(),
+  sponsorId: uuidSchema.optional(),
 });
 
 export const criterionSchema = z.object({
@@ -219,20 +226,90 @@ export const createTimerSchema = z.object({
   graceMinutes: z.number().int().min(0).max(1440).optional(),
 });
 
-export const submitSponsorshipRequestSchema = z.object({
-  eventId: uuidSchema,
-  orgName: z.string().trim().min(1, "Organization name is required").max(200),
-  contact: z.string().trim().min(1, "Contact info is required").max(300),
-  tier: z.string().trim().min(1, "Sponsorship tier is required").max(100),
-  message: z.string().trim().max(2000).optional(),
+export const togglePublicSponsorProfileSchema = z.object({
+  orgId: uuidSchema,
+  enabled: z.boolean(),
+  sponsorSummary: z
+    .string()
+    .trim()
+    .max(500, "Sponsor summary must be 500 characters or less")
+    .optional()
+    .nullable(),
 });
+
+export const addOrganizationMemberSchema = z.object({
+  orgId: uuidSchema,
+  email: z.string().trim().email("Valid email is required").max(320),
+  role: z.enum(ORGANIZATION_MEMBER_ROLES, {
+    message: "Role must be owner or rep",
+  }),
+});
+
+export const toggleEventSeekingSponsorsSchema = z.object({
+  eventId: uuidSchema,
+  seekingSponsors: z.boolean(),
+});
+
+export const submitSponsorshipRequestSchema = z
+  .object({
+    eventId: uuidSchema,
+    direction: z.enum(SPONSORSHIP_REQUEST_DIRECTIONS).optional(),
+    organizationId: uuidSchema.optional(),
+    orgName: z
+      .string()
+      .trim()
+      .min(1, "Organization name is required")
+      .max(200)
+      .optional(),
+    contact: z.string().trim().min(1, "Contact info is required").max(300),
+    tier: z.string().trim().min(1, "Sponsorship tier is required").max(100),
+    message: z.string().trim().max(2000).optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.organizationId && !data.orgName) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Organization name is required",
+        path: ["orgName"],
+      });
+    }
+  });
 
 export const updateSponsorshipStatusSchema = z.object({
   requestId: uuidSchema,
-  status: z.enum(["pending", "approved", "rejected"], {
+  status: z.enum(["approved", "rejected"], {
     message: "Invalid sponsorship request status",
   }),
 });
+
+export const updateWinnerContactConsentSchema = z.object({
+  submissionId: uuidSchema,
+  sponsorContactConsent: z.boolean(),
+  preferredContactMethod: z
+    .enum(PREFERRED_CONTACT_METHODS, {
+      message: "Preferred contact method must be email or handle_profile",
+    })
+    .optional()
+    .nullable(),
+});
+
+export function validateSponsorPayload<T extends z.ZodTypeAny>(
+  schema: T,
+  raw: unknown,
+): { ok: true; data: z.infer<T> } | { ok: false; error: string } {
+  const forbidden = findForbiddenSponsorField(raw);
+  if (forbidden) {
+    return {
+      ok: false,
+      error: `Payment and hiring field "${forbidden}" is not permitted`,
+    };
+  }
+  const parsed = schema.safeParse(raw);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0].message };
+  }
+  return { ok: true, data: parsed.data };
+}
 
 export const issueCertificateSchema = z.object({
   eventId: uuidSchema,

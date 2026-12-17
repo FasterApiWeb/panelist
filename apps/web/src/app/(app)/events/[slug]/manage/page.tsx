@@ -57,9 +57,16 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
         orderBy: { title: "asc" },
       },
       sponsors: {
-        include: { organization: { select: { name: true } } },
+        include: {
+          organization: {
+            select: { id: true, name: true, domain: true, verified: true },
+          },
+          tracks: { select: { id: true, name: true } },
+        },
       },
-      sponsorshipRequests: true,
+      sponsorshipRequests: {
+        orderBy: { createdAt: "desc" },
+      },
       certificates: {
         include: { user: { select: { name: true } } },
         orderBy: { issuedAt: "desc" },
@@ -338,7 +345,10 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
             eventId={event.id}
             sponsors={event.sponsors.map((s) => ({
               id: s.id,
+              organizationId: s.organizationId,
               tier: s.tier,
+              status: s.status,
+              confirmedAt: s.confirmedAt?.toISOString() ?? null,
               organization: { name: s.organization.name },
             }))}
             requests={event.sponsorshipRequests.map((r) => ({
@@ -348,6 +358,8 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
               tier: r.tier,
               message: r.message,
               status: r.status,
+              direction: r.direction,
+              organizationId: r.organizationId,
             }))}
           />
         </TabsContent>

@@ -30,11 +30,11 @@ function buildCspHeader(): string {
   const isDev = process.env.NODE_ENV === "development";
   const directives = [
     "default-src 'self'",
-    `script-src 'self' ${THEME_INIT_SCRIPT_HASH}${isDev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' ${THEME_INIT_SCRIPT_HASH} https://va.vercel-scripts.com${isDev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://avatars.githubusercontent.com https://lh3.googleusercontent.com",
     "font-src 'self' data:",
-    "connect-src 'self' https://accounts.google.com https://github.com",
+    "connect-src 'self' https://accounts.google.com https://github.com https://vitals.vercel-insights.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self' https://accounts.google.com https://github.com",

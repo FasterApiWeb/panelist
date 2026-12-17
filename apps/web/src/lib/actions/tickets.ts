@@ -7,6 +7,7 @@ import { TICKET_QR_MIN_ENTROPY_BYTES, TICKET_QR_PREFIX } from "@/lib/auth-rbac";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { uuidSchema } from "@/lib/validation";
 import { prisma } from "@panelist/db";
+import { logger } from "@panelist/shared";
 import { requireOrganizerOrFail, logAudit } from "./shared";
 
 type Result = { error?: string; success?: boolean };
@@ -51,6 +52,13 @@ export async function issueTicket(
     entity: "ticket",
     entityId: role.id,
     action: "issued",
+  });
+
+  logger.info("ticket.issued", {
+    actorId: dbUser.id,
+    eventId: role.event.id,
+    outcome: "success",
+    metadata: { eventRoleId: role.id },
   });
 
   revalidatePath(`/events/${role.event.slug}/manage`);
@@ -105,6 +113,13 @@ export async function bulkIssueTickets(
     after: { count: toCreate.length },
   });
 
+  logger.info("ticket.bulk_issued", {
+    actorId: dbUser.id,
+    eventId: parsedId.data,
+    outcome: "success",
+    metadata: { count: toCreate.length },
+  });
+
   revalidatePath(`/events/${event.slug}/manage`);
   return { success: true, count: toCreate.length };
 }
@@ -129,6 +144,11 @@ export async function checkIn(
     `checkin:${dbUser.id}:${parsedId.data}`,
   );
   if (!rl.allowed) {
+    logger.warn("ticket.checked_in", {
+      actorId: dbUser.id,
+      eventId: parsedId.data,
+      outcome: "rate_limited",
+    });
     return { error: "Check-in rate limit exceeded. Please try again shortly." };
   }
 
@@ -166,6 +186,13 @@ export async function checkIn(
     entity: "ticket",
     entityId: ticket.id,
     action: "checked_in",
+  });
+
+  logger.info("ticket.checked_in", {
+    actorId: dbUser.id,
+    eventId: parsedId.data,
+    outcome: "success",
+    metadata: { ticketId: ticket.id },
   });
 
   revalidatePath(`/events/${event.slug}/manage`);

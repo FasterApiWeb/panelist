@@ -31,6 +31,7 @@ export const EVENT_ROLE_TYPES = [
   "participant",
   "speaker",
   "volunteer",
+  "sponsor_rep",
 ] as const;
 export type EventRoleType = (typeof EVENT_ROLE_TYPES)[number];
 
@@ -82,6 +83,7 @@ export interface ResolvedEventRoles {
   isParticipant: boolean;
   isSpeaker: boolean;
   isVolunteer: boolean;
+  isSponsorRep: boolean;
   acceptedRoles: EventRoleType[];
   invitedRoles: EventRoleType[];
   appliedRoles: EventRoleType[];
@@ -139,6 +141,7 @@ export function resolveUserEventRoles(
   const isParticipant = acceptedRoles.includes("participant");
   const isSpeaker = acceptedRoles.includes("speaker");
   const isVolunteer = acceptedRoles.includes("volunteer");
+  const isSponsorRep = acceptedRoles.includes("sponsor_rep");
 
   return {
     isOwner,
@@ -151,6 +154,7 @@ export function resolveUserEventRoles(
     isParticipant,
     isSpeaker,
     isVolunteer,
+    isSponsorRep,
     acceptedRoles,
     invitedRoles,
     appliedRoles,
