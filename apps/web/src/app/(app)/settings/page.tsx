@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { requireUser, ensureDbUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { prisma } from "@panelist/db";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ProfileForm } from "@/components/settings/profile-form";
@@ -13,21 +13,13 @@ export const metadata: Metadata = {
 
 async function SettingsContent() {
   const authUser = await requireUser();
-  await ensureDbUser(authUser);
 
   const user = await prisma.user.findUnique({
     where: { id: authUser.id },
     include: {
       profile: true,
-      authIdentities: {
-        select: {
-          id: true,
-          provider: true,
-          providerUid: true,
-          email: true,
-          verified: true,
-          createdAt: true,
-        },
+      accounts: {
+        select: { id: true, providerId: true, accountId: true, createdAt: true },
       },
     },
   });
@@ -81,9 +73,13 @@ async function SettingsContent() {
 
         <TabsContent value="accounts" className="pt-4">
           <ConnectedAccounts
-            identities={user.authIdentities.map((i) => ({
-              ...i,
-              createdAt: i.createdAt.toISOString(),
+            identities={user.accounts.map((a) => ({
+              id: a.id,
+              provider: a.providerId,
+              providerUid: a.accountId,
+              email: null,
+              verified: true,
+              createdAt: a.createdAt.toISOString(),
             }))}
             userEmail={user.email}
           />

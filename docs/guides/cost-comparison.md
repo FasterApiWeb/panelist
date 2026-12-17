@@ -8,7 +8,8 @@ Panelist uses a serverless-first architecture to minimize costs. This page compa
 |---------|-----------|---------------|
 | **Vercel** | 100 GB bandwidth, serverless | $20/mo (Pro) |
 | **Neon (database)** | 1 GB storage + 100 CU-hours per project, branches included | Usage-based (Neon cites ~$15/mo typical spend) |
-| **Neon Auth** | 60K MAU per project | 1M MAU per project on paid plans |
+| **Better Auth** | Open source, no per-user fees | Free; runs inside the app |
+| **Resend** (magic-link email) | 3,000 emails/mo | Paid plans for higher volume |
 | **GitHub Actions** | 2,000 min/mo | Free for public repos |
 
 ### Monthly Cost Estimates
@@ -54,7 +55,7 @@ Panelist uses a serverless-first architecture to minimize costs. This page compa
 | $0 at hobby scale | Pro plan is $20/mo per team member |
 | Zero-config deploys | Serverless function timeout: 10s free, 60s Pro |
 | Preview deployments on PRs | Bandwidth limit: 100 GB free |
-| Neon Auth is free up to 60K MAU | Neon scales idle compute to zero, so the first request after idle is slower |
+| Auth has no per-user cost | Neon scales idle compute to zero, so the first request after idle is slower |
 
 ## Scaling Strategy
 

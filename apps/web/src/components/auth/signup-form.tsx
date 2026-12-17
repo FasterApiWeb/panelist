@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { authClient, authCallbackUrl, authErrorFrom } from "@/lib/neon-auth/client";
+import { authClient, authErrorFrom } from "@/lib/better-auth/client";
 
 export function SignupForm() {
   const [email, setEmail] = useState("");
@@ -19,7 +19,7 @@ export function SignupForm() {
     setLoading(true);
     setError(null);
     const error = await authErrorFrom(
-      authClient.signIn.magicLink({ email, name, callbackURL: authCallbackUrl() }),
+      authClient.signIn.magicLink({ email, name, callbackURL: "/dashboard" }),
       "Could not send the sign-up link",
     );
     setLoading(false);
@@ -34,7 +34,7 @@ export function SignupForm() {
     setError(null);
     setError(
       await authErrorFrom(
-        authClient.signIn.social({ provider, callbackURL: authCallbackUrl() }),
+        authClient.signIn.social({ provider, callbackURL: "/dashboard" }),
         "Sign-up failed",
       ),
     );

@@ -1,11 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getNeonAuth } from "@/lib/neon-auth/server";
+import { getSessionCookie } from "better-auth/cookies";
 
 const PUBLIC_ROUTES = [
   "/",
   "/login",
   "/signup",
-  "/auth",
   "/events",
   "/u",
   "/verify",
@@ -16,15 +15,18 @@ const PUBLIC_ROUTES = [
   "/contact",
 ];
 
-let guard: ReturnType<ReturnType<typeof getNeonAuth>["middleware"]> | undefined;
+function isPublic(pathname: string) {
+  return PUBLIC_ROUTES.some((route) =>
+    route === "/" ? pathname === "/" : pathname === route || pathname.startsWith(`${route}/`),
+  );
+}
 
+// Cookie presence only: an optimistic gate. Pages still verify the session via requireUser().
 export function proxy(request: NextRequest) {
-  // CI/Dependabot builds have no secrets; never throw on empty env.
-  if (!process.env.NEON_AUTH_BASE_URL || !process.env.NEON_AUTH_COOKIE_SECRET) {
+  if (isPublic(request.nextUrl.pathname) || getSessionCookie(request)) {
     return NextResponse.next();
   }
-  guard ??= getNeonAuth().middleware({ loginUrl: "/login", publicRoutes: PUBLIC_ROUTES });
-  return guard(request);
+  return NextResponse.redirect(new URL("/login", request.url));
 }
 
 export const config = {

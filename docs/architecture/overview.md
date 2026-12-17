@@ -6,7 +6,7 @@
 |---------|-----------|-----|
 | Framework | Next.js 16 (App Router, PPR) | Server components, streaming, partial prerendering |
 | UI | shadcn/ui v4 (Base UI) + Tailwind CSS v4 | Accessible primitives, utility-first styling |
-| Auth | Neon Auth (Managed Better Auth) | Magic link + Google/GitHub OAuth, users stored in the same database |
+| Auth | Better Auth (self-hosted) | Magic link + Google/GitHub OAuth, no per-user fees, users stored in the app's own `users` table |
 | Database | PostgreSQL (Neon) | Relational model fits event/role/submission domain; branches give staging and previews their own data |
 | ORM | Prisma | Type-safe queries, schema-as-code, easy migrations |
 | Hosting | Vercel | Serverless deployment with auto-scaling |
@@ -40,11 +40,11 @@ The app connects through Neon's pooled `DATABASE_URL`. Prisma CLI commands (`db 
 
 ## Auth Flow
 
-1. User signs up/in via Neon Auth (magic link, Google, or GitHub) using `authClient` from `lib/neon-auth/client.ts`
-2. Neon Auth redirects back to `/auth/callback`; `src/proxy.ts` (Neon Auth middleware) sets the session cookies
-3. `ensureDbUser()` creates the `User` record, or re-keys a pre-Neon user to the new auth id when the provider verified the email
-4. `syncIdentities()` copies linked accounts (`listAccounts`) into the `auth_identities` table
-5. A linked GitHub account auto-fills the GitHub profile link
+1. User signs up/in with `authClient` from `lib/better-auth/client.ts` (magic link, Google, or GitHub)
+2. Better Auth's handler at `/api/auth/*` creates or finds the row in `users` by email, stores linked providers in `accounts`, and sets a session cookie backed by `sessions`
+3. Magic-link emails go through Resend (`lib/better-auth/email.ts`); in local dev without `RESEND_API_KEY` the link is printed to the server log
+4. `src/proxy.ts` redirects to `/login` when there is no session cookie; pages verify the session itself with `requireUser()`
+5. Linking a GitHub account fills the GitHub profile link (`lib/better-auth/github-profile.ts`)
 
 ## Role System
 

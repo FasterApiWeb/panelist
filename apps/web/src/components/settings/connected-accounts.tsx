@@ -11,8 +11,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { authClient, authCallbackUrl, authErrorFrom } from "@/lib/neon-auth/client";
-import { refreshConnectedAccounts } from "@/lib/actions/account";
+import { authClient, authErrorFrom } from "@/lib/better-auth/client";
 
 interface ConnectedAccountsProps {
   identities: Array<{
@@ -57,7 +56,7 @@ export function ConnectedAccounts({
     setLoading(provider);
     setError(null);
     const error = await authErrorFrom(
-      authClient.linkSocial({ provider, callbackURL: authCallbackUrl("/settings") }),
+      authClient.linkSocial({ provider, callbackURL: "/settings" }),
       "Could not connect the account",
     );
     if (error) {
@@ -76,7 +75,6 @@ export function ConnectedAccounts({
     if (error) {
       setError(error);
     } else {
-      await refreshConnectedAccounts();
       router.refresh();
     }
     setLoading(null);

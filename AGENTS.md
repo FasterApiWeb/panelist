@@ -71,7 +71,7 @@ Always return `ActionResult<T>` type from `shared.ts`.
 - Target: **Vercel** at `https://panelist-web.vercel.app`
 - Build: `npm run build` from `apps/web/`
 - Database: Neon PostgreSQL (`DATABASE_URL` pooled for the app, `DATABASE_URL_UNPOOLED` for Prisma CLI)
-- Auth: Neon Auth (`@neon/auth`, Managed Better Auth) with magic link + Google + GitHub OAuth. Server: `getNeonAuth()` in `lib/neon-auth/server.ts`; browser: `authClient` in `lib/neon-auth/client.ts`; route guard: `src/proxy.ts`
+- Auth: self-hosted Better Auth with magic link (Resend) + Google + GitHub OAuth. Users live in the app's `users` table; `sessions`, `accounts`, `verifications` are Better Auth's tables. Server: `getAuth()` in `lib/better-auth/server.ts`; browser: `authClient` in `lib/better-auth/client.ts`; route guard (cookie check only): `src/proxy.ts`
 - CI/CD: feature PRs target `staging` (deploys to `panelist-staging.vercel.app`, staging Neon branch); release PRs go `staging` → `master` (production). GitHub Actions runs lint, test, build on both
 - Prisma: `packages/db` has a `postinstall` script that runs `prisma generate` — required because Vercel's npm blocks `@prisma/client`'s own postinstall
 - See [Deployment Guide](docs/guides/deployment.md) for secrets and environment setup.

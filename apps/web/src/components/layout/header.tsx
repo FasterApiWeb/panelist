@@ -14,7 +14,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { RoleToggle } from "./role-toggle";
 import { ThemeToggle } from "./theme-toggle";
 import { useRole } from "./role-provider";
-import { authClient } from "@/lib/neon-auth/client";
+import { authClient } from "@/lib/better-auth/client";
 
 interface HeaderProps {
   user: {

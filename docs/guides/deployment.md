@@ -13,7 +13,8 @@ graph LR
 | Component | Purpose |
 |-----------|---------|
 | [Vercel](https://vercel.com) | Hosting and serverless functions |
-| [Neon](https://neon.com) | PostgreSQL database + Neon Auth |
+| [Neon](https://neon.com) | PostgreSQL database (users and sessions included) |
+| [Resend](https://resend.com) | Magic-link emails |
 
 ## CI/CD Pipeline
 
@@ -34,7 +35,7 @@ graph LR
 | `staging` | [panelist-staging.vercel.app](https://panelist-staging.vercel.app) | `preview/staging`, created by the Neon Vercel integration on the first staging deploy | QA before release |
 | `master` | [panelist-web.vercel.app](https://panelist-web.vercel.app) | `main` (production) | Production |
 
-Each Neon branch has its own data and its own Neon Auth instance (`NEON_AUTH_BASE_URL`), so staging and preview sign-ins never touch production users.
+Each Neon branch has its own data, including users and sessions, so staging and preview sign-ins never touch production users.
 
 Open feature PRs against `staging`. Once staging has been tested, open a release PR from `staging` into `master`. Dependabot PRs also target `staging`.
 
@@ -46,8 +47,11 @@ Configure these in **Vercel → Project Settings → Environment Variables**:
 |----------|-----------------|
 | `DATABASE_URL` | Set by the Neon Vercel integration (pooled connection) |
 | `DATABASE_URL_UNPOOLED` | Set by the Neon Vercel integration (direct connection, Prisma CLI) |
-| `NEON_AUTH_BASE_URL` | Neon Console → branch → Auth → Configuration (one per branch) |
-| `NEON_AUTH_COOKIE_SECRET` | `openssl rand -base64 32` |
+| `BETTER_AUTH_SECRET` | `openssl rand -base64 32`, different per environment |
+| `BETTER_AUTH_URL` | Production: `https://panelist-web.vercel.app`; staging: `https://panelist-staging.vercel.app`; previews fall back to `VERCEL_BRANCH_URL` |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google Cloud OAuth client |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | GitHub OAuth App (one per environment: an app has a single callback URL) |
+| `RESEND_API_KEY` / `EMAIL_FROM` | Resend API key and a sender on a verified domain |
 
 !!! warning "Security"
     Never commit `.env.local` or `packages/db/.env` to git. The `.gitignore` already excludes them.
@@ -81,5 +85,5 @@ Vercel's npm `allowScripts` blocks `@prisma/client`'s postinstall script. The `p
 |---------|-------|-----------|
 | Runtime | Node.js | Vercel Serverless Functions |
 | DB connection | Neon dev branch `DATABASE_URL` | Neon production branch `DATABASE_URL` (pooled) |
-| Auth | Neon Auth on the dev branch | Neon Auth on the production branch |
+| Auth | Better Auth; magic links printed to the dev log | Better Auth; magic links sent by Resend |
 | Assets | Dev server | Vercel CDN |

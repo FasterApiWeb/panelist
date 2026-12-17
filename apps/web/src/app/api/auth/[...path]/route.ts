@@ -1,14 +1,9 @@
-import { getNeonAuth } from "@/lib/neon-auth/server";
+import { getAuth } from "@/lib/better-auth/server";
 
-type Handler = ReturnType<ReturnType<typeof getNeonAuth>["handler"]>;
-type Context = Parameters<Handler["GET"]>[1];
-
-function forward(method: keyof Handler) {
-  return (request: Request, context: Context) => getNeonAuth().handler()[method](request, context);
+export function GET(request: Request) {
+  return getAuth().handler(request);
 }
 
-export const GET = forward("GET");
-export const POST = forward("POST");
-export const PUT = forward("PUT");
-export const PATCH = forward("PATCH");
-export const DELETE = forward("DELETE");
+export function POST(request: Request) {
+  return getAuth().handler(request);
+}

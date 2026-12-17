@@ -24,7 +24,7 @@ We will acknowledge your report within 48 hours and aim to provide a fix within 
 
 ## Security Practices
 
-- **Authentication**: Neon Auth with magic link, Google, and GitHub OAuth
+- **Authentication**: Better Auth (self-hosted) with magic link, Google, and GitHub OAuth
 - **Authorization**: Role-based access control checked in every server action
 - **Data protection**: All connections use HTTPS/TLS; database connections use SSL
 - **Input validation**: All user input validated with Zod schemas before processing

@@ -55,7 +55,7 @@
 |-------|-----------|
 | Framework | [Next.js 16](https://nextjs.org) (App Router, PPR) |
 | UI | [shadcn/ui v4](https://ui.shadcn.com) (Base UI) + [Tailwind CSS v4](https://tailwindcss.com) |
-| Auth | [Neon Auth](https://neon.com/docs/auth/overview) (magic link + OAuth) |
+| Auth | [Better Auth](https://www.better-auth.com) (magic link + OAuth) |
 | Database | PostgreSQL ([Neon](https://neon.com)) |
 | ORM | [Prisma](https://www.prisma.io) |
 | Hosting | [Vercel](https://vercel.com) |
@@ -68,7 +68,7 @@
 ### Prerequisites
 
 - Node.js >= 20
-- A [Neon](https://neon.com) project with Neon Auth enabled (free tier works)
+- A [Neon](https://neon.com) project, or any PostgreSQL database (free tier works)
 
 ### 1. Clone and install
 
@@ -82,7 +82,7 @@ npm install
 
 ```bash
 cp apps/web/.env.example apps/web/.env.local
-# Edit with your Neon Auth and database credentials
+# Edit with your auth secret and database credentials
 
 cp packages/db/.env.example packages/db/.env
 # Edit with your database URL
@@ -90,8 +90,11 @@ cp packages/db/.env.example packages/db/.env
 
 | Variable | Where | Description |
 |----------|-------|-------------|
-| `NEON_AUTH_BASE_URL` | `apps/web/.env.local` | Neon Console → Auth → Configuration |
-| `NEON_AUTH_COOKIE_SECRET` | `apps/web/.env.local` | `openssl rand -base64 32` |
+| `BETTER_AUTH_SECRET` | `apps/web/.env.local` | `openssl rand -base64 32` |
+| `BETTER_AUTH_URL` | `apps/web/.env.local` | `http://localhost:3000` locally |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | `apps/web/.env.local` | Optional locally; Google Cloud OAuth client |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | `apps/web/.env.local` | Optional locally; GitHub OAuth App |
+| `RESEND_API_KEY` / `EMAIL_FROM` | `apps/web/.env.local` | Optional locally: without them, magic links are printed to the dev server log |
 | `DATABASE_URL` | `packages/db/.env` | PostgreSQL connection string |
 
 ### 3. Push database schema
@@ -125,7 +128,7 @@ panelist/
 │   │   │   └── settings/        # Profile & account
 │   │   └── lib/
 │   │       ├── actions/         # Server actions
-│   │       ├── neon-auth/       # Neon Auth server + browser clients
+│   │       ├── better-auth/     # Better Auth server, browser client, emails
 │   │       ├── validation.ts    # Zod schemas
 │   │       └── auth.ts          # Auth helpers
 │   ├── e2e/                     # E2E tests (Playwright)
