@@ -55,8 +55,8 @@
 |-------|-----------|
 | Framework | [Next.js 16](https://nextjs.org) (App Router, PPR) |
 | UI | [shadcn/ui v4](https://ui.shadcn.com) (Base UI) + [Tailwind CSS v4](https://tailwindcss.com) |
-| Auth | [Supabase Auth](https://supabase.com/auth) (magic link + OAuth) |
-| Database | PostgreSQL ([Supabase](https://supabase.com)) |
+| Auth | [Neon Auth](https://neon.com/docs/auth/overview) (magic link + OAuth) |
+| Database | PostgreSQL ([Neon](https://neon.com)) |
 | ORM | [Prisma](https://www.prisma.io) |
 | Hosting | [Vercel](https://vercel.com) |
 | Monorepo | npm workspaces |
@@ -68,7 +68,7 @@
 ### Prerequisites
 
 - Node.js >= 20
-- A [Supabase](https://supabase.com) project (free tier works)
+- A [Neon](https://neon.com) project with Neon Auth enabled (free tier works)
 
 ### 1. Clone and install
 
@@ -82,7 +82,7 @@ npm install
 
 ```bash
 cp apps/web/.env.example apps/web/.env.local
-# Edit with your Supabase credentials
+# Edit with your Neon Auth and database credentials
 
 cp packages/db/.env.example packages/db/.env
 # Edit with your database URL
@@ -90,8 +90,8 @@ cp packages/db/.env.example packages/db/.env
 
 | Variable | Where | Description |
 |----------|-------|-------------|
-| `NEXT_PUBLIC_SUPABASE_URL` | `apps/web/.env.local` | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `apps/web/.env.local` | Supabase anon/public key |
+| `NEON_AUTH_BASE_URL` | `apps/web/.env.local` | Neon Console → Auth → Configuration |
+| `NEON_AUTH_COOKIE_SECRET` | `apps/web/.env.local` | `openssl rand -base64 32` |
 | `DATABASE_URL` | `packages/db/.env` | PostgreSQL connection string |
 
 ### 3. Push database schema
@@ -125,7 +125,7 @@ panelist/
 │   │   │   └── settings/        # Profile & account
 │   │   └── lib/
 │   │       ├── actions/         # Server actions
-│   │       ├── supabase/        # Supabase client setup
+│   │       ├── neon-auth/       # Neon Auth server + browser clients
 │   │       ├── validation.ts    # Zod schemas
 │   │       └── auth.ts          # Auth helpers
 │   ├── e2e/                     # E2E tests (Playwright)
@@ -176,7 +176,7 @@ See [docs/event-lifecycle.md](docs/event-lifecycle.md) for the full state transi
 | [Data Model](docs/architecture/data-model.md) | Entity relationships, schema design decisions |
 | [Event Lifecycle](docs/architecture/event-lifecycle.md) | Status machine, transitions, guards |
 | [Conventions](docs/contributing/conventions.md) | Branch naming, PR format, code style, testing |
-| [Deployment](docs/guides/deployment.md) | Vercel, Supabase, CI/CD, secrets |
+| [Deployment](docs/guides/deployment.md) | Vercel, Neon, CI/CD, secrets |
 | [Cost Comparison](docs/guides/cost-comparison.md) | Hosting cost analysis vs alternatives |
 | [AGENTS.md](AGENTS.md) | Rules for AI agents working in this repo |
 

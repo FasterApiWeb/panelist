@@ -14,7 +14,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { RoleToggle } from "./role-toggle";
 import { ThemeToggle } from "./theme-toggle";
 import { useRole } from "./role-provider";
-import { createClient } from "@/lib/supabase/client";
+import { authClient } from "@/lib/neon-auth/client";
 
 interface HeaderProps {
   user: {
@@ -34,8 +34,7 @@ export function Header({ user, unreadNotifications = 0 }: HeaderProps) {
   const canCreate = role === "organizer" || adminEnabled;
 
   async function handleSignOut() {
-    const supabase = createClient();
-    await supabase.auth.signOut();
+    await authClient.signOut().catch(() => undefined);
     router.push("/");
     router.refresh();
   }

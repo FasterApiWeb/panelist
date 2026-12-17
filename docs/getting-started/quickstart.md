@@ -3,7 +3,7 @@
 ## Prerequisites
 
 - Node.js >= 20
-- A [Supabase](https://supabase.com) project (free tier works)
+- A [Neon](https://neon.com) project with Neon Auth enabled (free tier works)
 
 ## 1. Clone and install
 
@@ -17,7 +17,7 @@ npm install
 
 ```bash
 cp apps/web/.env.example apps/web/.env.local
-# Edit with your Supabase credentials
+# Edit with your Neon Auth and database credentials
 
 cp packages/db/.env.example packages/db/.env
 # Edit with your database URL
@@ -25,9 +25,10 @@ cp packages/db/.env.example packages/db/.env
 
 | Variable | Where | Description |
 |----------|-------|-------------|
-| `NEXT_PUBLIC_SUPABASE_URL` | `apps/web/.env.local` | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `apps/web/.env.local` | Supabase anon/public key |
-| `DATABASE_URL` | `packages/db/.env` | PostgreSQL connection string |
+| `NEON_AUTH_BASE_URL` | `apps/web/.env.local` | Neon Console → Auth → Configuration |
+| `NEON_AUTH_COOKIE_SECRET` | `apps/web/.env.local` | `openssl rand -base64 32` |
+| `DATABASE_URL` | `apps/web/.env.local`, `packages/db/.env` | Neon pooled connection string |
+| `DATABASE_URL_UNPOOLED` | `packages/db/.env` | Neon direct connection string (schema pushes) |
 
 ## 3. Push database schema
 

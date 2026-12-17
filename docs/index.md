@@ -43,8 +43,8 @@ Panelist is an all-in-one platform where organizers run events end to end, parti
 |-------|-----------|
 | Framework | [Next.js 16](https://nextjs.org) (App Router, PPR) |
 | UI | [shadcn/ui v4](https://ui.shadcn.com) (Base UI) + [Tailwind CSS v4](https://tailwindcss.com) |
-| Auth | [Supabase Auth](https://supabase.com/auth) (magic link + OAuth) |
-| Database | PostgreSQL ([Supabase](https://supabase.com)) |
+| Auth | [Neon Auth](https://neon.com/docs/auth/overview) (magic link + OAuth) |
+| Database | PostgreSQL ([Neon](https://neon.com)) |
 | ORM | [Prisma](https://www.prisma.io) |
 | Hosting | [Vercel](https://vercel.com) |
 | Monorepo | npm workspaces |

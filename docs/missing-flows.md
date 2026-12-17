@@ -44,7 +44,7 @@ These are small, well-scoped tasks ideal for first-time contributors:
 
 ## Features — Large
 
-- [ ] Real-time updates with Supabase Realtime (live scores, timer sync)
+- [ ] Real-time updates (live scores, timer sync)
 - [ ] API documentation with OpenAPI/Swagger
 - [ ] Public API with API key authentication
 - [ ] Internationalization (i18n) support

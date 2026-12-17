@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { createClient } from "@/lib/supabase/client";
+import { authClient, authCallbackUrl, authErrorFrom } from "@/lib/neon-auth/client";
 
 export function SignupForm() {
   const [email, setEmail] = useState("");
@@ -18,17 +18,13 @@ export function SignupForm() {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    const supabase = createClient();
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
-        data: { name },
-      },
-    });
+    const error = await authErrorFrom(
+      authClient.signIn.magicLink({ email, name, callbackURL: authCallbackUrl() }),
+      "Could not send the sign-up link",
+    );
     setLoading(false);
     if (error) {
-      setError(error.message);
+      setError(error);
     } else {
       setSent(true);
     }
@@ -36,14 +32,12 @@ export function SignupForm() {
 
   async function handleOAuth(provider: "google" | "github") {
     setError(null);
-    const supabase = createClient();
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
-    if (error) setError(error.message);
+    setError(
+      await authErrorFrom(
+        authClient.signIn.social({ provider, callbackURL: authCallbackUrl() }),
+        "Sign-up failed",
+      ),
+    );
   }
 
   if (sent) {

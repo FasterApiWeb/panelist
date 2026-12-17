@@ -6,8 +6,8 @@
 |---------|-----------|-----|
 | Framework | Next.js 16 (App Router, PPR) | Server components, streaming, partial prerendering |
 | UI | shadcn/ui v4 (Base UI) + Tailwind CSS v4 | Accessible primitives, utility-first styling |
-| Auth | Supabase Auth | Magic link + Google/GitHub OAuth, zero custom auth code |
-| Database | PostgreSQL (Supabase) | Relational model fits event/role/submission domain |
+| Auth | Neon Auth (Managed Better Auth) | Magic link + Google/GitHub OAuth, users stored in the same database |
+| Database | PostgreSQL (Neon) | Relational model fits event/role/submission domain; branches give staging and previews their own data |
 | ORM | Prisma | Type-safe queries, schema-as-code, easy migrations |
 | Hosting | Vercel | Serverless deployment with auto-scaling |
 | Testing | Vitest | Fast, ESM-native, works with our validation layer |
@@ -33,19 +33,18 @@ Browser → Vercel (serverless)
             ↓
         Next.js App Router (server components)
             ↓
-        Prisma → Supabase PostgreSQL
+        Prisma → Neon PostgreSQL
 ```
 
-Prisma connects to Supabase via `POSTGRES_URL` (connection pooler, used in production) or `DATABASE_URL` (direct connection, used in local dev).
+The app connects through Neon's pooled `DATABASE_URL`. Prisma CLI commands (`db push`, migrations) use the direct `DATABASE_URL_UNPOOLED`.
 
 ## Auth Flow
 
-1. User signs up/in via Supabase Auth (magic link, Google, or GitHub)
-2. Supabase redirects to `/auth/callback` with an authorization code
-3. Callback route exchanges the code for a session (sets cookies)
-4. `ensureDbUser()` creates or syncs the `User` record in our database
-5. `syncIdentities()` syncs OAuth identities to the `auth_identities` table
-6. `syncProfileLinks()` auto-fills GitHub profile link from OAuth data
+1. User signs up/in via Neon Auth (magic link, Google, or GitHub) using `authClient` from `lib/neon-auth/client.ts`
+2. Neon Auth redirects back to `/auth/callback`; `src/proxy.ts` (Neon Auth middleware) sets the session cookies
+3. `ensureDbUser()` creates the `User` record, or re-keys a pre-Neon user to the new auth id when the provider verified the email
+4. `syncIdentities()` copies linked accounts (`listAccounts`) into the `auth_identities` table
+5. A linked GitHub account auto-fills the GitHub profile link
 
 ## Role System
 

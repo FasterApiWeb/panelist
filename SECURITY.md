@@ -24,7 +24,7 @@ We will acknowledge your report within 48 hours and aim to provide a fix within 
 
 ## Security Practices
 
-- **Authentication**: Supabase Auth with magic link, Google, and GitHub OAuth
+- **Authentication**: Neon Auth with magic link, Google, and GitHub OAuth
 - **Authorization**: Role-based access control checked in every server action
 - **Data protection**: All connections use HTTPS/TLS; database connections use SSL
 - **Input validation**: All user input validated with Zod schemas before processing
@@ -46,7 +46,7 @@ The following are in scope for security reports:
 
 ## Out of Scope
 
-- Vulnerabilities in third-party services (Supabase, Vercel) — report those to the respective providers
+- Vulnerabilities in third-party services (Neon, Vercel) — report those to the respective providers
 - Social engineering attacks
 - Denial of service attacks
 - Issues in dependencies — please open a regular issue or PR for dependency updates

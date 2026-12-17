@@ -18,7 +18,7 @@ panelist/
 │   │   │   └── settings/        # Profile & account
 │   │   └── lib/
 │   │       ├── actions/         # Server actions
-│   │       ├── supabase/        # Supabase client setup
+│   │       ├── neon-auth/       # Neon Auth server + browser clients
 │   │       ├── validation.ts    # Zod schemas
 │   │       └── auth.ts          # Auth helpers
 │   ├── e2e/                     # E2E tests (Playwright)

@@ -7,8 +7,8 @@ Panelist uses a serverless-first architecture to minimize costs. This page compa
 | Service | Free Tier | Cost at Scale |
 |---------|-----------|---------------|
 | **Vercel** | 100 GB bandwidth, serverless | $20/mo (Pro) |
-| **Supabase (database)** | 500 MB, 50K MAU | $25/mo (8 GB, 100K MAU) |
-| **Supabase Auth** | 50K MAU | Included in plan |
+| **Neon (database)** | 1 GB storage + 100 CU-hours per project, branches included | Usage-based (Neon cites ~$15/mo typical spend) |
+| **Neon Auth** | 60K MAU per project | 1M MAU per project on paid plans |
 | **GitHub Actions** | 2,000 min/mo | Free for public repos |
 
 ### Monthly Cost Estimates
@@ -17,8 +17,8 @@ Panelist uses a serverless-first architecture to minimize costs. This page compa
 |--------------|-------------|
 | **Hobby** (low traffic) | **$0** |
 | **Small event** (500 participants) | **$0–20** |
-| **Medium** (5K participants) | **$45** |
-| **Large** (50K participants) | **$45+** |
+| **Medium** (5K participants) | **$20 + Neon usage** |
+| **Large** (50K participants) | **$20 + Neon usage** |
 
 ## Comparison with Alternatives
 
@@ -27,7 +27,7 @@ Panelist uses a serverless-first architecture to minimize costs. This page compa
 | Concern | Panelist (Vercel) | AWS (ECS + RDS) |
 |---------|-------------------|-----------------|
 | Compute | Vercel ($0–20/mo) | ECS Fargate (~$30/mo min) |
-| Database | Supabase ($0–25/mo) | RDS PostgreSQL (~$15/mo min) |
+| Database | Neon ($0 + usage) | RDS PostgreSQL (~$15/mo min) |
 | Load balancer | Included | ALB (~$16/mo) |
 | **Hobby total** | **$0/mo** | **~$61/mo** |
 
@@ -36,7 +36,7 @@ Panelist uses a serverless-first architecture to minimize costs. This page compa
 | Concern | Panelist (Vercel) | Railway/Render |
 |---------|-------------------|---------------|
 | Compute | Vercel ($0–20/mo) | $5–20/mo per service |
-| Database | Supabase ($0–25/mo) | $7–20/mo PostgreSQL |
+| Database | Neon ($0 + usage) | $7–20/mo PostgreSQL |
 | **Hobby total** | **$0/mo** | **$5–12/mo** |
 
 ## Why Vercel?
@@ -54,10 +54,10 @@ Panelist uses a serverless-first architecture to minimize costs. This page compa
 | $0 at hobby scale | Pro plan is $20/mo per team member |
 | Zero-config deploys | Serverless function timeout: 10s free, 60s Pro |
 | Preview deployments on PRs | Bandwidth limit: 100 GB free |
-| Supabase Auth is free | Supabase free tier pauses after 1 week of inactivity |
+| Neon Auth is free up to 60K MAU | Neon scales idle compute to zero, so the first request after idle is slower |
 
 ## Scaling Strategy
 
-1. **Start free** — Vercel hobby plan + Supabase free tier
+1. **Start free** — Vercel hobby plan + Neon free plan
 2. **First paid tier** — When you need team features or longer timeouts: Vercel Pro $20/mo
-3. **Database upgrade** — When you exceed 500 MB: Supabase Pro $25/mo
+3. **Database upgrade** — When you exceed 1 GB or 100 CU-hours a month: a usage-based Neon paid plan

@@ -45,7 +45,7 @@ Always return `ActionResult<T>` type from `shared.ts`.
 
 ## Database
 
-- Run `npx prisma db push` from `packages/db/` to sync schema to Supabase.
+- Run `npx prisma db push` from `packages/db/` to sync schema to Neon (uses `DATABASE_URL_UNPOOLED`).
 - Always add `@map("snake_case")` for new fields to keep PostgreSQL column names snake_case.
 - Use `@default(dbgenerated("gen_random_uuid()"))` for IDs.
 - Add `deletedAt: null` filter to all user-facing queries for models with soft delete.
@@ -70,8 +70,8 @@ Always return `ActionResult<T>` type from `shared.ts`.
 
 - Target: **Vercel** at `https://panelist-web.vercel.app`
 - Build: `npm run build` from `apps/web/`
-- Database: Supabase PostgreSQL via direct connection (`DATABASE_URL` env var)
-- Auth: Supabase Auth with magic link + Google + GitHub OAuth
+- Database: Neon PostgreSQL (`DATABASE_URL` pooled for the app, `DATABASE_URL_UNPOOLED` for Prisma CLI)
+- Auth: Neon Auth (`@neon/auth`, Managed Better Auth) with magic link + Google + GitHub OAuth. Server: `getNeonAuth()` in `lib/neon-auth/server.ts`; browser: `authClient` in `lib/neon-auth/client.ts`; route guard: `src/proxy.ts`
 - CI/CD: Vercel auto-deploys on push to `master`; GitHub Actions for lint, test, build checks
 - Prisma: `packages/db` has a `postinstall` script that runs `prisma generate` — required because Vercel's npm blocks `@prisma/client`'s own postinstall
 - See [Deployment Guide](docs/guides/deployment.md) for secrets and environment setup.

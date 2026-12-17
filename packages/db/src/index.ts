@@ -7,11 +7,7 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 function createPrismaClient() {
-  const rawUrl = process.env.POSTGRES_URL ?? process.env.DATABASE_URL!;
-  const connectionString = rawUrl.includes("sslmode=")
-    ? rawUrl.replace(/sslmode=[^&]+/, "sslmode=no-verify")
-    : rawUrl;
-  const pool = new pg.Pool({ connectionString });
+  const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL! });
   const adapter = new PrismaPg(pool);
   return new PrismaClient({
     adapter,

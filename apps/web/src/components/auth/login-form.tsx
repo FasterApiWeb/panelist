@@ -5,35 +5,38 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { createClient } from "@/lib/supabase/client";
+import { authClient, authCallbackUrl, authErrorFrom } from "@/lib/neon-auth/client";
 
 export function LoginForm() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function handleMagicLink(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    const supabase = createClient();
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
+    setError(null);
+    const error = await authErrorFrom(
+      authClient.signIn.magicLink({ email, callbackURL: authCallbackUrl() }),
+      "Could not send the sign-in link",
+    );
     setLoading(false);
-    if (!error) setSent(true);
+    if (error) {
+      setError(error);
+    } else {
+      setSent(true);
+    }
   }
 
   async function handleOAuth(provider: "google" | "github") {
-    const supabase = createClient();
-    await supabase.auth.signInWithOAuth({
-      provider,
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
+    setError(null);
+    setError(
+      await authErrorFrom(
+        authClient.signIn.social({ provider, callbackURL: authCallbackUrl() }),
+        "Sign-in failed",
+      ),
+    );
   }
 
   if (sent) {
@@ -49,6 +52,12 @@ export function LoginForm() {
 
   return (
     <div className="space-y-4">
+      {error && (
+        <div className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">
+          {error}
+        </div>
+      )}
+
       <div className="grid gap-2">
         <Button variant="outline" onClick={() => handleOAuth("google")} className="w-full">
           <GoogleIcon />

@@ -6,9 +6,9 @@ import { prisma, Prisma } from "@panelist/db";
 export type ActionResult<T = void> = { error?: string; success?: boolean } & (T extends void ? unknown : { data?: T });
 
 export async function getAuthenticatedUser() {
-  const supabaseUser = await requireUser();
-  const dbUser = await ensureDbUser(supabaseUser);
-  return { supabaseUser, dbUser };
+  const authUser = await requireUser();
+  const dbUser = await ensureDbUser(authUser);
+  return { authUser, dbUser };
 }
 
 export async function requireOrganizer(eventId: string, userId: string): Promise<boolean> {

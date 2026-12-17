@@ -23,6 +23,7 @@ async function SettingsContent() {
         select: {
           id: true,
           provider: true,
+          providerUid: true,
           email: true,
           verified: true,
           createdAt: true,
