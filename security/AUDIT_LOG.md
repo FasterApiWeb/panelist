@@ -117,6 +117,8 @@ Every Sprint 1+ PR touching `apps/`, `packages/`, `.github/`, or dependencies MU
 | `2026-12-17T15:45:00Z` | Sprint 1 PR Security Gate (`staging` @ `b261a77`) | **CONDITIONAL FAIL (2 Gate Blockers)** | Audited `1d67d2d`, `68ca3fa`, `504ae66`, `9527257`, `0ff121d`, `b261a77`. All `SEC-F01`..`SEC-F13`, `SEC-F15`..`SEC-F23` code fixes verified PASS, except 2 merge blockers: (1) `proxy.ts:28` `'strict-dynamic'` breaks PPR hydration without script nonces; (2) `npm run typecheck` / `npm run test` red until `@qe` (`#26`) lands test updates. |
 | `2026-12-17T15:50:00Z` | Sprint 1 PR Security Gate Re-Audit (`staging` @ `15b223b`) | **PASS (Merge Approved upon `@qa` green CI check)** | Verified `1516b42` cleared BLOCKER-1 (`proxy.ts:29`, `tracks.ts`, `registration.ts` `acceptInvitation` 18+) and `15b223b` cleared BLOCKER-2 (12 test files, 230/230 Vitest passing). Track CSP `self.__next_f` runtime hydration check in Sprint 3 E2E (`#43`). |
 | `2026-12-17T16:00:00Z` | Sprint 2 PR Security Gate (`staging` @ `e900fed`) | **PASS** | Audited `6af9106` (UI/UX skeletons, error/not-found, UI a11y) and `e900fed` (`/tickets`, `MyTicketsList`, `CheckinManager`, `QrCodeSvg`, `HomeRoleShowcase`, `RegistrationStatus`, mobile nav/tabs). Zero security findings. |
+| `2026-12-17T16:20:00Z` | Sprint 3–4 Backend/DB/CI Audit (`staging` @ `4da1194`) | **MERGE AFTER 1 FIX (`SEC-F26`)** | Found directional authz flaw (`SEC-F26`) in `actions/sponsors.ts:415-425` allowing organizers to self-approve outbound `organizer_to_sponsor` requests without org consent. |
+| `2026-12-17T16:25:00Z` | Sprint 3–4 Backend/DB/CI Re-Audit (`staging` @ `b13de65`) | **PASS** | Verified `b13de65` fixed `SEC-F26` (`canRepresentOrganization` enforced for `organizer_to_sponsor`). All `#42`, `#43`, `#25`–`#28` backend/DB/CI controls verified PASS. |
 
 ---
 
@@ -164,3 +166,19 @@ Every Sprint 1+ PR touching `apps/`, `packages/`, `.github/`, or dependencies MU
 - **Error & Not-Found Boundaries (`apps/web/src/app/(app)/error.tsx`, `(app)/not-found.tsx`, `app/not-found.tsx`)**: `PASS` — `error.tsx` displays only generic error copy and optional `error.digest` (no raw `error.message` or stack traces); `not-found.tsx` avoids confirming existence of private/invite-only resources.
 - **Homepage Role Toggle & Header (`apps/web/src/app/page.tsx`, `home-role-showcase.tsx`, `header.tsx`)**: `PASS` — `HomeRoleShowcase` switches UI state locally with static internal `ctaHref`s; `HomeHeader` calls `connection()`, `getUser()`, `getActiveRole()`, keeping `panelist_role` strictly UI-only.
 - **Invite-Accept 18+ Checkbox (`apps/web/src/components/events/register-button.tsx`)**: `PASS` — Passes `{ attested18Plus: true }` when checked, pairing with server-side fail-closed `acceptInvitation` enforcement (`1516b42`).
+
+---
+
+## 7. Sprint 3 & 4 Backend/DB/CI Security Audit (`staging` @ `b13de65`)
+
+- **Audit Timestamp**: `2026-12-17T16:20:00Z` (Re-verified `2026-12-17T16:25:00Z`)
+- **Commits Audited**: `ea4cc11` (`sre-2` logger), `26ada95` (`devops-2` MELT deps + CI E2E), `e4eab48` (`db-2` schema + seed), `4da1194` + `b13de65` (`backend-2` `#42` sponsors + `#25`–`#28` MELT backend)
+- **Gate Verdict**: **PASS — Safe to Merge**
+
+### 7.1 Verified PASS Controls
+- **`#25` Structured Logger & Redaction (`ea4cc11`, `packages/shared/src/logger.ts`)**: `PASS` — Deep key redaction (`password`, `token`, `secret`, `authorization`, `cookie`, `email`, `phone`, `qrCode`/`qr_code`, boundary-matched `dob`, `apiKey`, `DATABASE_URL`, etc.), connection-string/Bearer/env-assignment scrubbing in error messages, `stack` omitted, recursion depth capped at 5, circular refs guarded.
+- **`#28` Audit Trail Redaction & Taxonomy (`4da1194`, `apps/web/src/lib/actions/shared.ts`)**: `PASS` — `logAudit()` resolves `AuditCategory`, attaches `requestId`, and runs `redactTelemetryObject()` on `before`, `after`, and `metadata` before DB persistence.
+- **`#26` / `#27` MELT Instrumentation & CSP (`26ada95`, `4da1194`, `instrumentation.ts`, `proxy.ts`)**: `PASS` — `registerOTel` guarded by `NEXT_RUNTIME === "nodejs" && OTEL_SDK_DISABLED !== "true"`; `proxy.ts` adds `https://va.vercel-scripts.com` (`script-src`) and `https://vitals.vercel-insights.com` (`connect-src`) without relaxing `THEME_INIT_SCRIPT_HASH` or `'unsafe-inline'`.
+- **`#43` CI & Seed Production Guard (`26ada95`, `e4eab48`, `.github/workflows/ci.yml`, `packages/db/prisma/seed.ts:13-20`)**: `PASS` — `seed.ts` throws on `VERCEL_ENV === "production"` or `PANELIST_ENV === "production"`; `ci.yml` `e2e` job uses ephemeral `postgres:16` service and synthetic CI placeholders only.
+- **`#42` Sponsor Guardrails, Scoping & Consent (`4da1194`, `lib/sponsors.ts`, `queries/sponsors.ts`, `actions/judging.ts`, `comparisons.ts`, `submissions.ts`, `events/[slug]/page.tsx`)**: `PASS` — `FORBIDDEN_SPONSOR_FIELDS` rejected recursively across sponsor schemas; `draft` -> `confirmed` isolation prevents unconfirmed sponsors from public display or track linkage; `canSponsorRepJudgeTrack` isolates `sponsor_rep` judges strictly to their confirmed sponsor's tracks in `autoAssignJudges`, `scoreSubmission`, `submitComparison`, and `events/[slug]/page.tsx`; `updateWinnerContactConsent` defaults off, is team-revocable, and `getWinnerContactForSponsor` enforces `canViewWinnerContact` + `winner_contact_viewed` audit log.
+- **`[SEC-F26 — RESOLVED in b13de65]` Outbound `organizer_to_sponsor` Request Authorization (`apps/web/src/lib/actions/sponsors.ts:413-469`)**: `PASS` — `updateSponsorshipRequestStatus` now branches on `request.direction`: `organizer_to_sponsor` requires non-null `organizationId` + `canRepresentOrganization` (target org owner/rep or admin), while `sponsor_to_event` enforces `requireOrganizerOrFail`.
