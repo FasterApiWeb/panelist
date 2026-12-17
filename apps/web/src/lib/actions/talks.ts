@@ -67,7 +67,8 @@ export async function updateTalkStatus(
   });
   if (!talk) return { error: "Talk not found" };
 
-  await requireOrganizerOrFail(talk.event.id, dbUser.id);
+  const authErr = await requireOrganizerOrFail(talk.event.id, dbUser.id);
+  if (authErr) return authErr;
 
   const before = talk.status;
   await prisma.talk.update({
@@ -102,7 +103,8 @@ export async function scheduleTalk(
   });
   if (!talk) return { error: "Talk not found" };
 
-  await requireOrganizerOrFail(talk.event.id, dbUser.id);
+  const authErr = await requireOrganizerOrFail(talk.event.id, dbUser.id);
+  if (authErr) return authErr;
 
   await prisma.talk.update({
     where: { id: talkId },

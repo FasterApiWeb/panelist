@@ -188,32 +188,21 @@ function TimerRow({
   onResume: () => void;
   onDelete: () => void;
 }) {
-  const [remaining, setRemaining] = useState("");
+  const [now, setNow] = useState(() => Date.now());
   const endsAt = new Date(timer.endsAt).getTime();
   const isPaused = !!timer.pausedAt;
-  const isExpired = !isPaused && Date.now() > endsAt;
+  const isExpired = !isPaused && now > endsAt;
+  const remaining = isPaused
+    ? formatDuration(endsAt - new Date(timer.pausedAt!).getTime())
+    : isExpired
+      ? "Expired"
+      : formatDuration(endsAt - now);
 
   useEffect(() => {
-    function update() {
-      if (isPaused) {
-        const pausedTime = new Date(timer.pausedAt!).getTime();
-        const diff = endsAt - pausedTime;
-        setRemaining(formatDuration(diff));
-        return;
-      }
-      const diff = endsAt - Date.now();
-      if (diff <= 0) {
-        setRemaining("Expired");
-        return;
-      }
-      setRemaining(formatDuration(diff));
-    }
-    update();
-    if (!isPaused && !isExpired) {
-      const interval = setInterval(update, 1000);
-      return () => clearInterval(interval);
-    }
-  }, [endsAt, isPaused, isExpired, timer.pausedAt]);
+    if (isPaused || isExpired) return;
+    const interval = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(interval);
+  }, [isPaused, isExpired]);
 
   return (
     <div className="flex items-center justify-between rounded border px-4 py-3">

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { mockPrisma, mockDbUser, mockEnsureDbUser } from "./__mocks__/setup";
-import { requireOrganizer, requireOrganizerOrFail } from "./shared";
+import { requireOrganizer, requireOrganizerOrFail, assertOrganizer } from "./shared";
 
 beforeEach(() => {
   Object.values(mockPrisma).forEach((model) => {
@@ -50,5 +50,16 @@ describe("requireOrganizerOrFail", () => {
     mockPrisma.eventRole.findFirst.mockResolvedValue(null);
     const result = await requireOrganizerOrFail("e1", "u1");
     expect(result).toEqual({ error: "Not authorized" });
+  });
+});
+
+describe("assertOrganizer", () => {
+  it("resolves for organizer", async () => {
+    mockPrisma.eventRole.findFirst.mockResolvedValue({ id: "r1" });
+    await expect(assertOrganizer("e1", "u1")).resolves.toBeUndefined();
+  });
+  it("throws for non-organizer (cannot be discarded)", async () => {
+    mockPrisma.eventRole.findFirst.mockResolvedValue(null);
+    await expect(assertOrganizer("e1", "u1")).rejects.toThrow("Not authorized");
   });
 });
