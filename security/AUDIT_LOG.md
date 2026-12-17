@@ -114,3 +114,36 @@ Every Sprint 1+ PR touching `apps/`, `packages/`, `.github/`, or dependencies MU
 | Timestamp (UTC) | Event | Outcome | Details |
 | --- | --- | --- | --- |
 | `2026-12-17T15:15:00Z` | Baseline AppSec Audit (`staging`) | **FAIL (6 Critical, 10 High, 7 Medium, 2 Low, 3 Dependabot)** | Audited `apps/web/src/`, `next.config.ts`, `packages/db/prisma/schema.prisma`, `package-lock.json`, `.github/workflows/`. Published `THREAT_MODEL.md`, `SECURITY_CONTROLS.md`, `AUDIT_LOG.md`. |
+| `2026-12-17T15:45:00Z` | Sprint 1 PR Security Gate (`staging` @ `b261a77`) | **CONDITIONAL FAIL (2 Gate Blockers)** | Audited `1d67d2d`, `68ca3fa`, `504ae66`, `9527257`, `0ff121d`, `b261a77`. All `SEC-F01`..`SEC-F13`, `SEC-F15`..`SEC-F23` code fixes verified PASS, except 2 merge blockers: (1) `proxy.ts:28` `'strict-dynamic'` breaks PPR hydration without script nonces; (2) `npm run typecheck` / `npm run test` red until `@qe` (`#26`) lands test updates. |
+
+---
+
+## 5. Sprint 1 PR Security Gate Audit (`staging` @ `b261a77`)
+
+- **Audit Timestamp**: `2026-12-17T15:45:00Z`
+- **Commits Audited**: `1d67d2d` (DevOps Vitest/CI), `68ca3fa` (Security Headers), `504ae66` (DB Schema/Seed), `9527257` (SRE Rate Limit), `0ff121d` (Frontend), `b261a77` (Backend)
+- **Gate Verdict**: **FAIL — Merge After 2 Blockers Clear**
+
+### 5.1 Verified PASS Controls
+- **Dependabot `#8`, `#9`, `#22` (`1d67d2d`)**: `PASS` — `vitest@^4.1.12`, `@vitest/mocker@4.1.12`, `npm audit` = 0 vulnerabilities, `vitest.config.mts` preserved.
+- **HTTP Security Headers (`68ca3fa`)**: `PASS` — `apps/web/next.config.ts` emits all 6 headers (`Strict-Transport-Security`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`).
+- **Database Schema & Seed (`504ae66`)**: `PASS` — `User.attested18PlusAt`, `Organization.ownerId` + index, `Ticket.qrCode @unique`, and `packages/db/prisma/seed.ts` synced with 128-bit CSPRNG QR code.
+- **Rate Limiting (`9527257`)**: `PASS` — `apps/web/src/lib/rate-limit.ts` implements Upstash REST sliding-window + bounded 10k-entry memory fallback, SHA-256 hashed scope keys, and `429` with `Retry-After` & `X-RateLimit-*` headers.
+- **Privacy & Visibility (`#40`, `SEC-F01`..`F04`, `F09`..`F11`, `F18`)**: `PASS` — `visibility.ts` + `events/[slug]/page.tsx`, `events/page.tsx`, `events/[slug]/manage/page.tsx`, `u/[handle]/page.tsx`, `/api/events/route.ts` enforce `canViewEvent`, `PUBLIC_EVENT_DIRECTORY_WHERE`, `deletedAt: null`, full `resolveUserEventRoles` (`status === "accepted"`), `buildJudgeAssignmentWhere`, server-side score/vote-count stripping, and `TeamSection` email PII removal. Unauthenticated `"use server"` helpers extracted to `apps/web/src/lib/queries/`.
+- **Registration & RBAC (`#39`, `SEC-F05`, `F17`)**: `PASS` — `registration.ts`, `signup-form.tsx`, `register-button.tsx`, and `terms/page.tsx` enforce 18+ attestation, strict Zod role allowlists, `invite_only` self-reg block, bidirectional role conflicts across `registerForEvent` / `acceptInvitation` / `updateRoleStatus` / `inviteToEvent`, owner protection, and honest `INVITE_USER_NOT_FOUND_ERROR`.
+- **Org Ownership, Cross-Event IDOR, XSS, Tickets, CSV, Better Auth (`#6`, `#41`, `SEC-F06`..`F08`, `F12`, `F13`, `F15`, `F19`..`F23`)**: `PASS` — `organizations.ts` + `organizations/page.tsx` enforce `ownerId` + `canManageOrganization`; cross-event IDORs fixed in `submissions.ts`, `comparisons.ts`, `audience-vote.ts`, `mentors.ts`, `certificates.ts`; `safeHttpUrlSchema` + `safeHref` + `sanitizeNextUrl` enforced across backend & frontend; `tickets.ts` uses 128-bit `randomBytes(16)` + rate-limited `checkIn`; `export/route.ts` returns `401` JSON, enforces `requireOrganizer`/owner/admin, and calls `neutralizeCsvCell`; `better-auth/server.ts` asserts `BETTER_AUTH_SECRET.length >= 32` in Vercel prod/preview and `email.ts` restricts dev magic-link logs to local dev; `role-provider.tsx` sets `;secure` on HTTPS.
+
+### 5.2 Gate Blockers (MUST Fix Before `staging` -> `master` / Gate PASS)
+1. **[BLOCKER-1] CSP `'strict-dynamic'` Breaks Static/PPR Hydration (`apps/web/src/proxy.ts:28`)**:
+   - **Defect**: `buildCspHeader` sets `script-src 'self' 'nonce-${nonce}' 'sha256-ElQDR/U6mqvYv0+poHYkVMDVi37M8R2CuKTKvRyD6bA=' 'strict-dynamic'`. Under CSP Level 3, `'strict-dynamic'` causes browsers to **ignore `'self'`**. Because `apps/web/next.config.ts` uses `cacheComponents: true` and `apps/web/src/app/layout.tsx` does not attach `nonce` onto Next.js static `<script src="/_next/static/chunks/...">` tags in PPR/static shells, browsers will block Next.js client scripts from executing.
+   - **Owner**: `backend`
+   - **Fix**: Remove `'nonce-${nonce}'` and `'strict-dynamic'` from `apps/web/src/proxy.ts:28` (keep `script-src 'self' ${THEME_INIT_SCRIPT_HASH}${isDev ? " 'unsafe-eval'" : ""}`), unless `RootLayout` is dynamically nonced.
+2. **[BLOCKER-2] Red CI (`typecheck` & `vitest`) Pending QE Remediation (`@qe` `#26`)**:
+   - **Defect**: At `b261a77`, `npm run typecheck` exits `1` on `apps/web/src/lib/actions/comparisons.test.ts:3` (`getComparisonPair` moved to `@/lib/queries/comparisons`), and `npm run test` has 32 failures across `comparisons.test.ts`, `organizations.test.ts`, and `reports.test.ts`, plus Sprint 1 negative security tests are not yet landed.
+   - **Owner**: `qe`
+   - **Fix**: Complete brief `#26` so `npm run lint`, `npm run typecheck`, `npm run test`, and `npm run build` all exit `0` with full Sprint 1 negative-authz coverage.
+
+### 5.3 Non-Blocking Residual Notes (Track for Follow-Up)
+- `apps/web/src/lib/actions/tracks.ts:22`: `createTrack` queries `event` without `deletedAt: null`, and `addCriterion`/`deleteCriterion` lack `logAudit` calls (`SEC-F18`/`SEC-F23` minor).
+- `apps/web/src/lib/actions/qa.ts:13-25`: `recentUpvotes` uses an in-process `Set` (resets on serverless cold starts, mitigated by `checkRateLimit`; add DB `QuestionUpvote` unique constraint in a future schema pass if strict cross-instance deduplication is needed).
+- `apps/web/src/lib/actions/registration.ts:329-336`: `acceptInvitation` validates `dbUser.dob` when present but does not require `attested18PlusAt` if `dob` is null (mitigated when users sign up via `SignupForm` 18+ gate).
