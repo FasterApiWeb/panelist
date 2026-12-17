@@ -1,6 +1,6 @@
-# Panelist Sprint 1 Contracts
+# Panelist Architecture & Delivery Contracts
 
-Canonical TypeScript contracts, predicates, and validation specifications for Sprint 1 (`#40`, `#39`, `#41`, `#6`). Owned by the **Principal Architect**; consumed by **Backend**, **Frontend**, **SRE**, and **QE/QA**.
+Canonical TypeScript contracts, predicates, and validation specifications for Sprints 1–4 (`#40`, `#39`, `#41`, `#6`, `#42`, `#25`–`#28`). Owned by the **Principal Architect**; consumed by **DB**, **Backend**, **Frontend**, **SRE**, and **QE/QA**.
 
 ## Files
 
@@ -9,6 +9,8 @@ Canonical TypeScript contracts, predicates, and validation specifications for Sp
 | [`visibility.ts`](./visibility.ts) | `#40` | `canViewEvent()`, `isPubliclyListableEvent()`, `PUBLIC_EVENT_DIRECTORY_WHERE`, `resolveUserEventRoles()`, `buildJudgeAssignmentWhere()`, `getLeaderboardAccess()`, `canViewEventLogistics()`, and sanitized DTO shapes (`PublicEventSummaryDTO`, `TeamPublicDTO`, `JudgeAssignmentDTO`, `ParticipantFeedbackDTO`, `LeaderboardEntryDTO`, `PublicProfileDTO`). |
 | [`auth-rbac.ts`](./auth-rbac.ts) | `#39`, `#41`, `#6` | `SELF_REGISTRATION_ROLES`, `INVITABLE_ROLES`, `canSelfRegisterForEvent()`, `CONFLICTING_ROLES_MAP`, `findRoleConflict()`, `canManageRoleTarget()`, `InvitePersistenceOutcome`, `hasSatisfiedAgeAttestation()`, `sanitizeNextUrl()`, `canManageOrganization()`, `TICKET_QR_*` entropy rules, `canViewTicketQrCode()`, and `neutralizeCsvCell()`. |
 | [`rate-limit.ts`](./rate-limit.ts) | `#6`, `#41` | `RATE_LIMIT_TIERS`, `RateLimitDecision`, `buildRateLimitHeaders()`, `buildRateLimitErrorBody()`, `RateLimiterBackendContract`, `validateEventsListQuery()`, `isValidUuid()`, and `ApiErrorResponse`. |
+| [`sponsors.ts`](./sponsors.ts) | `#42` | `SPONSOR_STATUSES` (`draft`/`confirmed`), `SPONSOR_TIERS`, `SPONSORSHIP_REQUEST_DIRECTIONS`, `FORBIDDEN_SPONSOR_FIELDS` (no payments/hiring), `canManageOrgSponsorProfile()`, `canRepresentOrganization()`, `isOrgDiscoverableAsSponsor()`, `canRequestSponsorship()`, `parseSubmissionConsentFlags()`, `canViewWinnerContact()`, and `canSponsorRepJudgeTrack()`. |
+| [`melt.ts`](./melt.ts) | `#25`–`#28` | `StructuredLogEntry` (`#25`), `SENSITIVE_REDACT_KEYS` & `redactTelemetryObject()`, `VERCEL_TELEMETRY_CSP` (`#26`), `OTEL_SERVICE_NAME` & `TelemetryInitializationContract` (`#27`), `AUDIT_CATEGORIES`, `AUDIT_EVENT_TAXONOMY`, and `StructuredAuditInput` (`#28`). |
 
 ## Why Zero-Dependency Pure TypeScript
 

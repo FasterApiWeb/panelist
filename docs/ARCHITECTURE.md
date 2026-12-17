@@ -198,3 +198,81 @@ Issue #32 tracked staging authentication under the prior Supabase setup (before 
 | Dependabot `vitest` major bump ignored while PR #33 overrides remain in `package.json` | [`.github/dependabot.yml:26-27`](../.github/dependabot.yml), [`package.json:36-40`](../package.json), [`apps/web/package.json:49`](../apps/web/package.json) | **Open (#8, #9, #22)** | **DevOps** — upgrade `vitest` to `^4.1.12`, remove stale overrides if resolved, verify Node >= 20.19 in CI |
 
 **Closure Criteria for #32:** Confirm `#32` is formally closed as superseded by PR #49/#53 once staging Better Auth (`BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, OAuth callbacks on `panelist-staging.vercel.app`) is verified in staging QA and `?next=` redirect restoration (#41) lands.
+
+---
+
+## 5. Sprint 3 Architectural Design (`#42` Sponsors & `#43` Seeded Auth E2E)
+
+### 5.1 Issue #42 — Per-Event Sponsors, Discovery & Consent-Only Winner Contact
+
+**Contract:** [`contracts/sponsors.ts`](../contracts/sponsors.ts)
+
+**Non-Negotiable Product Guardrails:**
+1. **No In-App Payments:** Zero monetary amounts, currency, invoices, Stripe IDs, or checkout flows (`FORBIDDEN_SPONSOR_FIELDS`). Sponsorship agreements and prize fulfillment payments stay completely outside Panelist.
+2. **No Hiring Marketplace:** No job postings, salaries, resumes, or recruiting pipelines.
+3. **Consent-Only Winner Contact:** Default-off (`sponsorContactConsent: false` in `Submission.consentFlags`), explicitly opt-in and revocable by the winning team/participant, and audit-logged on every view.
+
+**Required Schema Extensions (`packages/db/prisma/schema.prisma` — owned by `db`):**
+- `EventRoleType`: add `sponsor_rep`.
+- `Organization`: add `publicSponsorProfileEnabled Boolean @default(false) @map("public_sponsor_profile_enabled")` and `sponsorSummary String? @map("sponsor_summary")`.
+- `OrganizationMember` (new model): `id` (UUID), `organizationId` (`@map("organization_id")`), `userId` (`@map("user_id")`), `role` (`"owner" | "rep"`), `createdAt` (`@map("created_at")`), `@@unique([organizationId, userId])`. Enables claiming/delegating organization representation without overloading `EventRole`.
+- `Event`: add `seekingSponsors Boolean @default(false) @map("seeking_sponsors")`.
+- `Sponsor`: add `status String @default("confirmed")` (`"draft" | "confirmed"` — request-created sponsors start as `"draft"`), `confirmedAt DateTime? @map("confirmed_at")`, and `@@unique([eventId, organizationId])` (prevent duplicate sponsor links per event).
+- `SponsorshipRequest`: add `direction String @default("sponsor_to_event")` (`"sponsor_to_event" | "organizer_to_sponsor"`), `organizationId String? @map("organization_id") @db.Uuid`, `initiatorUserId String? @map("initiator_user_id") @db.Uuid`, `createdAt DateTime @default(now()) @map("created_at")`, `updatedAt DateTime @updatedAt @map("updated_at")`.
+
+**Core Flows & Authorization Boundaries:**
+1. **Org Claim & Opt-In Discovery:**
+   - Only `canManageOrgSponsorProfile()` (`Organization.ownerId`, `OrganizationMember.role === "owner"`, or `isAdmin`) may toggle `publicSponsorProfileEnabled` (default `false`) or add/remove `OrganizationMember` reps.
+   - Public sponsor directory (`GET` / UI) lists ONLY `Organization` rows where `publicSponsorProfileEnabled === true`.
+2. **Bidirectional Discovery & Request Flow:**
+   - `sponsor_to_event`: Authenticated user representing an org (`canRepresentOrganization()`), subject to `mutation_action` rate limit and duplicate-pending guard, requests to sponsor an event where `deletedAt === null && visibility === "public" && ["open", "live"].includes(status) && seekingSponsors === true`.
+   - `organizer_to_sponsor`: Event organizer (`requireOrganizer`) invites an opt-in discoverable organization (`publicSponsorProfileEnabled === true`) or named org.
+   - Approving a `SponsorshipRequest` (`updateSponsorshipRequestStatus(..., "approved")`) runs inside `prisma.$transaction`: marks request `"approved"` AND upserts a `Sponsor` row in `status: "draft"` (`confirmedAt: null`). Only once the organizer clicks **Confirm Sponsor** (`status: "confirmed"`, `confirmedAt: new Date()`) does the sponsor appear on `/events/[slug]` (`isSponsorPubliclyVisible`).
+3. **Sponsor-Track Judge Scoping (`Track.sponsorId`):**
+   - If a user holds `sponsor_rep` on an event and is also assigned/permitted to judge, `canSponsorRepJudgeTrack()` restricts their scoring/assignments exclusively to tracks where `track.sponsorId` matches their confirmed `Sponsor` record(s) — never general tracks or competing sponsors' tracks.
+4. **Consent-Only Winner Contact:**
+   - Team members/captain toggle `Submission.consentFlags` (`sponsorContactConsent`, `preferredContactMethod`) via a dedicated server action (`updateWinnerContactConsent`) validated with Zod and audit-logged (`winner_consent_updated`).
+   - Post-results (`status` in `["results", "certificates"]`), `canViewWinnerContact()` gates access to `WinnerContactDTO` (showing only consented method: `email` or `handle_profile`) and logs `winner_contact_viewed` to `audit_logs`.
+
+---
+
+### 5.2 Issue #43 — Seeded Authenticated Playwright E2E Strategy (Neon + Better Auth)
+
+**Goal:** Replace unauthenticated `status < 500` Playwright checks with deterministic, role-authenticated E2E tests in CI against local PostgreSQL + self-hosted Better Auth (no external email/OAuth calls).
+
+**Architecture:**
+1. **Deterministic Seed Fixtures (`packages/db/prisma/seed.ts` + E2E fixtures):**
+   - **Accounts** (all with `emailVerified: true`, `attested18PlusAt` set, plus one `unattested@panelist.dev` user with `attested18PlusAt: null` for `#39` E2E):
+     - `admin@panelist.dev` (`isAdmin: true`)
+     - `organizer@panelist.dev` (owner of public, `invite_only`, `draft`, and soft-deleted events)
+     - `co-organizer@panelist.dev` (`co_organizer` accepted on `demo-hackathon-2026`)
+     - `judge@panelist.dev` (`judge` accepted on **two** events: `demo-hackathon-2026` AND `second-hackathon-2026` to verify cross-event isolation `#40`)
+     - `multi-role@panelist.dev` (holds BOTH `organizer` and `judge`, or `rejected` `participant` + `accepted` `judge`, on the same event to verify multi-role resolution `#40`)
+     - `participant@panelist.dev` (`participant` accepted + team + ticket)
+     - `mentor@panelist.dev`, `speaker@panelist.dev`, `sponsor-rep@panelist.dev`
+   - **Events:**
+     - `demo-hackathon-2026` (`public`, `open` / test event for registration, teams, QR tickets)
+     - `judging-hackathon-2026` (`public`, `judging`, submissions + assignments for judge scoping)
+     - `invite-only-summit-2026` (`invite_only`, `open`, only invited users may view/accept)
+     - `draft-event-2026` (`public`, `draft`, owner/admin only)
+     - `deleted-event-2026` (`public`, `open`, `deletedAt != null`, admin `/admin` restore only)
+2. **Version-Safe Better Auth `storageState` Generation (`apps/web/e2e/global-setup.ts`):**
+   - Do **not** hand-roll Better Auth's HMAC cookie signature format (which is internal to `better-auth`).
+   - Instead, `global-setup.ts` seeds a short-lived `Verification` token per test persona directly in Postgres (or calls Better Auth's `getAuth().api` / `magicLink` verify path on the running local Next.js server with `E2E` / local Postgres), then hits `GET /api/auth/magic-link/verify?token=...` using Playwright's `request.newContext()` so **Better Auth itself** creates the `sessions` row and emits the exact signed `Set-Cookie` header, saving `playwright/.auth/<role>.json` `storageState` files.
+   - Alternative zero-HTTP helper: invoke Better Auth's `signInMagicLink` or `internalAdapter.createSession` + `better-auth/cookies` signing inside a Node script sharing `BETTER_AUTH_SECRET` from `.env.test` / CI env. Either way, Better Auth owns the signature!
+3. **CI Integration (`.github/workflows/ci.yml`):**
+   - Add an `e2e` job (or PostgreSQL `postgres:16` service container) running `npx prisma db push`, `npm run db:seed`, `npx next build` (or `next start`), and `npx playwright test` with `workers: 1` or isolated test mutations per spec.
+   - Enforce zero `console.error` / `pageerror` / CSP violations on every route (verifying `#28`/`#33` hydration compatibility under `Content-Security-Policy`).
+
+---
+
+## 6. Sprint 4 Architectural Design (`#25`–`#28` MELT Observability)
+
+**Contract:** [`contracts/melt.ts`](../contracts/melt.ts)
+
+| Pillar | Issue | Implementation Target | Key Architectural Boundaries |
+| --- | --- | --- | --- |
+| **Logs** | `#25` | `packages/shared/src/logger.ts` | Zero-dependency single-line JSON logger (`StructuredLogEntry`) shared by server actions & API routes; runs `redactTelemetryObject()` on every metadata payload so `email`, `token`, `secret`, `qrCode`, `dob`, and `DATABASE_URL` are always `[REDACTED]`. |
+| **Metrics** | `#26` | `apps/web/src/app/layout.tsx` + `apps/web/src/proxy.ts` | Mount `@vercel/analytics/next` (`<Analytics />`) and `@vercel/speed-insights/next` (`<SpeedInsights />`) in `RootLayout`. **CSP Requirement:** Update `buildCspHeader()` in `apps/web/src/proxy.ts` to include `https://va.vercel-scripts.com` in `script-src` and `https://vitals.vercel-insights.com` in `connect-src` (`VERCEL_TELEMETRY_CSP`). |
+| **Traces** | `#27` | `apps/web/src/instrumentation.ts` | Export `register()` using `@vercel/otel` (`registerOTel({ serviceName: "panelist-web" })`), guarded by `process.env.NEXT_RUNTIME === "nodejs"` and `process.env.OTEL_SDK_DISABLED !== "true"` so Edge/Vitest/offline builds remain unaffected. |
+| **Events** | `#28` | `packages/db/prisma/schema.prisma` (`AuditLog`) + `apps/web/src/lib/actions/shared.ts` | Extend `AuditLog` with `category AuditCategory @default(domain)`, `requestId String? @map("request_id")`, `metadata Json?`, and indexes `@@index([eventId, at])` + `@@index([category, at])`. Centralize `logAudit()` using `AUDIT_EVENT_TAXONOMY` and `redactTelemetryObject()` on `before`/`after`/`metadata`. |
