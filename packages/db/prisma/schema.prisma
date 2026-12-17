@@ -18,8 +18,9 @@ model User {
   displayName     String?   @map("display_name")
   handle          String?   @unique
   avatarUrl       String?   @map("avatar_url")
-  dob             DateTime? @db.Date
-  city            String?
+  dob              DateTime? @db.Date
+  attested18PlusAt DateTime? @map("attested_18_plus_at")
+  city             String?
   phone           String?
   phoneVerifiedAt DateTime? @map("phone_verified_at")
   isAdmin         Boolean   @default(false) @map("is_admin")
@@ -31,6 +32,7 @@ model User {
   profile            Profile?
   eventRoles         EventRole[]
   ownedEvents        Event[]           @relation("EventOwner")
+  ownedOrganizations Organization[]    @relation("OrganizationOwner")
   teams              TeamMember[]
   captainedTeams     Team[]            @relation("TeamCaptain")
   assignments        Assignment[]
@@ -124,13 +126,16 @@ model Profile {
 
 model Organization {
   id       String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerId  String? @map("owner_id") @db.Uuid
   name     String
   logo     String?
   domain   String?
   verified Boolean @default(false)
 
+  owner    User?     @relation("OrganizationOwner", fields: [ownerId], references: [id], onDelete: SetNull)
   sponsors Sponsor[]
 
+  @@index([ownerId])
   @@map("organizations")
 }
 
@@ -721,7 +726,7 @@ model Certificate {
 model Ticket {
   id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   eventRoleId String    @map("event_role_id") @db.Uuid
-  qrCode      String    @map("qr_code")
+  qrCode      String    @unique @map("qr_code")
   checkedInAt DateTime? @map("checked_in_at")
 
   eventRole EventRole @relation(fields: [eventRoleId], references: [id], onDelete: Cascade)

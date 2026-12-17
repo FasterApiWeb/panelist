@@ -1,15 +1,92 @@
+import { randomBytes } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
+const SEED_ATTESTED_AT = new Date("2026-01-01T00:00:00.000Z");
+
+function generateTicketQrCode(): string {
+  return `PNL-${randomBytes(16).toString("hex").toUpperCase()}`;
+}
+
+async function ensureTrackWithRubric(params: {
+  eventId: string;
+  name: string;
+  prize?: string;
+  sponsorId?: string;
+  criteria: Array<{
+    name: string;
+    weight: number;
+    min?: number;
+    max?: number;
+    description?: string;
+    isPrimary?: boolean;
+  }>;
+}) {
+  let track = await prisma.track.findFirst({
+    where: { eventId: params.eventId, name: params.name },
+  });
+
+  let rubricId = track?.rubricId ?? null;
+  if (!rubricId) {
+    const rubric = await prisma.rubric.create({
+      data: { eventId: params.eventId },
+    });
+    rubricId = rubric.id;
+  }
+
+  if (!track) {
+    track = await prisma.track.create({
+      data: {
+        eventId: params.eventId,
+        name: params.name,
+        prize: params.prize ?? null,
+        sponsorId: params.sponsorId ?? null,
+        rubricId,
+      },
+    });
+  } else if (!track.rubricId) {
+    track = await prisma.track.update({
+      where: { id: track.id },
+      data: { rubricId },
+    });
+  }
+
+  for (const criterion of params.criteria) {
+    const existing = await prisma.criterion.findFirst({
+      where: { rubricId, name: criterion.name },
+    });
+    if (!existing) {
+      await prisma.criterion.create({
+        data: {
+          rubricId,
+          name: criterion.name,
+          weight: criterion.weight,
+          min: criterion.min ?? 1,
+          max: criterion.max ?? 10,
+          description: criterion.description ?? null,
+          isPrimary: criterion.isPrimary ?? false,
+        },
+      });
+    }
+  }
+
+  return track;
+}
 
 async function main() {
   console.log("Seeding database...");
 
   const admin = await prisma.user.upsert({
     where: { email: "admin@panelist.dev" },
-    update: {},
+    update: {
+      emailVerified: true,
+      attested18PlusAt: SEED_ATTESTED_AT,
+      isAdmin: true,
+    },
     create: {
       email: "admin@panelist.dev",
+      emailVerified: true,
+      attested18PlusAt: SEED_ATTESTED_AT,
       name: "Admin User",
       handle: "admin",
       isAdmin: true,
@@ -30,9 +107,14 @@ async function main() {
 
   const organizer = await prisma.user.upsert({
     where: { email: "organizer@panelist.dev" },
-    update: {},
+    update: {
+      emailVerified: true,
+      attested18PlusAt: SEED_ATTESTED_AT,
+    },
     create: {
       email: "organizer@panelist.dev",
+      emailVerified: true,
+      attested18PlusAt: SEED_ATTESTED_AT,
       name: "Demo Organizer",
       handle: "organizer",
     },
@@ -52,9 +134,14 @@ async function main() {
 
   const judge = await prisma.user.upsert({
     where: { email: "judge@panelist.dev" },
-    update: {},
+    update: {
+      emailVerified: true,
+      attested18PlusAt: SEED_ATTESTED_AT,
+    },
     create: {
       email: "judge@panelist.dev",
+      emailVerified: true,
+      attested18PlusAt: SEED_ATTESTED_AT,
       name: "Demo Judge",
       handle: "judge",
     },
@@ -62,9 +149,14 @@ async function main() {
 
   const participant = await prisma.user.upsert({
     where: { email: "participant@panelist.dev" },
-    update: {},
+    update: {
+      emailVerified: true,
+      attested18PlusAt: SEED_ATTESTED_AT,
+    },
     create: {
       email: "participant@panelist.dev",
+      emailVerified: true,
+      attested18PlusAt: SEED_ATTESTED_AT,
       name: "Demo Participant",
       handle: "participant",
     },
@@ -116,133 +208,133 @@ async function main() {
     },
   });
 
-  const track = await prisma.track.upsert({
-    where: {
-      eventId_name: { eventId: hackathon.id, name: "General" },
-    },
-    update: {},
-    create: {
-      eventId: hackathon.id,
-      name: "General",
-      description: "Open track — build anything!",
-    },
-  });
-
-  const aiTrack = await prisma.track.upsert({
-    where: {
-      eventId_name: { eventId: hackathon.id, name: "AI & ML" },
-    },
-    update: {},
-    create: {
-      eventId: hackathon.id,
-      name: "AI & ML",
-      description: "Projects using artificial intelligence or machine learning.",
-    },
-  });
-
-  await prisma.rubric.upsert({
-    where: {
-      trackId_criterion: { trackId: track.id, criterion: "Innovation" },
-    },
-    update: {},
-    create: {
-      trackId: track.id,
-      criterion: "Innovation",
-      maxScore: 10,
-      weight: 1.0,
-      description: "How novel and creative is the idea?",
-    },
-  });
-
-  await prisma.rubric.upsert({
-    where: {
-      trackId_criterion: { trackId: track.id, criterion: "Execution" },
-    },
-    update: {},
-    create: {
-      trackId: track.id,
-      criterion: "Execution",
-      maxScore: 10,
-      weight: 1.0,
-      description: "How well was the project built? Does it work?",
-    },
-  });
-
-  await prisma.rubric.upsert({
-    where: {
-      trackId_criterion: { trackId: track.id, criterion: "Impact" },
-    },
-    update: {},
-    create: {
-      trackId: track.id,
-      criterion: "Impact",
-      maxScore: 10,
-      weight: 0.8,
-      description: "What is the potential real-world impact?",
-    },
-  });
-
-  await prisma.eventRole.upsert({
-    where: {
-      userId_eventId: { userId: organizer.id, eventId: hackathon.id },
-    },
-    update: {},
-    create: {
-      userId: organizer.id,
-      eventId: hackathon.id,
-      role: "organizer",
-    },
-  });
-
-  await prisma.eventRole.upsert({
-    where: {
-      userId_eventId: { userId: judge.id, eventId: hackathon.id },
-    },
-    update: {},
-    create: {
-      userId: judge.id,
-      eventId: hackathon.id,
-      role: "judge",
-    },
-  });
-
-  await prisma.eventRole.upsert({
-    where: {
-      userId_eventId: { userId: participant.id, eventId: hackathon.id },
-    },
-    update: {},
-    create: {
-      userId: participant.id,
-      eventId: hackathon.id,
-      role: "participant",
-    },
-  });
-
   const org = await prisma.organization.upsert({
     where: { id: "00000000-0000-0000-0000-000000000001" },
-    update: {},
+    update: { ownerId: organizer.id },
     create: {
       id: "00000000-0000-0000-0000-000000000001",
+      ownerId: organizer.id,
       name: "Demo Corp",
       domain: "democorp.dev",
       verified: true,
     },
   });
 
-  await prisma.sponsor.upsert({
-    where: {
-      eventId_organizationId: {
+  const existingSponsor = await prisma.sponsor.findFirst({
+    where: { eventId: hackathon.id, organizationId: org.id },
+  });
+  const sponsor =
+    existingSponsor ??
+    (await prisma.sponsor.create({
+      data: {
         eventId: hackathon.id,
         organizationId: org.id,
+        tier: "gold",
+      },
+    }));
+
+  const defaultCriteria = [
+    {
+      name: "Innovation",
+      weight: 40,
+      min: 1,
+      max: 10,
+      description: "How novel and creative is the idea?",
+      isPrimary: true,
+    },
+    {
+      name: "Execution",
+      weight: 35,
+      min: 1,
+      max: 10,
+      description: "How well was the project built? Does it work?",
+    },
+    {
+      name: "Impact",
+      weight: 25,
+      min: 1,
+      max: 10,
+      description: "What is the potential real-world impact?",
+    },
+  ];
+
+  const track = await ensureTrackWithRubric({
+    eventId: hackathon.id,
+    name: "General",
+    prize: "$1,000 Grand Prize",
+    criteria: defaultCriteria,
+  });
+
+  const aiTrack = await ensureTrackWithRubric({
+    eventId: hackathon.id,
+    name: "AI & ML",
+    prize: "$500 Best AI Project",
+    sponsorId: sponsor.id,
+    criteria: defaultCriteria,
+  });
+
+  await prisma.eventRole.upsert({
+    where: {
+      eventId_userId_role: {
+        eventId: hackathon.id,
+        userId: organizer.id,
+        role: "organizer",
       },
     },
-    update: {},
+    update: { status: "accepted" },
     create: {
       eventId: hackathon.id,
-      organizationId: org.id,
-      tier: "gold",
+      userId: organizer.id,
+      role: "organizer",
+      status: "accepted",
     },
   });
+
+  await prisma.eventRole.upsert({
+    where: {
+      eventId_userId_role: {
+        eventId: hackathon.id,
+        userId: judge.id,
+        role: "judge",
+      },
+    },
+    update: { status: "accepted" },
+    create: {
+      eventId: hackathon.id,
+      userId: judge.id,
+      role: "judge",
+      status: "accepted",
+    },
+  });
+
+  const participantRole = await prisma.eventRole.upsert({
+    where: {
+      eventId_userId_role: {
+        eventId: hackathon.id,
+        userId: participant.id,
+        role: "participant",
+      },
+    },
+    update: { status: "accepted" },
+    create: {
+      eventId: hackathon.id,
+      userId: participant.id,
+      role: "participant",
+      status: "accepted",
+    },
+  });
+
+  const existingTicket = await prisma.ticket.findFirst({
+    where: { eventRoleId: participantRole.id },
+  });
+  if (!existingTicket) {
+    await prisma.ticket.create({
+      data: {
+        eventRoleId: participantRole.id,
+        qrCode: generateTicketQrCode(),
+      },
+    });
+  }
 
   console.log("Seed complete:");
   console.log(`  Users: admin, organizer, judge, participant`);
