@@ -16,7 +16,7 @@ prefer editing existing files and patterns over new abstractions, no feature
 flags or backwards-compatibility shims (per `AGENTS.md`).
 
 Stack: Next.js 16 + React + TypeScript + Tailwind + shadcn/ui on Vercel,
-Supabase Postgres + Supabase Auth, Prisma in `packages/db`, monorepo
+Neon Postgres + self-hosted Better Auth, Prisma in `packages/db`, monorepo
 `apps/web`, `packages/db`, `packages/shared`. Mobile (Expo) comes later;
 design API-first so it can share the backend.
 
@@ -60,7 +60,7 @@ what was deliberately left out. Flag any decision that is hard to reverse.
 
 - Free, 18+ only, no payments or monetization design. Paid features stay
   paused until the maintainer says otherwise after a legal check.
-- No fake data in production Supabase, no secrets in code or docs.
+- No fake data in the production database, no secrets in code or docs.
 - Do not merge anything with red or unverifiable CI.
 
 ## Escalate to eshhh
