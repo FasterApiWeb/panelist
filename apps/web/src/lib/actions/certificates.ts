@@ -16,7 +16,8 @@ export async function issueCertificate(
   const user = await requireUser();
   const dbUser = await ensureDbUser(user);
 
-  await requireOrganizerOrFail(eventId, dbUser.id);
+  const authErr = await requireOrganizerOrFail(eventId, dbUser.id);
+  if (authErr) return authErr;
 
   const cert = await prisma.certificate.create({
     data: {
@@ -54,7 +55,8 @@ export async function bulkIssueCertificates(
   });
   if (!event) return { error: "Event not found" };
 
-  await requireOrganizerOrFail(eventId, dbUser.id);
+  const authErr = await requireOrganizerOrFail(eventId, dbUser.id);
+  if (authErr) return authErr;
 
   const roleMap: Record<string, string> = {
     participation: "participant",
@@ -121,7 +123,8 @@ export async function revokeCertificate(
   });
   if (!cert) return { error: "Certificate not found" };
 
-  await requireOrganizerOrFail(cert.eventId, dbUser.id);
+  const authErr = await requireOrganizerOrFail(cert.eventId, dbUser.id);
+  if (authErr) return authErr;
 
   await prisma.certificate.update({
     where: { id: certificateId },

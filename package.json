@@ -26,7 +26,9 @@
     "db:push": "npm run push --workspace=packages/db",
     "db:migrate": "npm run migrate --workspace=packages/db",
     "db:studio": "npm run studio --workspace=packages/db",
-    "db:seed": "npm run seed --workspace=packages/db"
+    "db:seed": "npm run seed --workspace=packages/db",
+    "test:e2e": "npm run test:e2e --workspace=apps/web",
+    "test:e2e:ui": "npm run test:e2e:ui --workspace=apps/web"
   },
   "engines": {
     "node": ">=20"
