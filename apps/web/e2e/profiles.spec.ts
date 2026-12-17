@@ -1,4 +1,19 @@
 import { test, expect, gotoExpectStatus } from "./helpers/assertions";
+import { authStatePath } from "./helpers/auth";
+
+test.describe("Settings connected accounts", () => {
+  test.use({ storageState: authStatePath("participant") });
+
+  test("lists magic link and offers to connect Google and GitHub", async ({ page }) => {
+    await page.goto("/settings");
+    await page.getByRole("tab", { name: "Connected Accounts" }).click();
+    await expect(page.getByText("Email (Magic Link)")).toBeVisible();
+    for (const provider of ["Google", "GitHub"]) {
+      const row = page.locator("div.rounded-md.border", { has: page.getByText(provider, { exact: true }) });
+      await expect(row.getByRole("button", { name: "Connect" })).toBeVisible();
+    }
+  });
+});
 
 test.describe("Public user profiles", () => {
   test("nonexistent handle returns 404", async ({ page }) => {

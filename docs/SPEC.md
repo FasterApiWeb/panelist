@@ -26,7 +26,7 @@ Panelist is a **hobby, open-source** event and judging platform (`FasterApiWeb/p
 | **UI** | shadcn/ui v4 (Base UI) + Tailwind CSS v4 | `nativeButton` for native `<button>`, `label` prop on `SelectItem`. |
 | **Auth** | Self-hosted Better Auth (`apps/web/src/lib/better-auth/`) | Magic link (Resend; server-log fallback locally) + Google & GitHub OAuth; backed by `users`, `sessions`, `accounts`, `verifications`. Route gate in `apps/web/src/proxy.ts` + server session checks in `apps/web/src/lib/auth.ts` (`getUser`, `requireUser`, `ensureDbUser`). |
 | **Database** | Neon PostgreSQL + Prisma (`packages/db/prisma/schema.prisma`) | App uses pooled `DATABASE_URL`; Prisma CLI uses direct `DATABASE_URL_UNPOOLED`. |
-| **Hosting & CI** | Vercel + GitHub Actions | `staging` branch deploys to preview/staging; `master` is production. CI runs lint, typecheck, Vitest unit tests, and Next.js build. |
+| **Hosting & CI** | Vercel + GitHub Actions | `staging` and PR previews use the Neon `staging` branch; `master` is production. CI runs lint, typecheck, Vitest unit tests, and Next.js build. |
 
 ---
 
