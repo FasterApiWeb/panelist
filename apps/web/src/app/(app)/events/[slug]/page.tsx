@@ -187,6 +187,18 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
   const userSubmission = userTeam
     ? await prisma.submission.findFirst({
         where: { teamId: userTeam.id, eventId: event.id },
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          repoUrl: true,
+          demoUrl: true,
+          videoUrl: true,
+          stage: true,
+          isLate: true,
+          submittedAt: true,
+          consentFlags: true,
+        },
       })
     : null;
 
@@ -607,6 +619,7 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
                       stage: userSubmission.stage,
                       isLate: userSubmission.isLate,
                       submittedAt: userSubmission.submittedAt,
+                      consentFlags: userSubmission.consentFlags,
                     }
                   : null
               }

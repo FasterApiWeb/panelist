@@ -7,6 +7,7 @@ const PUBLIC_ROUTES = [
   "/login",
   "/signup",
   "/events",
+  "/sponsors",
   "/u",
   "/api",
   "/about",
