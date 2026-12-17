@@ -55,7 +55,7 @@ export function RegisterButton({
         </p>
         {result.waitlisted && (
           <p className="text-xs text-muted-foreground">
-            You'll be promoted automatically when a spot opens up.
+            You&apos;ll be promoted automatically when a spot opens up.
           </p>
         )}
       </div>
@@ -155,7 +155,7 @@ export function RegistrationStatus({
     return (
       <div className="space-y-2">
         <p className="text-sm">
-          You've been invited as{" "}
+          You&apos;ve been invited as{" "}
           <span className="font-medium capitalize">{role.replace("_", " ")}</span>
         </p>
         <div className="flex gap-2">
@@ -198,7 +198,7 @@ export function RegistrationStatus({
       </div>
       {status === "waitlisted" && (
         <p className="text-xs text-muted-foreground">
-          You'll be promoted automatically when a spot opens up.
+          You&apos;ll be promoted automatically when a spot opens up.
         </p>
       )}
       {status !== "rejected" && (
