@@ -6,7 +6,7 @@ If you discover a security vulnerability in Panelist, please report it responsib
 
 **Do not open a public GitHub issue for security vulnerabilities.**
 
-Instead, email **security@panelist.app** with:
+Instead, use **Report a vulnerability** on the repository's GitHub **Security** tab (private vulnerability reporting) with:
 
 - A description of the vulnerability
 - Steps to reproduce the issue

@@ -42,7 +42,11 @@ export function LoginForm({
     setError(null);
     setError(
       await authErrorFrom(
-        authClient.signIn.social({ provider, callbackURL }),
+        authClient.signIn.social({
+          provider,
+          callbackURL,
+          errorCallbackURL: `/login?next=${encodeURIComponent(callbackURL)}`,
+        }),
         "Sign-in failed",
       ),
     );

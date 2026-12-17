@@ -5,6 +5,8 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   access_denied: "Access was denied by the sign-in provider.",
   unable_to_link_account:
     "Could not link that account. Please sign in with your original method.",
+  account_not_linked:
+    "An account with this email already exists. Sign in once with the email link below, then Google and GitHub will connect automatically.",
   unable_to_create_user: "Could not create your account. Please try again.",
   email_not_found: "No email address was returned by the sign-in provider.",
   invalid_token: "Your sign-in link is invalid. Please request a new one.",

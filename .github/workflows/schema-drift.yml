@@ -1,0 +1,53 @@
+name: Schema drift
+
+# Deploys never apply the Prisma schema. This fails a PR that changes the schema while the
+# target branch's Neon database is still behind, so code can't merge ahead of its columns.
+on:
+  pull_request:
+    branches: [master, staging]
+    paths:
+      - packages/db/prisma/schema.prisma
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    name: Target database matches schema
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Compare schema with the target database
+        working-directory: packages/db
+        env:
+          TARGET_DATABASE_URL: ${{ github.base_ref == 'master' && secrets.PROD_SCHEMA_CHECK_URL || secrets.STAGING_SCHEMA_CHECK_URL }}
+        run: |
+          if [ -z "$TARGET_DATABASE_URL" ]; then
+            echo "::error::Missing ${{ github.base_ref == 'master' && 'PROD_SCHEMA_CHECK_URL' || 'STAGING_SCHEMA_CHECK_URL' }} secret (read-only, unpooled Neon URL)."
+            exit 1
+          fi
+          set +e
+          npx prisma migrate diff \
+            --from-url "$TARGET_DATABASE_URL" \
+            --to-schema-datamodel prisma/schema.prisma \
+            --script > drift.sql
+          npx prisma migrate diff \
+            --from-url "$TARGET_DATABASE_URL" \
+            --to-schema-datamodel prisma/schema.prisma \
+            --exit-code > /dev/null
+          code=$?
+          set -e
+          if [ "$code" -eq 2 ]; then
+            echo "::error::The ${{ github.base_ref }} database is behind schema.prisma. Review and apply this SQL before merging (see docs/guides/deployment.md#schema-changes):"
+            cat drift.sql
+            exit 1
+          fi
+          exit "$code"

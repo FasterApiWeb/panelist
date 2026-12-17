@@ -38,7 +38,7 @@ graph LR
 | `staging` | [panelist-staging.vercel.app](https://panelist-staging.vercel.app) | `staging` | QA before release |
 | `master` | [panelist-web.vercel.app](https://panelist-web.vercel.app) | `main` | Production |
 
-Neon has exactly two branches: `main` for production and `staging` for everything else. The Neon integration's automatic preview branching is **off** in Vercel → Storage → Neon → Settings, so no `preview/<branch>` databases are created; turning it back on would recreate them and override the `staging` mapping. Staging and preview sign-ins never touch production users.
+Neon has exactly two branches: `main` for production and `staging` for everything else. The Neon integration is connected to **Production only**, with automatic preview branching **off** (Vercel → Storage → Neon database → Projects → ⋮ → Update Project Connection), so no `preview/<branch>` databases are created; turning it back on would recreate them and override the `staging` mapping. Staging and preview sign-ins never touch production users.
 
 Open feature PRs against `staging`. Once staging has been tested, open a release PR from `staging` into `master`. Dependabot PRs also target `staging`.
 
@@ -55,6 +55,7 @@ Configure these in **Vercel → Project Settings → Environment Variables**:
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google Cloud OAuth client |
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | GitHub OAuth App (one per environment: an app has a single callback URL) |
 | `RESEND_API_KEY` / `EMAIL_FROM` | Resend API key and a sender on a verified domain |
+| `CONTACT_EMAIL` | Public contact address shown on `/contact`, `/privacy` and `/terms`; read at build time, so redeploy after changing it. Without it those pages say the address is coming soon |
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Optional; Upstash Redis REST credentials for distributed API/action rate limiting |
 | `OTEL_SDK_DISABLED` | Optional; set `"true"` to disable `@vercel/otel` tracing in non-Node or offline test runs |
 
@@ -88,6 +89,20 @@ For local builds:
 npm run db:generate
 npm run build
 ```
+
+## Schema Changes
+
+Deploys never apply `schema.prisma`. Apply it to the target Neon branch **before** merging, so code never runs ahead of its columns:
+
+1. Generate the SQL against the target branch (`staging` for PRs into `staging`, `main` for release PRs into `master`), from `packages/db/`:
+   ```bash
+   npx prisma migrate diff --from-url "$TARGET_DATABASE_URL_UNPOOLED" --to-schema-datamodel prisma/schema.prisma --script > change.sql
+   ```
+2. Review `change.sql`. Anything that drops or rewrites data needs a backfill plan first.
+3. Apply it: `npx prisma db execute --url "$TARGET_DATABASE_URL_UNPOOLED" --file change.sql`.
+4. Re-run the **Schema drift** check on the PR and merge once it's green.
+
+The **Schema drift** workflow (`.github/workflows/schema-drift.yml`) runs on PRs into `staging` and `master` that change `schema.prisma`, and fails while the target database is behind. It reads two repository secrets: `STAGING_SCHEMA_CHECK_URL` and `PROD_SCHEMA_CHECK_URL`. Each holds an unpooled connection string for a **read-only** Neon role on that branch.
 
 ## Database Client
 

@@ -4,16 +4,8 @@ import { nextCookies } from "better-auth/next-js";
 import { magicLink } from "better-auth/plugins";
 import { prisma } from "@panelist/db";
 import { sendMagicLinkEmail } from "./email";
+import { appUrl } from "@/lib/site-url";
 import { linkGithubProfile } from "./github-profile";
-
-function appUrl() {
-  if (process.env.BETTER_AUTH_URL) return process.env.BETTER_AUTH_URL;
-  const host =
-    process.env.VERCEL_ENV === "production"
-      ? process.env.VERCEL_PROJECT_PRODUCTION_URL
-      : process.env.VERCEL_BRANCH_URL;
-  return host ? `https://${host}` : "http://localhost:3000";
-}
 
 function trustedOrigins() {
   const vercelHosts = [process.env.VERCEL_BRANCH_URL, process.env.VERCEL_URL]
