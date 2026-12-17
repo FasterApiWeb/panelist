@@ -34,7 +34,7 @@ export default function TermsPage() {
       <p>
         You must provide accurate information when creating an account. You are
         responsible for maintaining the security of your account and for all
-        activities that occur under it. You must be at least 13 years old to
+        activities that occur under it. You must be at least 18 years old to
         use Panelist.
       </p>
 

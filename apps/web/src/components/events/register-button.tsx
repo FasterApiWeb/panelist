@@ -1,15 +1,26 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import {
   registerForEvent,
   withdrawRegistration,
   acceptInvitation,
   declineInvitation,
 } from "@/lib/actions/registration";
+
+type RegisterWithAttestation = (
+  eventId: string,
+  role: "participant" | "judge" | "mentor" | "speaker",
+  options?: { attested18Plus?: boolean },
+) => ReturnType<typeof registerForEvent>;
+
+const REGISTRATION_ATTESTATION_ERROR =
+  "You must confirm that you are at least 18 years old to register for this event.";
 
 export function RegisterButton({
   eventId,
@@ -27,11 +38,13 @@ export function RegisterButton({
   waitlistedCount?: number;
 }) {
   const [isPending, startTransition] = useTransition();
+  const [attested18Plus, setAttested18Plus] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<{ done: boolean; waitlisted: boolean }>({
     done: false,
     waitlisted: false,
   });
+  const attestationId = useId();
   const router = useRouter();
 
   const defaultLabel =
@@ -87,13 +100,39 @@ export function RegisterButton({
           )}
         </div>
       )}
+      <div className="flex items-start justify-center gap-2 text-left">
+        <Checkbox
+          id={attestationId}
+          checked={attested18Plus}
+          onCheckedChange={(checked) => {
+            const isChecked = checked === true;
+            setAttested18Plus(isChecked);
+            if (isChecked && error === REGISTRATION_ATTESTATION_ERROR) {
+              setError(null);
+            }
+          }}
+        />
+        <Label
+          htmlFor={attestationId}
+          className="text-xs leading-snug text-muted-foreground font-normal cursor-pointer"
+        >
+          I confirm that I am at least 18 years old.
+        </Label>
+      </div>
       <Button
         size="lg"
         disabled={isPending}
         onClick={() => {
+          if (!attested18Plus) {
+            setError(REGISTRATION_ATTESTATION_ERROR);
+            return;
+          }
           setError(null);
           startTransition(async () => {
-            const res = await registerForEvent(eventId, role);
+            const submitRegistration: RegisterWithAttestation = registerForEvent;
+            const res = await submitRegistration(eventId, role, {
+              attested18Plus: true,
+            });
             if (res.error) setError(res.error);
             else {
               setResult({ done: true, waitlisted: !!res.waitlisted });
@@ -106,7 +145,11 @@ export function RegisterButton({
           ? "..."
           : label || (isFull ? "Join Waitlist" : defaultLabel)}
       </Button>
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

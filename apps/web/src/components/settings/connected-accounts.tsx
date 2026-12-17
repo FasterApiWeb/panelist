@@ -13,15 +13,27 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { authClient, authErrorFrom } from "@/lib/better-auth/client";
 
+export interface ConnectedAccountItem {
+  id: string;
+  providerId: string;
+  accountId: string;
+  email?: string | null;
+  createdAt: string;
+}
+
+interface LegacyIdentityItem {
+  id: string;
+  provider: string;
+  providerUid: string;
+  email: string | null;
+  verified: boolean;
+  createdAt: string;
+}
+
 interface ConnectedAccountsProps {
-  identities: Array<{
-    id: string;
-    provider: string;
-    providerUid: string;
-    email: string | null;
-    verified: boolean;
-    createdAt: string;
-  }>;
+  accounts?: ConnectedAccountItem[];
+  /** @deprecated Pass `accounts` (Better Auth Account shape) instead. */
+  identities?: LegacyIdentityItem[];
   userEmail: string;
 }
 
@@ -45,12 +57,23 @@ const PROVIDERS = [
 type OAuthProvider = (typeof PROVIDERS)[number]["oauthProvider"];
 
 export function ConnectedAccounts({
+  accounts,
   identities,
   userEmail,
 }: ConnectedAccountsProps) {
   const router = useRouter();
   const [loading, setLoading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const normalizedAccounts: ConnectedAccountItem[] =
+    accounts ??
+    (identities ?? []).map((identity) => ({
+      id: identity.id,
+      providerId: identity.provider,
+      accountId: identity.providerUid,
+      email: identity.email,
+      createdAt: identity.createdAt,
+    }));
 
   async function handleConnect(provider: OAuthProvider) {
     setLoading(provider);
@@ -65,11 +88,11 @@ export function ConnectedAccounts({
     }
   }
 
-  async function handleDisconnect(provider: string, accountId: string) {
-    setLoading(provider);
+  async function handleDisconnect(providerId: string, accountRecordId: string) {
+    setLoading(providerId);
     setError(null);
     const error = await authErrorFrom(
-      authClient.unlinkAccount({ accountId }),
+      authClient.unlinkAccount({ accountId: accountRecordId }),
       "Could not disconnect the account",
     );
     if (error) {
@@ -80,8 +103,8 @@ export function ConnectedAccounts({
     setLoading(null);
   }
 
-  function isConnected(providerId: string) {
-    return identities.find((i) => i.provider === providerId);
+  function findAccount(providerId: string) {
+    return normalizedAccounts.find((a) => a.providerId === providerId);
   }
 
   return (
@@ -116,7 +139,7 @@ export function ConnectedAccounts({
           </div>
 
           {PROVIDERS.map((provider) => {
-            const identity = isConnected(provider.id);
+            const account = findAccount(provider.id);
             const Icon = provider.icon;
 
             return (
@@ -129,13 +152,13 @@ export function ConnectedAccounts({
                     <div>
                       <p className="text-sm font-medium">{provider.name}</p>
                       <p className="text-xs text-muted-foreground">
-                        {identity
-                          ? identity.email || "Connected"
+                        {account
+                          ? account.email || "Connected"
                           : provider.description}
                       </p>
                     </div>
                   </div>
-                  {identity ? (
+                  {account ? (
                     <div className="flex items-center gap-2">
                       <Badge
                         variant="outline"
@@ -146,7 +169,7 @@ export function ConnectedAccounts({
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => handleDisconnect(provider.id, identity.providerUid)}
+                        onClick={() => handleDisconnect(provider.id, account.id)}
                         disabled={loading === provider.id}
                       >
                         Disconnect

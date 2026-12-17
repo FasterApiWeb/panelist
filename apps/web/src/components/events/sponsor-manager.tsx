@@ -26,7 +26,6 @@ type SponsorData = {
 };
 
 export function SponsorManager({
-  eventId,
   sponsors,
   requests,
 }: {

@@ -1,25 +1,44 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { authClient, authErrorFrom } from "@/lib/better-auth/client";
+import { DEFAULT_POST_AUTH_PATH, sanitizeNextClientUrl } from "@/components/url-safety";
 
-export function SignupForm() {
+const ATTESTATION_ERROR =
+  "You must confirm that you are at least 18 years old to create a Panelist account.";
+
+export function SignupForm({
+  nextUrl = DEFAULT_POST_AUTH_PATH,
+  initialError = null,
+}: {
+  nextUrl?: string;
+  initialError?: string | null;
+} = {}) {
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
+  const [attested18Plus, setAttested18Plus] = useState(false);
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError);
+
+  const callbackURL = sanitizeNextClientUrl(nextUrl);
 
   async function handleSignup(e: React.FormEvent) {
     e.preventDefault();
+    if (!attested18Plus) {
+      setError(ATTESTATION_ERROR);
+      return;
+    }
     setLoading(true);
     setError(null);
     const error = await authErrorFrom(
-      authClient.signIn.magicLink({ email, name, callbackURL: "/dashboard" }),
+      authClient.signIn.magicLink({ email, name, callbackURL }),
       "Could not send the sign-up link",
     );
     setLoading(false);
@@ -31,10 +50,14 @@ export function SignupForm() {
   }
 
   async function handleOAuth(provider: "google" | "github") {
+    if (!attested18Plus) {
+      setError(ATTESTATION_ERROR);
+      return;
+    }
     setError(null);
     setError(
       await authErrorFrom(
-        authClient.signIn.social({ provider, callbackURL: "/dashboard" }),
+        authClient.signIn.social({ provider, callbackURL }),
         "Sign-up failed",
       ),
     );
@@ -54,10 +77,41 @@ export function SignupForm() {
   return (
     <div className="space-y-4">
       {error && (
-        <div className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">
+        <div
+          role="alert"
+          className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive"
+        >
           {error}
         </div>
       )}
+
+      <div className="flex items-start gap-2.5 rounded-md border p-3">
+        <Checkbox
+          id="attested18Plus"
+          checked={attested18Plus}
+          onCheckedChange={(checked) => {
+            const isChecked = checked === true;
+            setAttested18Plus(isChecked);
+            if (isChecked && error === ATTESTATION_ERROR) {
+              setError(null);
+            }
+          }}
+        />
+        <Label
+          htmlFor="attested18Plus"
+          className="text-xs leading-relaxed font-normal text-muted-foreground cursor-pointer"
+        >
+          I confirm that I am at least 18 years old and agree to the{" "}
+          <Link href="/terms" className="underline underline-offset-4 hover:text-foreground">
+            Terms of Service
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">
+            Privacy Policy
+          </Link>
+          .
+        </Label>
+      </div>
 
       <div className="grid gap-2">
         <Button variant="outline" onClick={() => handleOAuth("google")} className="w-full">
@@ -101,10 +155,6 @@ export function SignupForm() {
         <Button type="submit" className="w-full" disabled={loading}>
           {loading ? "Sending link..." : "Sign up with email"}
         </Button>
-        <p className="text-xs text-muted-foreground text-center">
-          By signing up, you agree to our Terms of Service and Privacy Policy.
-          You must be 18 or older.
-        </p>
       </form>
     </div>
   );

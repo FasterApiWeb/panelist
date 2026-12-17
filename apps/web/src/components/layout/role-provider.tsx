@@ -38,7 +38,11 @@ export function RoleProvider({
   const setRole = useCallback((r: AppRole) => {
     setRoleState(r);
     try {
-      document.cookie = `panelist_role=${r};path=/;max-age=31536000;samesite=lax`;
+      const secure =
+        typeof window !== "undefined" && window.location.protocol === "https:"
+          ? ";secure"
+          : "";
+      document.cookie = `panelist_role=${r};path=/;max-age=31536000;samesite=lax${secure}`;
     } catch {}
   }, []);
 
