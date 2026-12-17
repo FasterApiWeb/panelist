@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { safeHref } from "@/components/url-safety";
+import { WinnerContactConsent } from "@/components/sponsors/winner-contact-consent";
 import { createSubmission, updateSubmission } from "@/lib/actions/submissions";
 
 type TrackOption = { id: string; name: string };
@@ -23,6 +24,7 @@ type ExistingSubmission = {
   stage: string;
   isLate: boolean;
   submittedAt: Date | null;
+  consentFlags?: unknown;
 };
 
 export function SubmissionForm({
@@ -108,6 +110,12 @@ export function SubmissionForm({
               Edit Submission
             </Button>
           )}
+          <div className="border-t pt-4">
+            <WinnerContactConsent
+              submissionId={submission.id}
+              initialConsentFlags={submission.consentFlags}
+            />
+          </div>
         </CardContent>
       </Card>
     );

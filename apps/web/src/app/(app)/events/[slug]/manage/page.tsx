@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@panelist/db";
 import { ensureDbUser, requireUser } from "@/lib/auth";
+import { listPublicSponsorDirectory } from "@/lib/queries/sponsors";
 import { resolveUserEventRoles } from "@/lib/visibility";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -110,19 +111,30 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
 
   const editable = ["draft", "open"].includes(event.status);
 
-  const appeals = await prisma.appeal.findMany({
-    where: { result: { eventId: event.id } },
-    include: {
-      team: { select: { name: true } },
-      result: {
-        include: {
-          track: { select: { name: true } },
-          submission: { select: { title: true } },
+  const [appeals, discoverableOrgs] = await Promise.all([
+    prisma.appeal.findMany({
+      where: { result: { eventId: event.id } },
+      include: {
+        team: { select: { name: true } },
+        result: {
+          include: {
+            track: { select: { name: true } },
+            submission: { select: { title: true } },
+          },
         },
       },
-    },
-    orderBy: { at: "desc" },
-  });
+      orderBy: { at: "desc" },
+    }),
+    listPublicSponsorDirectory(),
+  ]);
+
+  const confirmedSponsors = event.sponsors
+    .filter((s) => s.status === "confirmed")
+    .map((s) => ({
+      id: s.id,
+      name: s.organization.name,
+      tier: s.tier,
+    }));
 
   return (
     <div className="space-y-6">
@@ -236,11 +248,13 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
             eventId={event.id}
             tracks={event.tracks.map((t) => ({
               ...t,
+              sponsorId: t.sponsorId,
               rubric: t.rubric
                 ? { ...t.rubric, lockedAt: t.rubric.lockedAt }
                 : null,
             }))}
             editable={editable}
+            confirmedSponsors={confirmedSponsors}
           />
         </TabsContent>
 
@@ -343,6 +357,9 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
         <TabsContent value="sponsors" className="pt-4">
           <SponsorManager
             eventId={event.id}
+            eventStatus={event.status}
+            eventVisibility={event.visibility}
+            seekingSponsors={event.seekingSponsors}
             sponsors={event.sponsors.map((s) => ({
               id: s.id,
               organizationId: s.organizationId,
@@ -350,6 +367,7 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
               status: s.status,
               confirmedAt: s.confirmedAt?.toISOString() ?? null,
               organization: { name: s.organization.name },
+              tracks: s.tracks,
             }))}
             requests={event.sponsorshipRequests.map((r) => ({
               id: r.id,
@@ -361,6 +379,8 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
               direction: r.direction,
               organizationId: r.organizationId,
             }))}
+            discoverableOrgs={discoverableOrgs}
+            defaultContact={dbUser.email}
           />
         </TabsContent>
 

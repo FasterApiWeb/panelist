@@ -54,6 +54,7 @@ export function Header({ user, unreadNotifications = 0 }: HeaderProps) {
         { href: "/dashboard", label: "Dashboard", show: true },
         { href: "/events/new", label: "Create Event", show: canCreate },
         { href: "/events", label: "Events", show: true },
+        { href: "/sponsors", label: "Sponsors", show: true },
         { href: "/series", label: "Series", show: canCreate },
         { href: "/tickets", label: "Tickets", show: true },
         { href: "/settings", label: "Settings", show: true },
@@ -61,6 +62,7 @@ export function Header({ user, unreadNotifications = 0 }: HeaderProps) {
       ].filter((item) => item.show)
     : [
         { href: "/events", label: "Events", show: true },
+        { href: "/sponsors", label: "Sponsors", show: true },
         { href: "/about", label: "About", show: true },
         { href: "/contact", label: "Contact", show: true },
       ];
