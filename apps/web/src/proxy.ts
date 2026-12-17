@@ -26,7 +26,7 @@ function isPublic(pathname: string) {
 // before any request, so nonces can't be injected, and Next.js streams the RSC payload
 // through many inline scripts that no fixed hash list can cover. Browsers ignore
 // `'unsafe-inline'` when any hash or nonce is also listed, so don't add one.
-function buildCspHeader(): string {
+function buildCspHeader(isHttps: boolean): string {
   const isDev = process.env.NODE_ENV === "development";
   const directives = [
     "default-src 'self'",
@@ -39,7 +39,9 @@ function buildCspHeader(): string {
     "base-uri 'self'",
     "form-action 'self' https://accounts.google.com https://github.com",
     "object-src 'none'",
-    ...(isDev ? [] : ["upgrade-insecure-requests"]),
+    // Only over https: on a plain-http production server (CI, local `next start`) it would
+    // rewrite every script and stylesheet to https and break the page.
+    ...(isHttps ? ["upgrade-insecure-requests"] : []),
   ];
   return directives.join("; ");
 }
@@ -59,7 +61,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const cspHeader = buildCspHeader();
+  const cspHeader = buildCspHeader(request.nextUrl.protocol === "https:");
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("Content-Security-Policy", cspHeader);
 
