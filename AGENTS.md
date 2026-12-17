@@ -75,3 +75,11 @@ Always return `ActionResult<T>` type from `shared.ts`.
 - CI/CD: Vercel auto-deploys on push to `master`; GitHub Actions for lint, test, build checks
 - Prisma: `packages/db` has a `postinstall` script that runs `prisma generate` — required because Vercel's npm blocks `@prisma/client`'s own postinstall
 - See [Deployment Guide](docs/guides/deployment.md) for secrets and environment setup.
+
+## Role Skills
+
+Named agent roles live in `.agents/skills/` (index: `.agents/skills/README.md`):
+Architect, Security Reviewer, QA Lead, and Chief of Staff. Read the role's
+`SKILL.md` before doing that kind of work. Role skills add a mandate on top of
+this file; they never override it. If a skill and this file disagree, this
+file wins and the skill gets fixed in a PR.
