@@ -51,9 +51,6 @@ Panelist_PRD.md
 packages/db/prisma/*.db
 packages/db/prisma/*.db-journal
 
-# supabase
-supabase/.temp/
-
 # mkdocs
 site/
 

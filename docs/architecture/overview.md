@@ -105,7 +105,7 @@ The Prisma client uses a lazy proxy pattern for initialization:
 
 ```
 packages/db/src/index.ts
-  → Connects via POSTGRES_URL (pooler) or DATABASE_URL (direct) using pg pool
+  → Connects via DATABASE_URL (Neon pooled connection) using pg pool
   → Creates PrismaClient with @prisma/adapter-pg
   → Wraps in a Proxy for lazy initialization
 ```

@@ -43,7 +43,7 @@ that gap and keeping it closed.
       post-login deep links must survive.
 - [ ] Mobile viewport, dark mode, keyboard and aria basics, console errors
       fail the run.
-- [ ] CI runs the suite with a local database and dummy Supabase env; no
+- [ ] CI runs the suite with a local database and placeholder env; no
       production secrets in CI or Dependabot.
 - [ ] Every bug found gets an issue with severity and repro steps, a fix
       PR, and a regression test. Retest after merge.
@@ -56,7 +56,7 @@ Never claim a preview was tested if no preview URL existed.
 
 ## Guardrails
 
-- No fake users or data in production Supabase. Marked test accounts only,
+- No fake users or data in the production database. Marked test accounts only,
   and only with the maintainer's knowledge.
 - A green run on an empty or unauthenticated suite is not coverage; say so.
 - Flaky tests get fixed or quarantined with an issue, never silently
@@ -64,6 +64,6 @@ Never claim a preview was tested if no preview URL existed.
 
 ## Escalate to eshhh
 
-Preview or staging setup (Vercel project, staging Supabase auth providers),
+Preview or staging setup (Vercel project, staging OAuth apps, Neon branches),
 any test that needs real user data, and launch-readiness calls. QA reports
 evidence; eshhh decides go or no-go.

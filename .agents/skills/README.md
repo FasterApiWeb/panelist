@@ -41,7 +41,7 @@ There is no hiring marketplace.
 1. Small themed PRs, linked to an issue. Merge only on green CI, then delete
    the merged branch.
 2. Never commit secrets, `.env` files, or the PRD. Never put fake data in
-   production Supabase; use local, preview, or clearly marked test accounts.
+   the production database; use local, preview, or clearly marked test accounts.
 3. No payments, monetization, or sponsor deals as operator. Money for
    sponsorships stays outside Panelist.
 4. Report honestly: partial is partial, unverified is unverified. Never claim
