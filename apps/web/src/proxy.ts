@@ -16,22 +16,21 @@ const PUBLIC_ROUTES = [
   "/contact",
 ];
 
-// Exact SHA-256 of the inline dark-mode initialization snippet in app/layout.tsx so
-// static PPR shells remain cacheable without `'unsafe-inline'` in `script-src`.
-const THEME_INIT_SCRIPT_HASH =
-  "'sha256-ElQDR/U6mqvYv0+poHYkVMDVi37M8R2CuKTKvRyD6bA='";
-
 function isPublic(pathname: string) {
   return PUBLIC_ROUTES.some((route) =>
     route === "/" ? pathname === "/" : pathname === route || pathname.startsWith(`${route}/`),
   );
 }
 
+// `'unsafe-inline'` is required: with cacheComponents (PPR) the static shell is built
+// before any request, so nonces can't be injected, and Next.js streams the RSC payload
+// through many inline scripts that no fixed hash list can cover. Browsers ignore
+// `'unsafe-inline'` when any hash or nonce is also listed, so don't add one.
 function buildCspHeader(): string {
   const isDev = process.env.NODE_ENV === "development";
   const directives = [
     "default-src 'self'",
-    `script-src 'self' ${THEME_INIT_SCRIPT_HASH} https://va.vercel-scripts.com${isDev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com${isDev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://avatars.githubusercontent.com https://lh3.googleusercontent.com",
     "font-src 'self' data:",

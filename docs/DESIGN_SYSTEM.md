@@ -41,7 +41,7 @@ Panelist uses perceptually uniform OKLCH colors with a warm stone/neutral hue (`
 
 - Dark mode uses `@custom-variant dark (&:is(.dark *));` driven by the `.dark` class on `<html>`.
 - Pre-hydration inline script in [`apps/web/src/app/layout.tsx`](../apps/web/src/app/layout.tsx) reads `localStorage.getItem("theme") === "dark"` to prevent flash of wrong theme without blocking SSR/PPR.
-- **CSP note:** Any modification to the inline theme script in `layout.tsx` changes its SHA-256 hash in `apps/web/src/proxy.ts` (`THEME_INIT_SCRIPT_HASH`). Coordinate with Backend/Security before altering it.
+- **CSP note:** `script-src` in `apps/web/src/proxy.ts` allows `'unsafe-inline'` because PPR shells can't carry nonces and Next.js streams page data through inline scripts. Don't add script hashes or nonces to it: browsers then ignore `'unsafe-inline'` and every inline script is blocked, so the app never hydrates.
 
 ---
 
