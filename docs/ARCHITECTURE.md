@@ -171,33 +171,23 @@ To prevent merge conflicts and parallel-edit collisions across the swarm, each r
 
 ---
 
-## 4. Audit of Issues #47 & #32 Leftovers
+## 4. Supabase → Neon Migration (Issues #47 & #32) — Closed
 
-### 4.1 Issue #47 — Neon + Better Auth Migration (PR #49 & #53)
+PR #49 (`7a67c34`) moved the database and auth to Neon + self-hosted Better Auth, and PR #53 (`afd1a2b`) removed the remaining Supabase files and docs. Both Supabase projects have been deleted. Every leftover from the earlier audit is resolved:
 
-PR #49 (`7a67c34`) migrated database & auth to Neon + self-hosted Better Auth, and PR #53 (`afd1a2b`) removed remaining Supabase files/docs. The following **residual leftovers** still exist on `staging`:
+| Leftover | Resolution |
+| --- | --- |
+| Legacy `AuthIdentity` in the data-model docs | `docs/architecture/data-model.md` now documents Better Auth `Session`, `Account`, `Verification` |
+| `ConnectedAccounts` took a Supabase-era `identities` / `providerUid` shape | Takes Better Auth `accounts` directly; `unlinkAccount` receives the account record id |
+| Seed used stale unique keys and unverified users | `packages/db/prisma/seed.ts` matches `schema.prisma` and runs in CI (`npm run db:seed`) |
+| Cloudflare `.wrangler/` ignore entry | Removed from `.gitignore` |
+| Dead `"/verify"` entry in `PUBLIC_ROUTES` | Removed from `apps/web/src/proxy.ts` |
+| `proxy.ts` lost `?next=` on login redirects (#41) | Restored; `/events/new` and `/events/*/manage` are gated by the proxy so the deep link survives (PR #58) |
+| `vitest` pinned below 4 by overrides (#8, #9, #22) | `vitest ^4.1.12`; stale overrides removed |
+| Managed **Neon Auth** provisioned by the Vercel Marketplace on `main` and `preview/staging` (empty `neon_auth` schema, `NEON_AUTH_*` / `VITE_NEON_AUTH_URL` env vars) | Disabled and its schema dropped on both branches; the app only uses self-hosted Better Auth tables in `public` |
+| Users migrated from Supabase arrived with `email_verified = false`, so Better Auth refused to link Google/GitHub (`account_not_linked`) | Signing in once with the magic link verifies the email; see #63 for the login-page message |
 
-| Finding | Location | Severity | Owner / Remediation |
-| --- | --- | --- | --- |
-| Legacy `AuthIdentity` still documented in ERD and table instead of Better Auth `Session`, `Account`, `Verification` | [`docs/architecture/data-model.md:11,53`](../docs/architecture/data-model.md) | Low (Docs) | **Tech Writer** — update ERD & Users/Auth table to match `schema.prisma:57-105` |
-| `ConnectedAccounts` uses legacy `identities` / `providerUid` prop names and passes `identity.providerUid` (`accountId`) to `authClient.unlinkAccount({ accountId })` | [`apps/web/src/components/settings/connected-accounts.tsx:16-24,72,149`](../apps/web/src/components/settings/connected-accounts.tsx) | Low/Med | **Frontend** — align prop names with Better Auth `Account` (`providerId`, `accountId`) and verify `unlinkAccount` payload |
-| `packages/db/prisma/seed.ts` uses stale pre-refactor unique keys (`eventId_name`, `trackId_criterion`, `userId_eventId`) that do not exist in `schema.prisma`, and omits `emailVerified: true` / Better Auth `sessions` | [`packages/db/prisma/seed.ts:119-245`](../packages/db/prisma/seed.ts) | High (DX/QA) | **DB + QE** — rewrite seed script to match `schema.prisma` (`Rubric` → `Criterion` → `Track`, `@@unique([eventId, userId, role])`) and seed Better Auth test sessions for #43 |
-| Cloudflare `.wrangler/` ignore entry left over after Vercel migration | [`.gitignore:43-45`](../.gitignore) | Trivial | **DevOps** — remove obsolete `# cloudflare` / `.wrangler/` lines |
-| `PUBLIC_ROUTES` includes `"/verify"` though no `/verify` page or route exists in `apps/web/src/app/` | [`apps/web/src/proxy.ts:10`](../apps/web/src/proxy.ts) | Low | **Backend / Architect** — keep only if certificate verification page (`/verify/[id]`) is planned, otherwise remove dead route |
-
-**Closure Criteria for #47:** Update `docs/architecture/data-model.md`, fix `packages/db/prisma/seed.ts` to run cleanly against Neon (`npm run db:seed`), verify Better Auth `unlinkAccount` in `/settings`, and confirm CI passes end-to-end.
-
-### 4.2 Issue #32 — Supabase Staging Auth & Pre-Migration Vulnerability Leftovers
-
-Issue #32 tracked staging authentication under the prior Supabase setup (before Neon branch `preview/staging` + self-hosted Better Auth in PR #49/#53).
-
-| Finding | Location | Status | Owner / Remediation |
-| --- | --- | --- | --- |
-| Staging auth provider & DB branch | `apps/web/src/lib/better-auth/server.ts:9-23`, `docs/guides/deployment.md:35` | **Superseded by PR #49 & #53** | Better Auth runs inside the app using `BETTER_AUTH_URL` / `VERCEL_BRANCH_URL` and Neon `preview/staging` branch |
-| `proxy.ts` dropped `?next=` redirect preservation that old `supabase/middleware.ts` had | [`apps/web/src/proxy.ts:29`](../apps/web/src/proxy.ts) | **Open regression (#41)** | **Backend / Frontend** — restore `?next=` using `sanitizeNextUrl()` |
-| Dependabot `vitest` major bump ignored while PR #33 overrides remain in `package.json` | [`.github/dependabot.yml:26-27`](../.github/dependabot.yml), [`package.json:36-40`](../package.json), [`apps/web/package.json:49`](../apps/web/package.json) | **Open (#8, #9, #22)** | **DevOps** — upgrade `vitest` to `^4.1.12`, remove stale overrides if resolved, verify Node >= 20.19 in CI |
-
-**Closure Criteria for #32:** Confirm `#32` is formally closed as superseded by PR #49/#53 once staging Better Auth (`BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, OAuth callbacks on `panelist-staging.vercel.app`) is verified in staging QA and `?next=` redirect restoration (#41) lands.
+Unused env vars that the Neon integration injects are listed in [Deployment → Variables the Neon integration adds](guides/deployment.md#variables-the-neon-integration-adds).
 
 ---
 

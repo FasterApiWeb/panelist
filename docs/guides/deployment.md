@@ -58,6 +58,23 @@ Configure these in **Vercel → Project Settings → Environment Variables**:
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Optional; Upstash Redis REST credentials for distributed API/action rate limiting |
 | `OTEL_SDK_DISABLED` | Optional; set `"true"` to disable `@vercel/otel` tracing in non-Node or offline test runs |
 
+### Variables the Neon integration adds
+
+The Neon Vercel Marketplace integration copies one variable set per Neon feature into the project, whether or not the app uses it. The app reads only `DATABASE_URL` and `DATABASE_URL_UNPOOLED` from that set; Prisma (`packages/db/prisma/schema.prisma`) and `lib/better-auth/server.ts` use nothing else.
+
+| Variables | Source | Used |
+|-----------|--------|------|
+| `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Neon connection strings | Yes |
+| `PG*`, `POSTGRES_*`, `NEON_PROJECT_ID` | The same connection, in other client formats | No |
+| `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL`, `VITE_NEON_AUTH_URL` | Managed Neon Auth (disabled; we self-host Better Auth) | No |
+| `NEON_DATA_API_URL` | Neon Data API (disabled) | No |
+| `NEON_AI_GATEWAY_BASE_URL`, `NEON_AI_GATEWAY_TOKEN` | Neon AI Gateway | No |
+| `AWS_*` | Neon object storage (no buckets) | No |
+
+For preview deploys, including `staging`, the integration creates the `preview/<branch>` Neon branch and points `DATABASE_URL` at it during the deploy, so the project-level value above only applies to production. Don't add a `DATABASE_URL` scoped to a preview branch by hand; it would override the integration and point that branch at the wrong database.
+
+The unused variables can be deleted from **Vercel → Settings → Environment Variables**. The integration may add them again if the Neon store is reconnected, which is harmless.
+
 !!! warning "Security"
     Never commit `.env.local` or `packages/db/.env` to git. The `.gitignore` already excludes them. See [Security Policy](../../SECURITY.md) and [Runbook](../RUNBOOK.md) for incident response and operational checks.
 
