@@ -57,8 +57,27 @@ export const mockPrisma = {
   },
   organization: {
     create: vi.fn(),
+    findFirst: vi.fn(),
     findUnique: vi.fn(),
     findMany: vi.fn(),
+    update: vi.fn(),
+    delete: vi.fn(),
+  },
+  organizationMember: {
+    create: vi.fn(),
+    findFirst: vi.fn(),
+    findUnique: vi.fn(),
+    findMany: vi.fn(),
+    upsert: vi.fn(),
+    update: vi.fn(),
+    delete: vi.fn(),
+  },
+  sponsor: {
+    create: vi.fn(),
+    findFirst: vi.fn(),
+    findUnique: vi.fn(),
+    findMany: vi.fn(),
+    upsert: vi.fn(),
     update: vi.fn(),
     delete: vi.fn(),
   },
@@ -91,11 +110,21 @@ export const mockPrisma = {
   },
   auditLog: {
     create: vi.fn(),
+    findMany: vi.fn(),
   },
   track: {
     findFirst: vi.fn(),
     findUnique: vi.fn(),
+    findMany: vi.fn(),
+    updateMany: vi.fn(),
     count: vi.fn(),
+  },
+  prize: {
+    findFirst: vi.fn(),
+    findUnique: vi.fn(),
+    findMany: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
   },
   comparison: {
     create: vi.fn(),
@@ -140,6 +169,7 @@ export const mockPrisma = {
     create: vi.fn(),
     findFirst: vi.fn(),
     findUnique: vi.fn(),
+    findMany: vi.fn(),
     update: vi.fn(),
     delete: vi.fn(),
   },
@@ -153,8 +183,19 @@ export const mockPrisma = {
     create: vi.fn(),
   },
   assignment: {
+    findUnique: vi.fn(),
     findMany: vi.fn(),
+    update: vi.fn(),
   },
+  score: {
+    upsert: vi.fn(),
+  },
+  feedback: {
+    upsert: vi.fn(),
+  },
+  $transaction: vi.fn(async (cb: (tx: unknown) => Promise<unknown>) =>
+    cb(mockPrisma),
+  ),
 };
 
 vi.mock("@panelist/db", () => ({

@@ -1,10 +1,11 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./helpers/assertions";
 
 test.describe("Homepage", () => {
   test("renders hero section with title and CTAs", async ({ page }) => {
-    await page.goto("/");
+    const response = await page.goto("/");
+    expect(response?.status()).toBe(200);
     await expect(
-      page.getByRole("heading", { name: /hackathons & conferences/i })
+      page.getByRole("heading", { name: /hackathons & conferences/i }),
     ).toBeVisible();
     await expect(page.getByText(/get started free/i)).toBeVisible();
     await expect(page.getByText(/browse events/i).first()).toBeVisible();
