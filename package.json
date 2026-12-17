@@ -28,7 +28,19 @@
     "db:studio": "npm run studio --workspace=packages/db",
     "db:seed": "npm run seed --workspace=packages/db",
     "test:e2e": "npm run test:e2e --workspace=apps/web",
-    "test:e2e:ui": "npm run test:e2e:ui --workspace=apps/web"
+    "test:e2e:ui": "npm run test:e2e:ui --workspace=apps/web",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "apps/web/**/*.{ts,tsx,js,jsx,mjs}": [
+      "sh -c 'cd apps/web && exec npx --no-install eslint --no-warn-ignored \"$@\"' _"
+    ],
+    "apps/web/**/*.{ts,tsx}": [
+      "sh -c 'npm run typecheck --workspace=apps/web'"
+    ],
+    "packages/shared/**/*.{ts,tsx}": [
+      "sh -c 'npm run typecheck --workspace=packages/shared'"
+    ]
   },
   "engines": {
     "node": ">=20"
@@ -36,5 +48,9 @@
   "overrides": {
     "deepmerge-ts": "^8.0.2",
     "effect": "~3.22.6"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0"
   }
 }
