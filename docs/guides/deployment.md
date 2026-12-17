@@ -17,16 +17,24 @@ graph LR
 
 ## CI/CD Pipeline
 
-Vercel auto-deploys on every push to `master`. GitHub Actions also runs lint, test, and build checks.
+Every change reaches production in three stages. GitHub Actions runs lint, typecheck, test, and build on pull requests into `staging` and `master`.
 
 ```mermaid
 graph LR
-    A[Push to master] --> B[Vercel Build]
-    A --> C[GitHub Actions]
-    C --> D[Lint & Typecheck]
-    C --> E[Test]
-    B --> F[Deploy to Production]
+    A[Feature branch] -->|PR| B[staging]
+    B -->|PR after QA| C[master]
+    A --> P[Preview URL]
+    B --> S[panelist-staging.vercel.app]
+    C --> D[panelist-web.vercel.app]
 ```
+
+| Branch | URL | Supabase project | Purpose |
+|--------|-----|------------------|---------|
+| feature branches | `panelist-web-git-<branch>-panelist.vercel.app` | staging | Per-PR preview |
+| `staging` | [panelist-staging.vercel.app](https://panelist-staging.vercel.app) | staging (`mqecwynyztjrdddjzcmn`) | QA before release |
+| `master` | [panelist-web.vercel.app](https://panelist-web.vercel.app) | production (`qpostcsjoxjgghfrpbjr`) | Production |
+
+Open feature PRs against `staging`. Once staging has been tested, open a release PR from `staging` into `master`. Dependabot PRs also target `staging`.
 
 ## Required Environment Variables
 
@@ -44,7 +52,7 @@ Configure these in **Vercel → Project Settings → Environment Variables**:
 
 ## Manual Deploy
 
-Vercel handles deploys automatically via GitHub integration. To trigger a manual redeploy, push to `master` or use the Vercel dashboard.
+Vercel handles deploys automatically via GitHub integration. To trigger a manual redeploy, push to `staging` or `master`, or use the Vercel dashboard.
 
 For local builds:
 

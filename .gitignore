@@ -31,6 +31,7 @@ yarn-error.log*
 .env.test.local
 .env.production.local
 apps/web/.env.local
+!apps/web/.env.example
 packages/db/.env
 
 # PRD (private)
