@@ -119,6 +119,7 @@ Every Sprint 1+ PR touching `apps/`, `packages/`, `.github/`, or dependencies MU
 | `2026-12-17T16:00:00Z` | Sprint 2 PR Security Gate (`staging` @ `e900fed`) | **PASS** | Audited `6af9106` (UI/UX skeletons, error/not-found, UI a11y) and `e900fed` (`/tickets`, `MyTicketsList`, `CheckinManager`, `QrCodeSvg`, `HomeRoleShowcase`, `RegistrationStatus`, mobile nav/tabs). Zero security findings. |
 | `2026-12-17T16:20:00Z` | Sprint 3–4 Backend/DB/CI Audit (`staging` @ `4da1194`) | **MERGE AFTER 1 FIX (`SEC-F26`)** | Found directional authz flaw (`SEC-F26`) in `actions/sponsors.ts:415-425` allowing organizers to self-approve outbound `organizer_to_sponsor` requests without org consent. |
 | `2026-12-17T16:25:00Z` | Sprint 3–4 Backend/DB/CI Re-Audit (`staging` @ `b13de65`) | **PASS** | Verified `b13de65` fixed `SEC-F26` (`canRepresentOrganization` enforced for `organizer_to_sponsor`). All `#42`, `#43`, `#25`–`#28` backend/DB/CI controls verified PASS. |
+| `2026-12-17T17:25:00Z` | Final Release Gate Audit (`staging` @ `134a77c`) | **PASS (Release Approved)** | Audited `210e0e4` (`#42` sponsor UI + `#26` Analytics/SpeedInsights), `9308d26` (`/sponsors` public route + `consentFlags`), and `134a77c` (`#43` seeded Better Auth E2E + `#42`/`#28` Vitest). Zero security findings. |
 
 ---
 
@@ -182,3 +183,17 @@ Every Sprint 1+ PR touching `apps/`, `packages/`, `.github/`, or dependencies MU
 - **`#43` CI & Seed Production Guard (`26ada95`, `e4eab48`, `.github/workflows/ci.yml`, `packages/db/prisma/seed.ts:13-20`)**: `PASS` — `seed.ts` throws on `VERCEL_ENV === "production"` or `PANELIST_ENV === "production"`; `ci.yml` `e2e` job uses ephemeral `postgres:16` service and synthetic CI placeholders only.
 - **`#42` Sponsor Guardrails, Scoping & Consent (`4da1194`, `lib/sponsors.ts`, `queries/sponsors.ts`, `actions/judging.ts`, `comparisons.ts`, `submissions.ts`, `events/[slug]/page.tsx`)**: `PASS` — `FORBIDDEN_SPONSOR_FIELDS` rejected recursively across sponsor schemas; `draft` -> `confirmed` isolation prevents unconfirmed sponsors from public display or track linkage; `canSponsorRepJudgeTrack` isolates `sponsor_rep` judges strictly to their confirmed sponsor's tracks in `autoAssignJudges`, `scoreSubmission`, `submitComparison`, and `events/[slug]/page.tsx`; `updateWinnerContactConsent` defaults off, is team-revocable, and `getWinnerContactForSponsor` enforces `canViewWinnerContact` + `winner_contact_viewed` audit log.
 - **`[SEC-F26 — RESOLVED in b13de65]` Outbound `organizer_to_sponsor` Request Authorization (`apps/web/src/lib/actions/sponsors.ts:413-469`)**: `PASS` — `updateSponsorshipRequestStatus` now branches on `request.direction`: `organizer_to_sponsor` requires non-null `organizationId` + `canRepresentOrganization` (target org owner/rep or admin), while `sponsor_to_event` enforces `requireOrganizerOrFail`.
+
+---
+
+## 8. Final Release Gate Audit (`staging` @ `134a77c`)
+
+- **Audit Timestamp**: `2026-12-17T17:25:00Z`
+- **Commits Audited**: `210e0e4` (`frontend-3` `#42` sponsor UI + `#26` Analytics/SpeedInsights), `9308d26` (`backend-3` `proxy.ts` `/sponsors` + `consentFlags`), `134a77c` (`qe-2` `#43` seeded Better Auth Playwright E2E + `#42`/`#28` Vitest)
+- **Final Release Verdict**: **PASS — Safe to Release (`staging` -> `master` approved upon `@qa` green full-suite check)**
+
+### 8.1 Verified Release Controls
+- **Zero Payment / Hiring Fields in Sponsor UI (`210e0e4`)**: `PASS` — Verified zero occurrences of `FORBIDDEN_SPONSOR_FIELDS` (`amountCents`, `stripeCustomer*`, `stripePayment*`, `invoiceUrl`, `paymentStatus`, `jobPosting`, `salary`, `resumeUrl`, `recruitingStatus`) or `dangerouslySetInnerHTML` across all `#42` UI components; `/sponsors` explicitly notes sponsorship agreements stay outside Panelist.
+- **Consent-Only Winner Contact (`210e0e4`, `9308d26`, `winner-contact-consent.tsx`, `events/[slug]/page.tsx`)**: `PASS` — `WinnerContactConsent` defaults off (`sponsorContactConsent: false`), defaults method to `handle_profile`, is revocable, and `userSubmission.consentFlags` is queried/passed only for the authenticated team's own submission.
+- **`RootLayout` CSP Compatibility (`210e0e4`, `9308d26`, `app/layout.tsx`, `proxy.ts`)**: `PASS` — `<Analytics />` and `<SpeedInsights />` mounted inside `<body>` without altering the inline dark-mode `<script>` (preserving `'sha256-ElQDR/U6mqvYv0+poHYkVMDVi37M8R2CuKTKvRyD6bA='` alongside `https://va.vercel-scripts.com` and `https://vitals.vercel-insights.com`); `/sponsors` added to `PUBLIC_ROUTES` exposing only opt-in public profiles and public non-draft `seekingSponsors` events.
+- **Seeded Better Auth E2E Secret & Prod-DB Safety (`134a77c`, `e2e/global-setup.ts`, `e2e/helpers/auth.ts`, `e2e/.gitignore`)**: `PASS` — Blocks `E2E_NO_DB=1` in CI, uses only seeded `@panelist.dev` fixtures (guarded against `VERCEL_ENV === "production"` in `seed.ts`), creates session cookies via Better Auth `/api/auth/magic-link/verify`, contains zero hardcoded real secrets, and ignores `apps/web/e2e/.auth/` in `e2e/.gitignore`.
