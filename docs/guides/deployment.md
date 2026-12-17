@@ -1,6 +1,6 @@
 # Deployment
 
-Panelist deploys to **Vercel** with **Neon** for PostgreSQL and auth.
+Panelist deploys to **Vercel** with **Neon** for PostgreSQL and self-hosted Better Auth.
 
 ## Architecture
 
@@ -8,17 +8,20 @@ Panelist deploys to **Vercel** with **Neon** for PostgreSQL and auth.
 graph LR
     Browser -->|HTTPS| V[Vercel]
     V -->|PostgreSQL + Auth| N[Neon]
+    V -.->|Optional Rate Limits| U[Upstash Redis]
+    V -.->|Magic Links| R[Resend]
 ```
 
 | Component | Purpose |
 |-----------|---------|
-| [Vercel](https://vercel.com) | Hosting and serverless functions |
-| [Neon](https://neon.com) | PostgreSQL database (users and sessions included) |
+| [Vercel](https://vercel.com) | Hosting, serverless functions, Analytics, Speed Insights, OpenTelemetry |
+| [Neon](https://neon.com) | PostgreSQL database (application data, Better Auth users/sessions, audit logs) |
 | [Resend](https://resend.com) | Magic-link emails |
+| [Upstash Redis](https://upstash.com) | Optional distributed sliding-window rate limiting across serverless instances |
 
 ## CI/CD Pipeline
 
-Every change reaches production in three stages. GitHub Actions runs lint, typecheck, test, and build on pull requests into `staging` and `master`.
+Every change reaches production in three stages. GitHub Actions (`.github/workflows/ci.yml`) runs lint, typecheck, Vitest unit tests, production build, and Playwright E2E against a `postgres:16` service container on pull requests into `staging` and `master`.
 
 ```mermaid
 graph LR
@@ -47,14 +50,16 @@ Configure these in **Vercel → Project Settings → Environment Variables**:
 |----------|-----------------|
 | `DATABASE_URL` | Set by the Neon Vercel integration (pooled connection) |
 | `DATABASE_URL_UNPOOLED` | Set by the Neon Vercel integration (direct connection, Prisma CLI) |
-| `BETTER_AUTH_SECRET` | `openssl rand -base64 32`, different per environment |
+| `BETTER_AUTH_SECRET` | `openssl rand -base64 32`, >= 32 chars, different per environment |
 | `BETTER_AUTH_URL` | Production: `https://panelist-web.vercel.app`; staging: `https://panelist-staging.vercel.app`; previews fall back to `VERCEL_BRANCH_URL` |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google Cloud OAuth client |
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | GitHub OAuth App (one per environment: an app has a single callback URL) |
 | `RESEND_API_KEY` / `EMAIL_FROM` | Resend API key and a sender on a verified domain |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Optional; Upstash Redis REST credentials for distributed API/action rate limiting |
+| `OTEL_SDK_DISABLED` | Optional; set `"true"` to disable `@vercel/otel` tracing in non-Node or offline test runs |
 
 !!! warning "Security"
-    Never commit `.env.local` or `packages/db/.env` to git. The `.gitignore` already excludes them.
+    Never commit `.env.local` or `packages/db/.env` to git. The `.gitignore` already excludes them. See [Security Policy](../../SECURITY.md) and [Runbook](../RUNBOOK.md) for incident response and operational checks.
 
 ## Manual Deploy
 
@@ -63,7 +68,7 @@ Vercel handles deploys automatically via GitHub integration. To trigger a manual
 For local builds:
 
 ```bash
-cd apps/web
+npm run db:generate
 npm run build
 ```
 
@@ -83,7 +88,8 @@ Vercel's npm `allowScripts` blocks `@prisma/client`'s postinstall script. The `p
 
 | Concern | Local | Production |
 |---------|-------|-----------|
-| Runtime | Node.js | Vercel Serverless Functions |
-| DB connection | Neon dev branch `DATABASE_URL` | Neon production branch `DATABASE_URL` (pooled) |
+| Runtime | Node.js (host or Docker Compose) | Vercel Serverless Functions |
+| DB connection | Neon dev branch or local Docker Postgres (`DATABASE_URL`) | Neon production branch `DATABASE_URL` (pooled) |
 | Auth | Better Auth; magic links printed to the dev log | Better Auth; magic links sent by Resend |
+| Rate limiting | Bounded in-memory sliding window (unless Upstash env vars set) | Upstash Redis REST (`InMemoryRateLimiter` fallback if unset) |
 | Assets | Dev server | Vercel CDN |
