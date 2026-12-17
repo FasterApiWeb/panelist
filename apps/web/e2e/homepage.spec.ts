@@ -13,9 +13,9 @@ test.describe("Homepage", () => {
 
   test("displays three value proposition cards", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByText("For Organizers")).toBeVisible();
-    await expect(page.getByText("For Judges")).toBeVisible();
-    await expect(page.getByText("For Participants")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "For Organizers" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "For Judges" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "For Participants" })).toBeVisible();
   });
 
   test("Get started link navigates to signup", async ({ page }) => {

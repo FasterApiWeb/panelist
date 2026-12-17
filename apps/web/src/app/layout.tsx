@@ -41,8 +41,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col bg-background text-foreground">
         {children}
         <Toaster />
-        <Analytics />
-        <SpeedInsights />
+        {/* /_vercel/* scripts only exist on Vercel; elsewhere they 404 and log errors. */}
+        {process.env.VERCEL && (
+          <>
+            <Analytics />
+            <SpeedInsights />
+          </>
+        )}
       </body>
     </html>
   );

@@ -27,7 +27,7 @@ test.describe("Organizer management flows", () => {
     ).toBeVisible();
 
     await page.getByRole("tab", { name: "Sponsors" }).click();
-    await expect(page.getByText("Demo Corp")).toBeVisible();
+    await expect(page.getByText("Demo Corp").first()).toBeVisible();
 
     await page.getByRole("tab", { name: "Judging" }).click();
     await expect(page.getByText("Judging Progress")).toBeVisible();
@@ -77,12 +77,12 @@ test.describe("Judge scoring workflow", () => {
     await expect(
       page.getByRole("heading", { name: "Your Assignments" }),
     ).toBeVisible();
-    await expect(page.getByText("Cross-Event Isolated App")).toBeVisible();
+    await expect(page.getByText("Cross-Event Isolated App").first()).toBeVisible();
     await expect(
       page.getByText(/Team: Judging Finalists · Track: Main Track/i),
     ).toBeVisible();
-    await expect(page.getByText("Innovation")).toBeVisible();
-    await expect(page.getByText("Execution")).toBeVisible();
-    await expect(page.getByText("Impact")).toBeVisible();
+    await expect(page.getByText(/^Innovation/)).toBeVisible();
+    await expect(page.getByText(/^Execution/)).toBeVisible();
+    await expect(page.getByText(/^Impact/)).toBeVisible();
   });
 });

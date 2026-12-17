@@ -18,7 +18,7 @@ test.describe("Participant role flows", () => {
   }) => {
     await page.goto(`/events/${SEEDED_EVENTS.demo}`);
     await expect(page.getByText("Your Team: Demo Builders")).toBeVisible();
-    await expect(page.getByText("Your Submission")).toBeVisible();
+    await expect(page.getByText("Your Submission", { exact: true })).toBeVisible();
     await expect(page.getByText("Panelist Demo Project")).toBeVisible();
     await expect(page.getByText("Mentor Help")).toBeVisible();
   });

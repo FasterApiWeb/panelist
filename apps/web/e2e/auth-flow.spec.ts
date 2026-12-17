@@ -5,6 +5,9 @@ import {
   authStatePath,
 } from "./helpers/auth";
 
+// Next.js renders an empty role="alert" route announcer on every page.
+const APP_ALERT = '[role="alert"]:not(#__next-route-announcer__)';
+
 test.describe("Auth redirects, error alerts & signup 18+ gate (#39 / #41)", () => {
   test.use({ storageState: EMPTY_AUTH_STATE });
 
@@ -20,7 +23,7 @@ test.describe("Auth redirects, error alerts & signup 18+ gate (#39 / #41)", () =
 
   test("displays visible alert for ?error=auth", async ({ page }) => {
     await page.goto("/login?error=auth");
-    const alert = page.getByRole("alert");
+    const alert = page.locator(APP_ALERT).first();
     await expect(alert).toBeVisible();
     await expect(alert).toContainText(/sign-in failed\. please try again\./i);
   });
@@ -31,7 +34,7 @@ test.describe("Auth redirects, error alerts & signup 18+ gate (#39 / #41)", () =
     await page.getByLabel(/^email$/i).fill("newuser@panelist.dev");
     await page.getByRole("button", { name: /sign up with email/i }).click();
 
-    const alert = page.getByRole("alert");
+    const alert = page.locator(APP_ALERT).first();
     await expect(alert).toBeVisible();
     await expect(alert).toContainText(/at least 18 years old/i);
   });
@@ -68,7 +71,7 @@ test.describe("Unattested user event registration guard (#39)", () => {
     await expect(registerBtn).toBeVisible();
     await registerBtn.click();
 
-    const alert = page.getByRole("alert");
+    const alert = page.locator(APP_ALERT).first();
     await expect(alert).toBeVisible();
     await expect(alert).toContainText(/at least 18 years old/i);
   });

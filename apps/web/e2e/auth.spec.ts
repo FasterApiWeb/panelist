@@ -37,7 +37,7 @@ test.describe("Signup page", () => {
     ).toBeVisible();
     await expect(page.getByText(/create your account/i)).toBeVisible();
     await expect(
-      page.getByLabel(/i confirm that i am at least 18 years old/i),
+      page.getByRole("checkbox", { name: /i confirm that i am at least 18 years old/i }),
     ).toBeVisible();
     await expect(page.getByRole("link", { name: /sign in/i })).toBeVisible();
   });
