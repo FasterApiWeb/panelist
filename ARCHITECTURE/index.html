@@ -1,0 +1,2015 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="The judging platform for hackathons, conferences, and competitions.">
+      
+      
+      
+        <link rel="canonical" href="https://fasterapiweb.github.io/panelist/ARCHITECTURE/">
+      
+      
+        <link rel="prev" href="../architecture/overview/">
+      
+      
+        <link rel="next" href="../architecture/data-model/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Sprint Design - Panelist</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#panelist-architecture-sprint-1-design" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Panelist" class="md-header__button md-logo" aria-label="Panelist" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Panelist
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Sprint Design
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/FasterApiWeb/panelist" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    FasterApiWeb/panelist
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Panelist" class="md-nav__button md-logo" aria-label="Panelist" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Panelist
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/FasterApiWeb/panelist" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    FasterApiWeb/panelist
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick Start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/structure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project Structure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Product
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Product
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SPEC/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../USER_STORIES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User Stories
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../EDGE_CASES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Edge Cases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../missing-flows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sprint Design
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sprint Design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-current-system-architecture-post-pr-49-53" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Current System Architecture (Post-PR #49 &amp; #53)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Current System Architecture (Post-PR #49 &amp; #53)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-tech-stack-runtime-topology" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Tech Stack &amp; Runtime Topology
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-authentication-session-flow-better-auth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Authentication &amp; Session Flow (Better Auth)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-dual-role-admin-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 Dual Role &amp; Admin Model
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14-nextjs-16-cachecomponents-true-ppr-invariants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 Next.js 16 cacheComponents: true (PPR) Invariants
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#15-server-action-database-conventions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.5 Server Action &amp; Database Conventions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-strict-directory-ownership-map-sprints-14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Strict Directory Ownership Map (Sprints 1–4)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-sprint-1-architectural-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Sprint 1 Architectural Design
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Sprint 1 Architectural Design">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-issue-40-privacy-eventjudge-visibility-payload-sanitization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Issue #40 — Privacy, Event/Judge Visibility &amp; Payload Sanitization
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-issue-39-registration-integrity-rbac-18-attestation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Issue #39 — Registration Integrity, RBAC &amp; 18+ Attestation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-issues-41-6-security-layer-hardening" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Issues #41 &amp; #6 — Security Layer Hardening
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-supabase-neon-migration-issues-47-32-closed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Supabase → Neon Migration (Issues #47 &amp; #32) — Closed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-sprint-3-architectural-design-42-sponsors-43-seeded-auth-e2e" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Sprint 3 Architectural Design (#42 Sponsors &amp; #43 Seeded Auth E2E)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Sprint 3 Architectural Design (#42 Sponsors &amp; #43 Seeded Auth E2E)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-issue-42-per-event-sponsors-discovery-consent-only-winner-contact" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 Issue #42 — Per-Event Sponsors, Discovery &amp; Consent-Only Winner Contact
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-issue-43-seeded-authenticated-playwright-e2e-strategy-neon-better-auth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 Issue #43 — Seeded Authenticated Playwright E2E Strategy (Neon + Better Auth)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-sprint-4-architectural-design-2528-melt-observability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Sprint 4 Architectural Design (#25–#28 MELT Observability)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/data-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/event-lifecycle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Event Lifecycle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../API_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API & Server Actions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DESIGN_SYSTEM/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design System
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../RUNBOOK/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/cost-comparison/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cost Comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contributing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/conventions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent Rules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-current-system-architecture-post-pr-49-53" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Current System Architecture (Post-PR #49 &amp; #53)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Current System Architecture (Post-PR #49 &amp; #53)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-tech-stack-runtime-topology" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Tech Stack &amp; Runtime Topology
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-authentication-session-flow-better-auth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Authentication &amp; Session Flow (Better Auth)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-dual-role-admin-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 Dual Role &amp; Admin Model
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14-nextjs-16-cachecomponents-true-ppr-invariants" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 Next.js 16 cacheComponents: true (PPR) Invariants
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#15-server-action-database-conventions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.5 Server Action &amp; Database Conventions
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-strict-directory-ownership-map-sprints-14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Strict Directory Ownership Map (Sprints 1–4)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-sprint-1-architectural-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Sprint 1 Architectural Design
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Sprint 1 Architectural Design">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-issue-40-privacy-eventjudge-visibility-payload-sanitization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Issue #40 — Privacy, Event/Judge Visibility &amp; Payload Sanitization
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-issue-39-registration-integrity-rbac-18-attestation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Issue #39 — Registration Integrity, RBAC &amp; 18+ Attestation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-issues-41-6-security-layer-hardening" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Issues #41 &amp; #6 — Security Layer Hardening
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-supabase-neon-migration-issues-47-32-closed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Supabase → Neon Migration (Issues #47 &amp; #32) — Closed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-sprint-3-architectural-design-42-sponsors-43-seeded-auth-e2e" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Sprint 3 Architectural Design (#42 Sponsors &amp; #43 Seeded Auth E2E)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Sprint 3 Architectural Design (#42 Sponsors &amp; #43 Seeded Auth E2E)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-issue-42-per-event-sponsors-discovery-consent-only-winner-contact" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 Issue #42 — Per-Event Sponsors, Discovery &amp; Consent-Only Winner Contact
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-issue-43-seeded-authenticated-playwright-e2e-strategy-neon-better-auth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 Issue #43 — Seeded Authenticated Playwright E2E Strategy (Neon + Better Auth)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-sprint-4-architectural-design-2528-melt-observability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Sprint 4 Architectural Design (#25–#28 MELT Observability)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="panelist-architecture-sprint-1-design">Panelist Architecture &amp; Sprint 1 Design<a class="headerlink" href="#panelist-architecture-sprint-1-design" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>Status:</strong> Active baseline on branch <code>staging</code> (post-PR #49 &amp; #53)
+<strong>Scope:</strong> Current architecture, strict repository directory ownership map (Sprints 1–4), Sprint 1 security/privacy design (<code>#40</code>, <code>#39</code>, <code>#41</code>, <code>#6</code>), and audit of <code>#47</code> / <code>#32</code> leftovers.
+<strong>Contracts:</strong> Canonical TypeScript contracts live in <a href="../contracts/README.md"><code>contracts/</code></a>.</p>
+</blockquote>
+<hr />
+<h2 id="1-current-system-architecture-post-pr-49-53">1. Current System Architecture (Post-PR #49 &amp; #53)<a class="headerlink" href="#1-current-system-architecture-post-pr-49-53" title="Permanent link">&para;</a></h2>
+<p>Panelist is an npm-workspaces monorepo (<code>apps/web</code>, <code>packages/db</code>, <code>packages/shared</code>) built for hackathon, conference, and competition management with judging as the core wedge.</p>
+<h3 id="11-tech-stack-runtime-topology">1.1 Tech Stack &amp; Runtime Topology<a class="headerlink" href="#11-tech-stack-runtime-topology" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Technology</th>
+<th>Location / Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Web Framework</td>
+<td>Next.js <code>^16.5.1</code> (App Router, <code>cacheComponents: true</code>)</td>
+<td><a href="../apps/web/next.config.ts"><code>apps/web/next.config.ts</code></a></td>
+</tr>
+<tr>
+<td>UI</td>
+<td>React <code>19.3.1</code>, Tailwind CSS <code>4.3.5</code>, shadcn/ui v4 (<code>@base-ui/react</code>)</td>
+<td><a href="../apps/web/src/components/ui/"><code>apps/web/src/components/ui/</code></a></td>
+</tr>
+<tr>
+<td>Authentication</td>
+<td>Self-hosted Better Auth (<code>~1.7.16</code>) + <code>prismaAdapter</code> + <code>magicLink</code> + Google/GitHub OAuth</td>
+<td><a href="../apps/web/src/lib/better-auth/"><code>apps/web/src/lib/better-auth/</code></a></td>
+</tr>
+<tr>
+<td>Email Delivery</td>
+<td>Resend REST API (dev console fallback when <code>RESEND_API_KEY</code> is unset)</td>
+<td><a href="../apps/web/src/lib/better-auth/email.ts"><code>apps/web/src/lib/better-auth/email.ts</code></a></td>
+</tr>
+<tr>
+<td>Database &amp; ORM</td>
+<td>Neon PostgreSQL + Prisma <code>^6.19.3</code> / <code>^6.9.0</code> + <code>@prisma/adapter-pg</code></td>
+<td><a href="../packages/db/prisma/schema.prisma"><code>packages/db/prisma/schema.prisma</code></a></td>
+</tr>
+<tr>
+<td>Validation</td>
+<td>Zod <code>^4.6.7</code></td>
+<td><a href="../apps/web/src/lib/validation.ts"><code>apps/web/src/lib/validation.ts</code></a></td>
+</tr>
+<tr>
+<td>Unit &amp; E2E Tests</td>
+<td>Vitest (currently <code>^3.2.7</code>, upgrading to <code>^4.1.12</code>) + Playwright <code>^1.66.0</code></td>
+<td><a href="../apps/web/vitest.config.mts"><code>apps/web/vitest.config.mts</code></a>, <a href="../apps/web/e2e/"><code>apps/web/e2e/</code></a></td>
+</tr>
+<tr>
+<td>Hosting &amp; DB Branches</td>
+<td>Vercel (<code>master</code> → prod, <code>staging</code> → staging, PR previews) + Neon branches</td>
+<td><code>main</code> (production), <code>staging</code> (staging + all PR previews)</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid"><code>flowchart LR
+    Browser --&gt;|HTTPS| Proxy["apps/web/src/proxy.ts (cookie check)"]
+    Proxy --&gt; Pages["RSC Pages &amp; API Routes (App Router + PPR)"]
+    Proxy --&gt; AuthAPI["/api/auth/[...path] (Better Auth handler)"]
+    Pages --&gt; Actions["Server Actions (apps/web/src/lib/actions/*)"]
+    Pages --&gt; PrismaProxy["@panelist/db lazy Proxy (pg Pool + PrismaPg)"]
+    AuthAPI --&gt; PrismaProxy
+    Actions --&gt; PrismaProxy
+    PrismaProxy --&gt;|DATABASE_URL pooled| Neon["Neon PostgreSQL"]
+    AuthAPI --&gt;|Magic Link| Resend["Resend API"]
+    AuthAPI --&gt;|OAuth + GitHub link| OAuth["Google / GitHub"]</code></pre>
+<h3 id="12-authentication-session-flow-better-auth">1.2 Authentication &amp; Session Flow (Better Auth)<a class="headerlink" href="#12-authentication-session-flow-better-auth" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Auth Handler (<code>apps/web/src/app/api/auth/[...path]/route.ts</code>):</strong> Delegates <code>GET</code> and <code>POST</code> to lazy-initialized <code>getAuth().handler(request)</code> from <code>apps/web/src/lib/better-auth/server.ts</code>. Lazy initialization (<code>getAuth()</code>) avoids failing <code>next build</code> when auth environment variables are absent.</li>
+<li><strong>Database Tables:</strong> Better Auth writes directly to the app's <code>users</code> table (<code>user.fields.image = "avatarUrl"</code>) and uses <code>sessions</code>, <code>accounts</code>, and <code>verifications</code> (<code>packages/db/prisma/schema.prisma:55-105</code>), with UUID primary keys (<code>advanced.database.generateId: "uuid"</code>).</li>
+<li><strong>OAuth &amp; Linking:</strong> Google and GitHub are enabled conditionally when their client credentials are set. <code>accountLinking</code> trusts <code>["google", "github"]</code> with <code>encryptOAuthTokens: true</code>. On <code>account.create</code>, <code>linkGithubProfile()</code> (<code>apps/web/src/lib/better-auth/github-profile.ts</code>) populates <code>Profile.links.github</code> from GitHub's public API.</li>
+<li><strong>Optimistic Route Gate (<code>apps/web/src/proxy.ts</code>):</strong> Next.js 16 replacement for <code>middleware.ts</code>. Uses <code>getSessionCookie(request)</code> from <code>better-auth/cookies</code> — checks cookie presence only (no DB or secret lookup). Every protected page and server action MUST still verify the session server-side via <code>getUser()</code> / <code>requireUser()</code> (<code>apps/web/src/lib/auth.ts</code>).</li>
+<li><strong>Client Auth (<code>apps/web/src/lib/better-auth/client.ts</code>):</strong> Exports <code>authClient</code> (<code>createAuthClient</code> + <code>magicLinkClient</code>) and <code>authErrorFrom()</code>.</li>
+</ol>
+<h3 id="13-dual-role-admin-model">1.3 Dual Role &amp; Admin Model<a class="headerlink" href="#13-dual-role-admin-model" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>UI Active Role (<code>panelist_role</code> cookie):</strong> Controls navigation/UI affordances via <code>RoleProvider</code> (<code>components/layout/role-provider.tsx</code>), <code>RoleGate</code> (<code>components/layout/role-gate.tsx</code>), <code>getActiveRole()</code> (<code>lib/role-server.ts</code>), and <code>ROLES</code> (<code>lib/role.ts</code>). <strong>Never</strong> used as an authorization check on server actions or data queries.</li>
+<li><strong>Event Authorization (<code>EventRole</code> + <code>Event.ownerId</code>):</strong> Stored in <code>event_roles</code> (<code>organizer</code>, <code>co_organizer</code>, <code>judge</code>, <code>mentor</code>, <code>participant</code>, <code>speaker</code>, <code>volunteer</code>) with status (<code>applied</code>, <code>invited</code>, <code>accepted</code>, <code>rejected</code>, <code>waitlisted</code>). One user may hold multiple <code>EventRole</code> rows per event (<code>@@unique([eventId, userId, role])</code>).</li>
+<li><strong>Platform Admin (<code>User.isAdmin</code>):</strong> DB boolean; UI gates admin navigation behind <code>adminEnabled</code> client toggle (<code>isAdmin &amp;&amp; adminEnabled</code>), while server-side admin actions (<code>/admin</code>, <code>restoreEvent</code>, <code>resolveReport</code>) verify <code>dbUser.isAdmin</code> directly from Neon.</li>
+</ul>
+<h3 id="14-nextjs-16-cachecomponents-true-ppr-invariants">1.4 Next.js 16 <code>cacheComponents: true</code> (PPR) Invariants<a class="headerlink" href="#14-nextjs-16-cachecomponents-true-ppr-invariants" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Forbidden:</strong> <code>export const dynamic = ...</code> and <code>export const revalidate = ...</code> (incompatible with <code>cacheComponents: true</code> in <code>apps/web/next.config.ts</code>).</li>
+<li><strong>Required:</strong></li>
+<li>Call <code>await connection()</code> from <code>next/server</code> before request-time logic (<code>headers()</code>, <code>cookies()</code>, <code>Date.now()</code>) in dynamic shells (e.g., <code>app/(app)/layout.tsx</code>, <code>app/(app)/events/page.tsx</code>).</li>
+<li>Wrap any component accessing <code>cookies()</code>, <code>params</code>, <code>searchParams</code>, or Prisma inside <code>&lt;Suspense&gt;</code>.</li>
+<li>Keep <code>role.ts</code> (client-safe) strictly separated from <code>role-server.ts</code> (<code>next/headers</code>).</li>
+</ul>
+<h3 id="15-server-action-database-conventions">1.5 Server Action &amp; Database Conventions<a class="headerlink" href="#15-server-action-database-conventions" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Server actions in <code>apps/web/src/lib/actions/</code> MUST follow: <code>authenticate (requireUser + ensureDbUser)</code> → <code>Zod validate</code> → <code>authorize</code> → <code>mutate</code> → <code>logAudit</code> → <code>revalidatePath</code> → return <code>ActionResult&lt;T&gt;</code>.</li>
+<li><code>apps/web/src/lib/actions/shared.ts</code> and <code>apps/web/src/lib/notifications-internal.ts</code> deliberately omit <code>"use server"</code> so internal helpers (<code>requireOrganizer</code>, <code>assertOrganizer</code>, <code>logAudit</code>, notification creation) are never exposed as client-callable endpoints.</li>
+<li>Prisma client (<code>packages/db/src/index.ts</code>) uses a lazy <code>Proxy</code> over <code>pg.Pool</code> + <code>@prisma/adapter-pg</code> so module import during <code>next build</code> does not eagerly open DB connections.</li>
+</ul>
+<hr />
+<h2 id="2-strict-directory-ownership-map-sprints-14">2. Strict Directory Ownership Map (Sprints 1–4)<a class="headerlink" href="#2-strict-directory-ownership-map-sprints-14" title="Permanent link">&para;</a></h2>
+<p>To prevent merge conflicts and parallel-edit collisions across the swarm, each role owns exclusive file/directory paths:</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Exclusive Owned Paths</th>
+<th>Explicit Boundaries (Do NOT Edit)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Chief of Staff</strong></td>
+<td><code>agile/</code> (<code>BACKLOG.md</code>, <code>SPRINT_BOARD.md</code>, <code>DECISIONS.md</code>, <code>CHANGELOG.md</code>)</td>
+<td>Do not edit <code>apps/</code>, <code>packages/</code>, <code>contracts/</code>, <code>security/</code>, <code>docs/</code></td>
+</tr>
+<tr>
+<td><strong>Product &amp; Systems Analyst</strong></td>
+<td><code>docs/SPEC.md</code>, <code>docs/USER_STORIES.md</code>, <code>docs/EDGE_CASES.md</code></td>
+<td>Do not edit <code>apps/</code>, <code>packages/</code>, <code>contracts/</code>, <code>security/</code>, <code>agile/</code></td>
+</tr>
+<tr>
+<td><strong>Principal Architect</strong></td>
+<td><code>docs/ARCHITECTURE.md</code>, <code>contracts/</code> (<code>visibility.ts</code>, <code>auth-rbac.ts</code>, <code>rate-limit.ts</code>, <code>README.md</code>)</td>
+<td>Do not edit <code>apps/</code>, <code>packages/</code>, <code>security/</code>, <code>agile/</code>, <code>docs/SPEC.md</code></td>
+</tr>
+<tr>
+<td><strong>Security Officer</strong></td>
+<td><code>security/</code> (<code>THREAT_MODEL.md</code>, <code>SECURITY_CONTROLS.md</code>, <code>AUDIT_LOG.md</code>)</td>
+<td>Do not edit <code>apps/</code>, <code>packages/</code>, <code>package.json</code>, <code>contracts/</code>, <code>agile/</code></td>
+</tr>
+<tr>
+<td><strong>DB Engineer</strong></td>
+<td><code>packages/db/prisma/schema.prisma</code>, <code>packages/db/prisma/migrations/</code>, <code>packages/db/src/index.ts</code> (<code>packages/db/prisma/seed.ts</code> shared schema fixes only, coordinated with QE)</td>
+<td>Do not edit <code>apps/web/src/</code>, <code>contracts/</code>, <code>security/</code></td>
+</tr>
+<tr>
+<td><strong>Backend Engineer</strong></td>
+<td><code>apps/web/src/lib/**</code> (excluding <code>*.test.ts</code>, <code>__mocks__/</code>), <code>apps/web/src/app/api/**</code>, <code>apps/web/src/proxy.ts</code>, <code>packages/shared/src/**</code></td>
+<td>Do not edit <code>apps/web/src/components/**</code>, <code>apps/web/src/app/(app)/**/page.tsx</code> UI markup, <code>package.json</code>, <code>contracts/</code></td>
+</tr>
+<tr>
+<td><strong>Frontend Engineer</strong></td>
+<td><code>apps/web/src/app/(app)/**</code>, <code>apps/web/src/app/(auth)/**</code>, <code>apps/web/src/app/(info)/**</code>, <code>apps/web/src/app/page.tsx</code>, <code>apps/web/src/app/layout.tsx</code>, <code>apps/web/src/components/**</code> (non-<code>ui/</code> primitives)</td>
+<td>Do not edit <code>apps/web/src/lib/actions/**</code>, <code>apps/web/src/app/api/**</code>, <code>apps/web/src/proxy.ts</code>, <code>packages/db/</code></td>
+</tr>
+<tr>
+<td><strong>UI/UX Engineer</strong></td>
+<td><code>apps/web/src/components/ui/**</code>, <code>apps/web/src/app/globals.css</code>, design-token/a11y/responsive specs</td>
+<td>Coordinate with Frontend on <code>components/events/**</code> and <code>components/layout/**</code> via PR handoff</td>
+</tr>
+<tr>
+<td><strong>SRE / Observability</strong></td>
+<td><code>apps/web/src/lib/rate-limit.ts</code> (or <code>lib/observability/**</code>, <code>instrumentation.ts</code> in Sprint 4), telemetry/analytics wiring</td>
+<td>Coordinate with Backend on <code>/api/**</code> wrapper and DevOps on env vars</td>
+</tr>
+<tr>
+<td><strong>DevOps &amp; Platform</strong></td>
+<td><code>package.json</code>, <code>apps/web/package.json</code>, <code>packages/*/package.json</code>, <code>package-lock.json</code>, <code>.github/**</code>, <code>apps/web/.env.example</code>, <code>packages/db/.env.example</code>, <code>apps/web/next.config.ts</code> (headers/build config), <code>mkdocs.yml</code>, <code>Dockerfile*</code>, <code>docker-compose*</code></td>
+<td>Do not edit <code>apps/web/src/</code> (except coordinating <code>next.config.ts</code> headers with Security), <code>contracts/</code>, <code>security/</code>, <code>agile/</code></td>
+</tr>
+<tr>
+<td><strong>QE / QA Team</strong></td>
+<td><code>apps/web/src/**/*.test.ts</code>, <code>apps/web/src/lib/actions/__mocks__/</code>, <code>apps/web/e2e/**</code>, <code>apps/web/playwright.config.ts</code>, <code>apps/web/vitest.config.mts</code>, <code>tests/**</code></td>
+<td>Do not edit production source under <code>apps/web/src/lib/</code>, <code>apps/web/src/app/</code>, <code>apps/web/src/components/</code></td>
+</tr>
+<tr>
+<td><strong>Tech Writer</strong></td>
+<td><code>README.md</code>, <code>CONTRIBUTING.md</code>, <code>CHANGELOG.md</code>, <code>SECURITY.md</code>, <code>docs/getting-started/**</code>, <code>docs/architecture/**</code>, <code>docs/guides/**</code>, <code>docs/contributing/**</code>, <code>docs/index.md</code>, <code>docs/missing-flows.md</code></td>
+<td>Do not edit <code>docs/ARCHITECTURE.md</code> (Architect), <code>docs/SPEC.md</code>/<code>USER_STORIES.md</code>/<code>EDGE_CASES.md</code> (Analyst), or <code>apps/</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>RSC Page Split Rule (<code>Backend</code> vs <code>Frontend</code>):</strong> In <code>apps/web/src/app/(app)/events/[slug]/page.tsx</code>, <code>events/[slug]/manage/page.tsx</code>, <code>events/page.tsx</code>, and <code>u/[handle]/page.tsx</code>, data fetching + visibility/DTO sanitization helpers should live in <code>apps/web/src/lib/queries/</code> (owned by <strong>Backend</strong>), while page layout/JSX rendering lives in <code>page.tsx</code> (owned by <strong>Frontend</strong>). Until extracted, Backend and Frontend work sequentially on those <code>page.tsx</code> files (<code>Backend</code> lands Sprint 1 visibility/DTO gating first, then <code>Frontend</code> lands Sprint 2 UI/loading/error work).</p>
+</blockquote>
+<hr />
+<h2 id="3-sprint-1-architectural-design">3. Sprint 1 Architectural Design<a class="headerlink" href="#3-sprint-1-architectural-design" title="Permanent link">&para;</a></h2>
+<h3 id="31-issue-40-privacy-eventjudge-visibility-payload-sanitization">3.1 Issue #40 — Privacy, Event/Judge Visibility &amp; Payload Sanitization<a class="headerlink" href="#31-issue-40-privacy-eventjudge-visibility-payload-sanitization" title="Permanent link">&para;</a></h3>
+<p><strong>Current Defects Verified in Codebase:</strong>
+1. <code>apps/web/src/app/(app)/events/[slug]/page.tsx:39-53</code>: Queries <code>prisma.event.findFirst({ where: { slug, deletedAt: null } })</code> with <strong>no visibility check</strong> — unauthenticated users with a slug can read <code>draft</code> and <code>invite_only</code> events, tracks, and pinned announcements.
+2. <code>apps/web/src/app/(app)/events/[slug]/page.tsx:63-65</code>: Uses <code>const userRole = userRoles[0] ?? null</code> (ignoring multi-role holders) and omits <code>status === "accepted"</code> on <code>isOrganizer</code>.
+3. <code>apps/web/src/app/(app)/events/[slug]/page.tsx:165</code>: Queries <code>prisma.assignment.findMany({ where: { judgeId: user.id } })</code> <strong>without <code>submission: { eventId: event.id }</code></strong>, leaking assignments, team names, repo/demo URLs, and scores from other events.
+4. <code>apps/web/src/app/(app)/events/[slug]/page.tsx:87-100,132-146</code>: Selects <code>user.email</code> in participant-facing <code>teams</code> and <code>userTeam</code> queries and passes it to <code>&lt;TeamSection&gt;</code>.
+5. <code>apps/web/src/app/(app)/events/[slug]/page.tsx:230-244,564-576</code>: Ignores <code>event.leaderboardVisibility</code> (<code>schema.prisma:190</code> defaults to <code>"hidden"</code>) and passes raw <code>raw</code>/<code>normalized</code>/<code>overrideReason</code> props into <code>&lt;Leaderboard&gt;</code> (client component), leaking scores in the RSC flight payload even when <code>showScores={false}</code>.
+6. <code>apps/web/src/app/api/events/route.ts:11-15</code>: Filters <code>{ visibility: "public" }</code> only — <strong>omits <code>deletedAt: null</code> and <code>status: { not: "draft" }</code></strong>, leaking draft and soft-deleted events via API.
+7. <code>apps/web/src/app/(app)/events/page.tsx:150,158-170</code>: Public browse query omits <code>status: { not: "draft" }</code>; <code>myEvents</code> only matches <code>role: "organizer"</code> (missing <code>co_organizer</code>, <code>ownerId</code>, and invited/accepted non-organizer roles on <code>invite_only</code> events).
+8. <code>apps/web/src/app/(app)/events/[slug]/manage/page.tsx:35-36,91-98</code>: Missing <code>deletedAt: null</code> filter on <code>prisma.event.findUnique({ where: { slug } })</code>.
+9. <code>apps/web/src/app/(app)/u/[handle]/page.tsx:25-36</code>: Public profile exposes <code>eventRoles</code> and <code>certificates</code> from <code>draft</code>, <code>invite_only</code>, and soft-deleted events.</p>
+<p><strong>Target Design (Contract: <a href="../contracts/visibility.ts"><code>contracts/visibility.ts</code></a>):</strong>
+- <strong>Single Visibility Gate (<code>canViewEvent</code>):</strong> Every single-event page/query computes <code>roles = await prisma.eventRole.findMany({ where: { eventId: event.id, userId } })</code> and gates with <code>canViewEvent(event, actor, roles)</code>. Returns <code>notFound()</code> (or <code>404</code> in API) when false so <code>draft</code>, <code>invite_only</code>, and deleted event existence cannot be enumerated.
+- <strong>Public Directory Filter (<code>PUBLIC_EVENT_DIRECTORY_WHERE</code>):</strong> Both <code>GET /api/events</code> and <code>events/page.tsx</code> MUST filter <code>{ deletedAt: null, visibility: "public", status: { not: "draft" } }</code>. <code>myEvents</code> on <code>events/page.tsx</code> includes events where <code>deletedAt: null</code> and <code>(ownerId === dbUser.id || eventRoles.some({ userId: dbUser.id, status: { in: ["accepted", "invited"] } }))</code>.
+- <strong>Multi-Role Resolution (<code>resolveUserEventRoles</code>):</strong> Replaces <code>userRoles[0]</code>. Resolves all accepted/invited/applied/waitlisted/rejected flags independently.
+- <strong>Judge Assignment Scoping (<code>buildJudgeAssignmentWhere</code>):</strong> Always filter <code>Assignment</code> by <code>{ judgeId: user.id, submission: { eventId: event.id } }</code> and <code>Comparison</code> by <code>{ judgeId: user.id, trackId, track: { eventId: event.id } }</code>.
+- <strong>Server-Side DTO Sanitization:</strong>
+  - Strip <code>email</code> from <code>TeamPublicDTO</code> (<code>events/[slug]/page.tsx</code>).
+  - Gate <code>zoomLink</code>, <code>parkingInfo</code>, and <code>hideAddress</code> via <code>canViewEventLogistics()</code>.
+  - Gate leaderboard visibility via <code>getLeaderboardAccess()</code> and strip <code>raw</code>, <code>normalized</code>, and <code>overrideReason</code> on the server via <code>sanitizeLeaderboardEntry()</code> before passing props to <code>&lt;Leaderboard&gt;</code>.
+  - Filter <code>u/[handle]/page.tsx</code> <code>eventRoles</code> and <code>certificates</code> with <code>event: { deletedAt: null, visibility: "public", status: { not: "draft" } }</code>.</p>
+<hr />
+<h3 id="32-issue-39-registration-integrity-rbac-18-attestation">3.2 Issue #39 — Registration Integrity, RBAC &amp; 18+ Attestation<a class="headerlink" href="#32-issue-39-registration-integrity-rbac-18-attestation" title="Permanent link">&para;</a></h3>
+<p><strong>Current Defects Verified in Codebase:</strong>
+1. <code>apps/web/src/lib/actions/registration.ts:11-14,72-76</code>: <code>registerForEvent(eventId, role)</code> has TypeScript typing only — no runtime Zod validation. A direct HTTP server-action invocation can pass <code>"organizer"</code> or <code>"co_organizer"</code>.
+2. <code>apps/web/src/lib/actions/registration.ts:18-26</code>: Does not check <code>event.visibility === "invite_only"</code> — anyone with an <code>eventId</code> can self-register as an <code>accepted</code> participant on an <code>invite_only</code> event.
+3. <code>apps/web/src/lib/actions/registration.ts:32-44</code>: Conflict check is one-directional (blocks <code>participant</code> if <code>organizer</code>/<code>co_organizer</code>/<code>judge</code>/<code>mentor</code>, but allows an <code>accepted</code> participant to apply as <code>judge</code> or <code>mentor</code>).
+4. <code>apps/web/src/lib/actions/registration.ts:92-137</code>: <code>updateRoleStatus</code> has no Zod validation, does not check <code>deletedAt: null</code>, allows a <code>co_organizer</code> to modify an <code>organizer</code>/<code>owner</code> role, and does not block rejecting/removing <code>event.ownerId</code>.
+5. <code>apps/web/src/lib/actions/registration.ts:256-312</code>: <code>inviteToEvent</code> lacks Zod validation (<code>role</code> could be injected as <code>"organizer"</code>), lacks <code>deletedAt: null</code>, and silently returns <code>{ success: true }</code> + logs <code>"invited"</code> when <code>!targetUser</code>.
+6. <strong>18+ Attestation &amp; Terms mismatch:</strong> <code>apps/web/src/app/(info)/terms/page.tsx:37</code> states "at least 13 years old", while <code>SignupForm</code> (<code>signup-form.tsx:106</code>) and <code>Event.minAge = 18</code> (<code>schema.prisma:184</code>) require 18+. Neither <code>User</code> nor <code>registerForEvent</code> persists or enforces 18+ attestation.</p>
+<p><strong>Target Design (Contract: <a href="../contracts/auth-rbac.ts"><code>contracts/auth-rbac.ts</code></a>):</strong>
+- <strong>Zod Allowlists:</strong> <code>registerForEvent</code> validates <code>eventId</code> (UUID), <code>role</code> (<code>z.enum(SELF_REGISTRATION_ROLES)</code> = <code>["participant", "judge", "mentor", "speaker"]</code>), and <code>attested18Plus</code>. <code>inviteToEvent</code> validates <code>eventId</code> (UUID), <code>email</code> (<code>z.string().email()</code>), and <code>role</code> (<code>z.enum(INVITABLE_ROLES)</code>). <code>updateRoleStatus</code> validates <code>eventRoleId</code> (UUID) and <code>newStatus</code> (<code>z.enum(["accepted", "rejected"])</code>).
+- <strong>Invite-Only Guard:</strong> <code>canSelfRegisterForEvent(event.visibility, event.status)</code> rejects self-registration when <code>visibility === "invite_only"</code>. Invited users join exclusively via <code>acceptInvitation(eventRoleId)</code>.
+- <strong>Bidirectional Conflict Matrix (<code>findRoleConflict</code>):</strong> Enforced in <code>registerForEvent</code>, <code>inviteToEvent</code>, <code>updateRoleStatus</code> (on accept), and <code>acceptInvitation</code>. Prevents any active (<code>accepted</code>, <code>invited</code>, <code>applied</code>, <code>waitlisted</code>) overlap between <code>participant</code> and <code>organizer</code>/<code>co_organizer</code>/<code>judge</code>/<code>mentor</code>.
+- <strong>Owner Protection &amp; Co-Organizer Boundaries (<code>canManageRoleTarget</code>):</strong>
+  - Event owner's <code>organizer</code> role cannot be rejected or deleted.
+  - Only <code>event.ownerId</code>, accepted primary <code>organizer</code>, or platform <code>isAdmin</code> may invite/accept/reject <code>co_organizer</code> or <code>organizer</code> roles.
+- <strong>Honest Invitations (<code>InvitePersistenceOutcome</code>):</strong> Until a future migration adds an email-token <code>EventInvitation</code> table, <code>inviteToEvent</code> returns <code>{ error: "No Panelist account found for that email. Ask them to sign up first, then invite again." }</code> when <code>targetUser</code> does not exist and does NOT write a misleading <code>"invited"</code> audit row.
+- <strong>18+ Attestation Schema &amp; Enforcement:</strong>
+  - DB migration adds <code>User.attested18PlusAt DateTime? @map("attested_18_plus_at")</code>.
+  - <code>SignupForm</code> adds a required 18+ checkbox before magic-link/OAuth submission; <code>registerForEvent</code> enforces <code>hasSatisfiedAgeAttestation()</code> (checks <code>dbUser.dob</code> against <code>Math.max(18, event.minAge)</code> and requires <code>dbUser.attested18PlusAt</code> or <code>attested18Plus: true</code>, persisting <code>attested18PlusAt</code> on <code>User</code>).
+  - <code>apps/web/src/app/(info)/terms/page.tsx:37</code> updated from 13 to 18 years old.</p>
+<hr />
+<h3 id="33-issues-41-6-security-layer-hardening">3.3 Issues #41 &amp; #6 — Security Layer Hardening<a class="headerlink" href="#33-issues-41-6-security-layer-hardening" title="Permanent link">&para;</a></h3>
+<p><strong>Current Defects Verified in Codebase:</strong>
+1. <strong>No Rate Limiting:</strong> <code>GET /api/events</code>, <code>GET /api/handle-check</code>, <code>GET /api/events/[eventId]/export</code>, <code>/api/auth/sign-in/magic-link</code>, and mutation server actions have zero throttling.
+2. <strong>Dropped / Unvalidated Redirects:</strong> <code>apps/web/src/proxy.ts:29</code> redirects to <code>/login</code> without preserving <code>?next=</code>, while <code>login-form.tsx:21,36</code> and <code>signup-form.tsx:22,37</code> hardcode <code>callbackURL: "/dashboard"</code>. Adding <code>?next=</code> without strict validation would create an open redirect.
+3. <strong>Missing Organization Ownership (<code>apps/web/src/lib/actions/organizations.ts:32-73</code> &amp; <code>schema.prisma:125-135</code>):</strong> <code>Organization</code> has no <code>ownerId</code>; any signed-in user can update or delete any organization.
+4. <strong>Cross-Event IDORs:</strong>
+   - <code>submissions.ts:45-70</code>: <code>createSubmission</code> does not verify <code>trackIds</code> belong to <code>eventId</code>; <code>updateSubmission</code> skips Zod validation and <code>deletedAt: null</code>.
+   - <code>comparisons.ts:9-72</code>: <code>submitComparison</code> does not verify <code>winnerId</code> and <code>loserId</code> belong to <code>track.eventId</code> and are entered in <code>trackId</code>.
+   - <code>audience-vote.ts:10-49</code>: <code>castVote</code> does not verify <code>submissionId</code> belongs to <code>eventId</code> or <code>event.deletedAt === null</code>.
+   - <code>certificates.ts:12-30</code>: <code>issueCertificate</code> does not verify <code>data.userId</code> holds a role in <code>eventId</code>, <code>data.trackId</code> belongs to <code>eventId</code>, or <code>event.deletedAt === null</code>.
+5. <strong>Low-Entropy Tickets &amp; Missing QR Boundary (<code>apps/web/src/lib/actions/tickets.ts:31,79</code> &amp; <code>schema.prisma:721-730</code>):</strong> <code>PNL-${randomUUID().slice(0, 8).toUpperCase()}</code> yields only 32 bits of entropy (collision risk via birthday bound around ~65k tickets and guessable codes), <code>Ticket.qrCode</code> lacks <code>@unique</code>, and <code>checkIn</code> lacks <code>deletedAt: null</code>.
+6. <strong>CSV Formula Injection &amp; Auth Redirect in API (<code>apps/web/src/app/api/events/[eventId]/export/route.ts</code>):</strong> <code>csvEscape()</code> (line 128) does not neutralize <code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>, <code>\t</code>, <code>\r</code>; line 10 calls <code>requireUser()</code> (307 redirect to <code>/login</code>) instead of <code>401</code> JSON; <code>eventId</code> is not UUID-validated; <code>co_organizer</code> handling is inconsistent with <code>requireOrganizer()</code>.
+7. <strong>Unvalidated API Query Params (<code>apps/web/src/app/api/events/route.ts:8-9</code>):</strong> <code>parseInt</code> produces <code>NaN</code> or negative numbers passed directly to Prisma <code>take</code>/<code>skip</code>, causing <code>500</code> errors on malformed <code>limit</code>, <code>offset</code>, <code>type</code>, or <code>status</code>.
+8. <strong>Missing Security Headers:</strong> <code>apps/web/next.config.ts</code> and <code>apps/web/src/proxy.ts</code> do not emit CSP, <code>X-Frame-Options</code>, <code>X-Content-Type-Options</code>, <code>Referrer-Policy</code>, or <code>Permissions-Policy</code>.</p>
+<p><strong>Target Design (Contracts: <a href="../contracts/rate-limit.ts"><code>contracts/rate-limit.ts</code></a>, <a href="../contracts/auth-rbac.ts"><code>contracts/auth-rbac.ts</code></a>):</strong>
+- <strong>Rate Limiter Boundary:</strong> Implement <code>apps/web/src/lib/rate-limit.ts</code> adhering to <code>RateLimiterBackendContract</code> and <code>RATE_LIMIT_TIERS</code>. Uses Upstash Redis REST (<code>UPSTASH_REDIS_REST_URL</code> + <code>UPSTASH_REDIS_REST_TOKEN</code>) in deployed environments and a bounded in-memory sliding-window fallback locally/in CI. Returns <code>429</code> JSON (<code>buildRateLimitErrorBody</code>) + <code>buildRateLimitHeaders</code> on API routes, and <code>{ error }</code> on server actions.
+- <strong>Safe Redirects (<code>sanitizeNextUrl</code>):</strong> <code>src/proxy.ts</code> appends <code>?next=&lt;encodeURIComponent(pathname + search)&gt;</code> on redirect to <code>/login</code>. <code>LoginForm</code> and <code>SignupForm</code> pass <code>sanitizeNextUrl(searchParams.get("next"))</code> into <code>authClient.signIn.*</code> <code>callbackURL</code>.
+- <strong>Org Ownership:</strong> DB migration adds <code>Organization.ownerId String? @map("owner_id") @db.Uuid</code> (nullable for legacy backfill, non-null on <code>createOrganization</code>). <code>updateOrganization</code> and <code>deleteOrganization</code> enforce <code>canManageOrganization(org, dbUser)</code> and log audit events.
+- <strong>Cross-Event IDOR Guards:</strong> Every action accepting child/related IDs (<code>trackIds</code>, <code>winnerId</code>/<code>loserId</code>, <code>submissionId</code>, <code>trackId</code>, <code>userId</code>) verifies parent <code>eventId</code> ownership and <code>event.deletedAt === null</code> inside the query/transaction before mutating.
+- <strong>Ticket Entropy &amp; Authz:</strong> Generate tokens with <code>PNL-${randomBytes(16).toString("hex").toUpperCase()}</code> (128-bit entropy), add <code>@unique</code> to <code>Ticket.qrCode</code>, enforce <code>canViewTicketQrCode()</code>, and scope <code>checkIn</code> to non-deleted events with Zod validation.
+- <strong>Export Route Hardening:</strong> Replace <code>requireUser()</code> with <code>getUser()</code> returning <code>401</code> JSON; validate <code>eventId</code> as UUID; align organizer check (<code>requireOrganizer</code>, or explicit <code>organizer</code>/<code>co_organizer</code> policy); escape cells with <code>neutralizeCsvCell()</code>; sanitize <code>Content-Disposition</code> filename; fix <code>feedback</code> column selection (<code>feedback: { select: { teamVisibleText: true } }</code>) rather than hardcoding <code>""</code>.
+- <strong>Events API Validation:</strong> Validate <code>GET /api/events</code> query params with Zod matching <code>validateEventsListQuery()</code>, returning <code>400</code> <code>ApiErrorResponse</code> on invalid inputs.
+- <strong>HTTP Security Headers:</strong> Configured in <code>apps/web/next.config.ts</code> (<code>headers()</code>) per <code>security/SECURITY_CONTROLS.md</code> (allowing Better Auth / Google / GitHub / Vercel Analytics origins in CSP).</p>
+<hr />
+<h2 id="4-supabase-neon-migration-issues-47-32-closed">4. Supabase → Neon Migration (Issues #47 &amp; #32) — Closed<a class="headerlink" href="#4-supabase-neon-migration-issues-47-32-closed" title="Permanent link">&para;</a></h2>
+<p>PR #49 (<code>7a67c34</code>) moved the database and auth to Neon + self-hosted Better Auth, and PR #53 (<code>afd1a2b</code>) removed the remaining Supabase files and docs. Both Supabase projects have been deleted. Every leftover from the earlier audit is resolved:</p>
+<table>
+<thead>
+<tr>
+<th>Leftover</th>
+<th>Resolution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Legacy <code>AuthIdentity</code> in the data-model docs</td>
+<td><code>docs/architecture/data-model.md</code> now documents Better Auth <code>Session</code>, <code>Account</code>, <code>Verification</code></td>
+</tr>
+<tr>
+<td><code>ConnectedAccounts</code> took a Supabase-era <code>identities</code> / <code>providerUid</code> shape</td>
+<td>Takes Better Auth <code>accounts</code> directly; <code>unlinkAccount</code> receives the account record id</td>
+</tr>
+<tr>
+<td>Seed used stale unique keys and unverified users</td>
+<td><code>packages/db/prisma/seed.ts</code> matches <code>schema.prisma</code> and runs in CI (<code>npm run db:seed</code>)</td>
+</tr>
+<tr>
+<td>Cloudflare <code>.wrangler/</code> ignore entry</td>
+<td>Removed from <code>.gitignore</code></td>
+</tr>
+<tr>
+<td>Dead <code>"/verify"</code> entry in <code>PUBLIC_ROUTES</code></td>
+<td>Removed from <code>apps/web/src/proxy.ts</code></td>
+</tr>
+<tr>
+<td><code>proxy.ts</code> lost <code>?next=</code> on login redirects (#41)</td>
+<td>Restored; <code>/events/new</code> and <code>/events/*/manage</code> are gated by the proxy so the deep link survives (PR #58)</td>
+</tr>
+<tr>
+<td><code>vitest</code> pinned below 4 by overrides (#8, #9, #22)</td>
+<td><code>vitest ^4.1.12</code>; stale overrides removed</td>
+</tr>
+<tr>
+<td>Managed <strong>Neon Auth</strong> provisioned by the Vercel Marketplace on <code>main</code> and <code>staging</code> (empty <code>neon_auth</code> schema, <code>NEON_AUTH_*</code> / <code>VITE_NEON_AUTH_URL</code> env vars)</td>
+<td>Disabled and its schema dropped on both branches; the app only uses self-hosted Better Auth tables in <code>public</code></td>
+</tr>
+<tr>
+<td>Users migrated from Supabase arrived with <code>email_verified = false</code>, so Better Auth refused to link Google/GitHub (<code>account_not_linked</code>)</td>
+<td>Signing in once with the magic link verifies the email; see #63 for the login-page message</td>
+</tr>
+</tbody>
+</table>
+<p>Unused env vars that the Neon integration injects are listed in <a href="../guides/deployment/#variables-the-neon-integration-adds">Deployment → Variables the Neon integration adds</a>.</p>
+<hr />
+<h2 id="5-sprint-3-architectural-design-42-sponsors-43-seeded-auth-e2e">5. Sprint 3 Architectural Design (<code>#42</code> Sponsors &amp; <code>#43</code> Seeded Auth E2E)<a class="headerlink" href="#5-sprint-3-architectural-design-42-sponsors-43-seeded-auth-e2e" title="Permanent link">&para;</a></h2>
+<h3 id="51-issue-42-per-event-sponsors-discovery-consent-only-winner-contact">5.1 Issue #42 — Per-Event Sponsors, Discovery &amp; Consent-Only Winner Contact<a class="headerlink" href="#51-issue-42-per-event-sponsors-discovery-consent-only-winner-contact" title="Permanent link">&para;</a></h3>
+<p><strong>Contract:</strong> <a href="../contracts/sponsors.ts"><code>contracts/sponsors.ts</code></a></p>
+<p><strong>Non-Negotiable Product Guardrails:</strong>
+1. <strong>No In-App Payments:</strong> Zero monetary amounts, currency, invoices, Stripe IDs, or checkout flows (<code>FORBIDDEN_SPONSOR_FIELDS</code>). Sponsorship agreements and prize fulfillment payments stay completely outside Panelist.
+2. <strong>No Hiring Marketplace:</strong> No job postings, salaries, resumes, or recruiting pipelines.
+3. <strong>Consent-Only Winner Contact:</strong> Default-off (<code>sponsorContactConsent: false</code> in <code>Submission.consentFlags</code>), explicitly opt-in and revocable by the winning team/participant, and audit-logged on every view.</p>
+<p><strong>Required Schema Extensions (<code>packages/db/prisma/schema.prisma</code> — owned by <code>db</code>):</strong>
+- <code>EventRoleType</code>: add <code>sponsor_rep</code>.
+- <code>Organization</code>: add <code>publicSponsorProfileEnabled Boolean @default(false) @map("public_sponsor_profile_enabled")</code> and <code>sponsorSummary String? @map("sponsor_summary")</code>.
+- <code>OrganizationMember</code> (new model): <code>id</code> (UUID), <code>organizationId</code> (<code>@map("organization_id")</code>), <code>userId</code> (<code>@map("user_id")</code>), <code>role</code> (<code>"owner" | "rep"</code>), <code>createdAt</code> (<code>@map("created_at")</code>), <code>@@unique([organizationId, userId])</code>. Enables claiming/delegating organization representation without overloading <code>EventRole</code>.
+- <code>Event</code>: add <code>seekingSponsors Boolean @default(false) @map("seeking_sponsors")</code>.
+- <code>Sponsor</code>: add <code>status String @default("confirmed")</code> (<code>"draft" | "confirmed"</code> — request-created sponsors start as <code>"draft"</code>), <code>confirmedAt DateTime? @map("confirmed_at")</code>, and <code>@@unique([eventId, organizationId])</code> (prevent duplicate sponsor links per event).
+- <code>SponsorshipRequest</code>: add <code>direction String @default("sponsor_to_event")</code> (<code>"sponsor_to_event" | "organizer_to_sponsor"</code>), <code>organizationId String? @map("organization_id") @db.Uuid</code>, <code>initiatorUserId String? @map("initiator_user_id") @db.Uuid</code>, <code>createdAt DateTime @default(now()) @map("created_at")</code>, <code>updatedAt DateTime @updatedAt @map("updated_at")</code>.</p>
+<p><strong>Core Flows &amp; Authorization Boundaries:</strong>
+1. <strong>Org Claim &amp; Opt-In Discovery:</strong>
+   - Only <code>canManageOrgSponsorProfile()</code> (<code>Organization.ownerId</code>, <code>OrganizationMember.role === "owner"</code>, or <code>isAdmin</code>) may toggle <code>publicSponsorProfileEnabled</code> (default <code>false</code>) or add/remove <code>OrganizationMember</code> reps.
+   - Public sponsor directory (<code>GET</code> / UI) lists ONLY <code>Organization</code> rows where <code>publicSponsorProfileEnabled === true</code>.
+2. <strong>Bidirectional Discovery &amp; Request Flow:</strong>
+   - <code>sponsor_to_event</code>: Authenticated user representing an org (<code>canRepresentOrganization()</code>), subject to <code>mutation_action</code> rate limit and duplicate-pending guard, requests to sponsor an event where <code>deletedAt === null &amp;&amp; visibility === "public" &amp;&amp; ["open", "live"].includes(status) &amp;&amp; seekingSponsors === true</code>.
+   - <code>organizer_to_sponsor</code>: Event organizer (<code>requireOrganizer</code>) invites an opt-in discoverable organization (<code>publicSponsorProfileEnabled === true</code>) or named org.
+   - Approving a <code>SponsorshipRequest</code> (<code>updateSponsorshipRequestStatus(..., "approved")</code>) runs inside <code>prisma.$transaction</code>: marks request <code>"approved"</code> AND upserts a <code>Sponsor</code> row in <code>status: "draft"</code> (<code>confirmedAt: null</code>). Only once the organizer clicks <strong>Confirm Sponsor</strong> (<code>status: "confirmed"</code>, <code>confirmedAt: new Date()</code>) does the sponsor appear on <code>/events/[slug]</code> (<code>isSponsorPubliclyVisible</code>).
+3. <strong>Sponsor-Track Judge Scoping (<code>Track.sponsorId</code>):</strong>
+   - If a user holds <code>sponsor_rep</code> on an event and is also assigned/permitted to judge, <code>canSponsorRepJudgeTrack()</code> restricts their scoring/assignments exclusively to tracks where <code>track.sponsorId</code> matches their confirmed <code>Sponsor</code> record(s) — never general tracks or competing sponsors' tracks.
+4. <strong>Consent-Only Winner Contact:</strong>
+   - Team members/captain toggle <code>Submission.consentFlags</code> (<code>sponsorContactConsent</code>, <code>preferredContactMethod</code>) via a dedicated server action (<code>updateWinnerContactConsent</code>) validated with Zod and audit-logged (<code>winner_consent_updated</code>).
+   - Post-results (<code>status</code> in <code>["results", "certificates"]</code>), <code>canViewWinnerContact()</code> gates access to <code>WinnerContactDTO</code> (showing only consented method: <code>email</code> or <code>handle_profile</code>) and logs <code>winner_contact_viewed</code> to <code>audit_logs</code>.</p>
+<hr />
+<h3 id="52-issue-43-seeded-authenticated-playwright-e2e-strategy-neon-better-auth">5.2 Issue #43 — Seeded Authenticated Playwright E2E Strategy (Neon + Better Auth)<a class="headerlink" href="#52-issue-43-seeded-authenticated-playwright-e2e-strategy-neon-better-auth" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> Replace unauthenticated <code>status &lt; 500</code> Playwright checks with deterministic, role-authenticated E2E tests in CI against local PostgreSQL + self-hosted Better Auth (no external email/OAuth calls).</p>
+<p><strong>Architecture:</strong>
+1. <strong>Deterministic Seed Fixtures (<code>packages/db/prisma/seed.ts</code> + E2E fixtures):</strong>
+   - <strong>Accounts</strong> (all with <code>emailVerified: true</code>, <code>attested18PlusAt</code> set, plus one <code>unattested@panelist.dev</code> user with <code>attested18PlusAt: null</code> for <code>#39</code> E2E):
+     - <code>admin@panelist.dev</code> (<code>isAdmin: true</code>)
+     - <code>organizer@panelist.dev</code> (owner of public, <code>invite_only</code>, <code>draft</code>, and soft-deleted events)
+     - <code>co-organizer@panelist.dev</code> (<code>co_organizer</code> accepted on <code>demo-hackathon-2026</code>)
+     - <code>judge@panelist.dev</code> (<code>judge</code> accepted on <strong>two</strong> events: <code>demo-hackathon-2026</code> AND <code>second-hackathon-2026</code> to verify cross-event isolation <code>#40</code>)
+     - <code>multi-role@panelist.dev</code> (holds BOTH <code>organizer</code> and <code>judge</code>, or <code>rejected</code> <code>participant</code> + <code>accepted</code> <code>judge</code>, on the same event to verify multi-role resolution <code>#40</code>)
+     - <code>participant@panelist.dev</code> (<code>participant</code> accepted + team + ticket)
+     - <code>mentor@panelist.dev</code>, <code>speaker@panelist.dev</code>, <code>sponsor-rep@panelist.dev</code>
+   - <strong>Events:</strong>
+     - <code>demo-hackathon-2026</code> (<code>public</code>, <code>open</code> / test event for registration, teams, QR tickets)
+     - <code>judging-hackathon-2026</code> (<code>public</code>, <code>judging</code>, submissions + assignments for judge scoping)
+     - <code>invite-only-summit-2026</code> (<code>invite_only</code>, <code>open</code>, only invited users may view/accept)
+     - <code>draft-event-2026</code> (<code>public</code>, <code>draft</code>, owner/admin only)
+     - <code>deleted-event-2026</code> (<code>public</code>, <code>open</code>, <code>deletedAt != null</code>, admin <code>/admin</code> restore only)
+2. <strong>Version-Safe Better Auth <code>storageState</code> Generation (<code>apps/web/e2e/global-setup.ts</code>):</strong>
+   - Do <strong>not</strong> hand-roll Better Auth's HMAC cookie signature format (which is internal to <code>better-auth</code>).
+   - Instead, <code>global-setup.ts</code> seeds a short-lived <code>Verification</code> token per test persona directly in Postgres (or calls Better Auth's <code>getAuth().api</code> / <code>magicLink</code> verify path on the running local Next.js server with <code>E2E</code> / local Postgres), then hits <code>GET /api/auth/magic-link/verify?token=...</code> using Playwright's <code>request.newContext()</code> so <strong>Better Auth itself</strong> creates the <code>sessions</code> row and emits the exact signed <code>Set-Cookie</code> header, saving <code>playwright/.auth/&lt;role&gt;.json</code> <code>storageState</code> files.
+   - Alternative zero-HTTP helper: invoke Better Auth's <code>signInMagicLink</code> or <code>internalAdapter.createSession</code> + <code>better-auth/cookies</code> signing inside a Node script sharing <code>BETTER_AUTH_SECRET</code> from <code>.env.test</code> / CI env. Either way, Better Auth owns the signature!
+3. <strong>CI Integration (<code>.github/workflows/ci.yml</code>):</strong>
+   - Add an <code>e2e</code> job (or PostgreSQL <code>postgres:16</code> service container) running <code>npx prisma db push</code>, <code>npm run db:seed</code>, <code>npx next build</code> (or <code>next start</code>), and <code>npx playwright test</code> with <code>workers: 1</code> or isolated test mutations per spec.
+   - Enforce zero <code>console.error</code> / <code>pageerror</code> / CSP violations on every route (verifying <code>#28</code>/<code>#33</code> hydration compatibility under <code>Content-Security-Policy</code>).</p>
+<hr />
+<h2 id="6-sprint-4-architectural-design-2528-melt-observability">6. Sprint 4 Architectural Design (<code>#25</code>–<code>#28</code> MELT Observability)<a class="headerlink" href="#6-sprint-4-architectural-design-2528-melt-observability" title="Permanent link">&para;</a></h2>
+<p><strong>Contract:</strong> <a href="../contracts/melt.ts"><code>contracts/melt.ts</code></a></p>
+<table>
+<thead>
+<tr>
+<th>Pillar</th>
+<th>Issue</th>
+<th>Implementation Target</th>
+<th>Key Architectural Boundaries</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Logs</strong></td>
+<td><code>#25</code></td>
+<td><code>packages/shared/src/logger.ts</code></td>
+<td>Zero-dependency single-line JSON logger (<code>StructuredLogEntry</code>) shared by server actions &amp; API routes; runs <code>redactTelemetryObject()</code> on every metadata payload so <code>email</code>, <code>token</code>, <code>secret</code>, <code>qrCode</code>, <code>dob</code>, and <code>DATABASE_URL</code> are always <code>[REDACTED]</code>.</td>
+</tr>
+<tr>
+<td><strong>Metrics</strong></td>
+<td><code>#26</code></td>
+<td><code>apps/web/src/app/layout.tsx</code> + <code>apps/web/src/proxy.ts</code></td>
+<td>Mount <code>@vercel/analytics/next</code> (<code>&lt;Analytics /&gt;</code>) and <code>@vercel/speed-insights/next</code> (<code>&lt;SpeedInsights /&gt;</code>) in <code>RootLayout</code>. <strong>CSP Requirement:</strong> Update <code>buildCspHeader()</code> in <code>apps/web/src/proxy.ts</code> to include <code>https://va.vercel-scripts.com</code> in <code>script-src</code> and <code>https://vitals.vercel-insights.com</code> in <code>connect-src</code> (<code>VERCEL_TELEMETRY_CSP</code>).</td>
+</tr>
+<tr>
+<td><strong>Traces</strong></td>
+<td><code>#27</code></td>
+<td><code>apps/web/src/instrumentation.ts</code></td>
+<td>Export <code>register()</code> using <code>@vercel/otel</code> (<code>registerOTel({ serviceName: "panelist-web" })</code>), guarded by <code>process.env.NEXT_RUNTIME === "nodejs"</code> and <code>process.env.OTEL_SDK_DISABLED !== "true"</code> so Edge/Vitest/offline builds remain unaffected.</td>
+</tr>
+<tr>
+<td><strong>Events</strong></td>
+<td><code>#28</code></td>
+<td><code>packages/db/prisma/schema.prisma</code> (<code>AuditLog</code>) + <code>apps/web/src/lib/actions/shared.ts</code></td>
+<td>Extend <code>AuditLog</code> with <code>category AuditCategory @default(domain)</code>, <code>requestId String? @map("request_id")</code>, <code>metadata Json?</code>, and indexes <code>@@index([eventId, at])</code> + <code>@@index([category, at])</code>. Centralize <code>logAudit()</code> using <code>AUDIT_EVENT_TAXONOMY</code> and <code>redactTelemetryObject()</code> on <code>before</code>/<code>after</code>/<code>metadata</code>.</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/FasterApiWeb/panelist" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight", "content.code.copy", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

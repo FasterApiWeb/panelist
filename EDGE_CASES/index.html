@@ -1,0 +1,2260 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="The judging platform for hackathons, conferences, and competitions.">
+      
+      
+      
+        <link rel="canonical" href="https://fasterapiweb.github.io/panelist/EDGE_CASES/">
+      
+      
+        <link rel="prev" href="../USER_STORIES/">
+      
+      
+        <link rel="next" href="../missing-flows/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Edge Cases - Panelist</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#panelist-state-transitions-role-conflicts-visibility-edge-case-matrices" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Panelist" class="md-header__button md-logo" aria-label="Panelist" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Panelist
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Edge Cases
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/FasterApiWeb/panelist" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    FasterApiWeb/panelist
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Panelist" class="md-nav__button md-logo" aria-label="Panelist" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Panelist
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/FasterApiWeb/panelist" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    FasterApiWeb/panelist
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick Start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/structure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project Structure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Product
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Product
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SPEC/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Specification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../USER_STORIES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User Stories
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Edge Cases
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Edge Cases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-event-lifecycle-state-transitions-guards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Event Lifecycle State Transitions &amp; Guards
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Event Lifecycle State Transitions &amp; Guards">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-valid-state-transitions-valid_status_transitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Valid State Transitions (VALID_STATUS_TRANSITIONS)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-lifecycle-edge-cases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Lifecycle Edge Cases
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-role-conflict-matrix-same-event-vs-cross-event" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Role-Conflict Matrix (Same Event vs. Cross-Event)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Role-Conflict Matrix (Same Event vs. Cross-Event)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-same-event-role-compatibility-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Same-Event Role Compatibility Matrix
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-role-authority-owner-protection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Role Authority &amp; Owner Protection
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-event-sub-resource-visibility-matrix-canviewevent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Event &amp; Sub-Resource Visibility Matrix (canViewEvent)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Event &amp; Sub-Resource Visibility Matrix (canViewEvent)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-canvieweventevent-viewer-truth-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 canViewEvent(event, viewer) Truth Table
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-sub-resource-sensitive-field-visibility-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Sub-Resource &amp; Sensitive Field Visibility Matrix
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-edge-case-matrix-across-subsystems" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Edge-Case Matrix Across Subsystems
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Edge-Case Matrix Across Subsystems">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-authentication-redirects-session-security" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Authentication, Redirects &amp; Session Security
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-registration-invites-capacity-18-compliance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Registration, Invites, Capacity &amp; 18+ Compliance
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-teams-submissions-cross-event-idors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Teams, Submissions &amp; Cross-Event IDORs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-tickets-qr-check-in-organizations-sponsors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 Tickets, QR Check-In, Organizations &amp; Sponsors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45-api-validation-csv-export-rate-limiting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 API Validation, CSV Export &amp; Rate Limiting
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../missing-flows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ARCHITECTURE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sprint Design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/data-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data Model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/event-lifecycle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Event Lifecycle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../API_GUIDE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API & Server Actions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DESIGN_SYSTEM/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design System
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../RUNBOOK/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Runbook
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/cost-comparison/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cost Comparison
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contributing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/conventions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contributing/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent Rules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-event-lifecycle-state-transitions-guards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Event Lifecycle State Transitions &amp; Guards
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Event Lifecycle State Transitions &amp; Guards">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-valid-state-transitions-valid_status_transitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Valid State Transitions (VALID_STATUS_TRANSITIONS)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-lifecycle-edge-cases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Lifecycle Edge Cases
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-role-conflict-matrix-same-event-vs-cross-event" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Role-Conflict Matrix (Same Event vs. Cross-Event)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Role-Conflict Matrix (Same Event vs. Cross-Event)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-same-event-role-compatibility-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Same-Event Role Compatibility Matrix
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-role-authority-owner-protection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Role Authority &amp; Owner Protection
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-event-sub-resource-visibility-matrix-canviewevent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Event &amp; Sub-Resource Visibility Matrix (canViewEvent)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Event &amp; Sub-Resource Visibility Matrix (canViewEvent)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-canvieweventevent-viewer-truth-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 canViewEvent(event, viewer) Truth Table
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-sub-resource-sensitive-field-visibility-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Sub-Resource &amp; Sensitive Field Visibility Matrix
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-edge-case-matrix-across-subsystems" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Edge-Case Matrix Across Subsystems
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Edge-Case Matrix Across Subsystems">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-authentication-redirects-session-security" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Authentication, Redirects &amp; Session Security
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-registration-invites-capacity-18-compliance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Registration, Invites, Capacity &amp; 18+ Compliance
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-teams-submissions-cross-event-idors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Teams, Submissions &amp; Cross-Event IDORs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-tickets-qr-check-in-organizations-sponsors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 Tickets, QR Check-In, Organizations &amp; Sponsors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45-api-validation-csv-export-rate-limiting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 API Validation, CSV Export &amp; Rate Limiting
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="panelist-state-transitions-role-conflicts-visibility-edge-case-matrices">Panelist — State Transitions, Role Conflicts, Visibility &amp; Edge-Case Matrices<a class="headerlink" href="#panelist-state-transitions-role-conflicts-visibility-edge-case-matrices" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>Status</strong>: Track A / Step 1 Baseline<br />
+<strong>Reconciled Against</strong>: <code>packages/db/prisma/schema.prisma</code>, <code>apps/web/src/lib/validation.ts</code>, <code>packages/shared/src/constants.ts</code>, and Sprint 1–3 contracts (<code>#40</code>, <code>#39</code>, <code>#41</code>, <code>#6</code>, <code>#42</code>).</p>
+</blockquote>
+<hr />
+<h2 id="1-event-lifecycle-state-transitions-guards">1. Event Lifecycle State Transitions &amp; Guards<a class="headerlink" href="#1-event-lifecycle-state-transitions-guards" title="Permanent link">&para;</a></h2>
+<h3 id="11-valid-state-transitions-valid_status_transitions">1.1 Valid State Transitions (<code>VALID_STATUS_TRANSITIONS</code>)<a class="headerlink" href="#11-valid-state-transitions-valid_status_transitions" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>From</th>
+<th>Allowed To</th>
+<th>Trigger / Actor</th>
+<th>Preconditions &amp; Guards</th>
+<th>Side Effects / Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>draft</code></td>
+<td><code>open</code></td>
+<td>Organizer / Co-organizer</td>
+<td><code>deletedAt === null</code>; <code>name</code> non-empty; <code>startsAt</code> set; <code>tracks.length &gt;= 1</code></td>
+<td>Event becomes visible if <code>visibility === "public"</code>; notify organizer.</td>
+</tr>
+<tr>
+<td><code>draft</code></td>
+<td><code>cancelled</code></td>
+<td>Organizer / Co-organizer</td>
+<td><code>deletedAt === null</code></td>
+<td>Terminal state (<code>cancelled</code>).</td>
+</tr>
+<tr>
+<td><code>open</code></td>
+<td><code>live</code></td>
+<td>Organizer / Co-organizer</td>
+<td><code>deletedAt === null</code> (recommended: <code>&gt;= 1</code> participant or registration started)</td>
+<td>Locks teams if <code>team_lock</code> configured; starts main timer; notifies accepted roles.</td>
+</tr>
+<tr>
+<td><code>open</code></td>
+<td><code>cancelled</code></td>
+<td>Organizer / Co-organizer</td>
+<td><code>deletedAt === null</code></td>
+<td>Terminal state (<code>cancelled</code>).</td>
+</tr>
+<tr>
+<td><code>live</code></td>
+<td><code>paused</code></td>
+<td>Organizer / Co-organizer</td>
+<td><code>deletedAt === null</code></td>
+<td>Freezes active timer &amp; blocks new submissions until resumed.</td>
+</tr>
+<tr>
+<td><code>live</code></td>
+<td><code>grace_time</code></td>
+<td>Organizer / Timer</td>
+<td><code>deletedAt === null</code>; grace minutes configured (<code>1..15</code>)</td>
+<td>Submissions still accepted, marked <code>isLate = true</code>.</td>
+</tr>
+<tr>
+<td><code>live</code></td>
+<td><code>submissions_closed</code></td>
+<td>Organizer / Timer</td>
+<td><code>deletedAt === null</code></td>
+<td>Closes submissions (<code>lateSubmissionsOk</code> still honored if enabled).</td>
+</tr>
+<tr>
+<td><code>paused</code></td>
+<td><code>live</code></td>
+<td>Organizer / Co-organizer</td>
+<td><code>deletedAt === null</code></td>
+<td>Resumes active event operations.</td>
+</tr>
+<tr>
+<td><code>grace_time</code></td>
+<td><code>submissions_closed</code></td>
+<td>Organizer / Timer</td>
+<td><code>deletedAt === null</code></td>
+<td>Closes grace window.</td>
+</tr>
+<tr>
+<td><code>submissions_closed</code></td>
+<td><code>judging</code></td>
+<td>Organizer / Co-organizer</td>
+<td><code>deletedAt === null</code>; <code>&gt;= 1</code> rubric with criteria exists; rubrics locked (<code>lockedAt</code> set)</td>
+<td>Enables judge scoring &amp; comparison judging.</td>
+</tr>
+<tr>
+<td><code>judging</code></td>
+<td><code>results</code></td>
+<td>Organizer / Co-organizer</td>
+<td><code>deletedAt === null</code>; scores finalized / <code>Result</code> rows computed</td>
+<td>Publishes leaderboard per <code>leaderboardVisibility</code>; opens appeals if <code>appealsEnabled</code>.</td>
+</tr>
+<tr>
+<td><code>results</code></td>
+<td><code>certificates</code></td>
+<td>Organizer / Co-organizer</td>
+<td><code>deletedAt === null</code>; results finalized; appeals resolved/window elapsed</td>
+<td>Enables certificate generation &amp; download.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="12-lifecycle-edge-cases">1.2 Lifecycle Edge Cases<a class="headerlink" href="#12-lifecycle-edge-cases" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Expected Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Soft-deleted event (<code>deletedAt !== null</code>)</strong></td>
+<td>No status transition, registration, submission, or public view allowed (<code>404</code> / <code>"Event not found"</code>). Only <code>restoreEvent</code> by <code>isAdmin</code> recovers it.</td>
+</tr>
+<tr>
+<td><strong>Deleting non-draft event</strong></td>
+<td>Blocked (<code>deleteEvent</code> allows <code>status === "draft"</code> only by <code>Event.ownerId</code> or <code>isAdmin</code>).</td>
+</tr>
+<tr>
+<td><strong>Late submissions (<code>submissions_closed</code>)</strong></td>
+<td>Permitted <strong>only</strong> if <code>Event.lateSubmissionsOk === true</code> and <code>Submission.isLate</code> is recorded as <code>true</code>.</td>
+</tr>
+<tr>
+<td><strong>Team mutations after <code>live</code></strong></td>
+<td>Creating/joining teams is restricted to <code>["open", "live"]</code>; locked teams block <code>joinTeam</code>; teams with submissions cannot be deleted.</td>
+</tr>
+<tr>
+<td><strong>Invalid transition jump</strong></td>
+<td>e.g. <code>draft -&gt; judging</code>, <code>cancelled -&gt; open</code>, <code>certificates -&gt; draft</code>: rejected by <code>isValidTransition</code> (<code>400</code> / <code>{ error }</code>).</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-role-conflict-matrix-same-event-vs-cross-event">2. Role-Conflict Matrix (Same Event vs. Cross-Event)<a class="headerlink" href="#2-role-conflict-matrix-same-event-vs-cross-event" title="Permanent link">&para;</a></h2>
+<h3 id="21-same-event-role-compatibility-matrix">2.1 Same-Event Role Compatibility Matrix<a class="headerlink" href="#21-same-event-role-compatibility-matrix" title="Permanent link">&para;</a></h3>
+<p>Roles in <code>EventRoleType</code>: <code>organizer</code> (owner), <code>co_organizer</code>, <code>judge</code>, <code>mentor</code>, <code>participant</code>, <code>speaker</code>, <code>volunteer</code>, plus Sprint 3 <code>sponsor_rep</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Existing Accepted/Pending Role \ Target Role</th>
+<th><code>organizer</code> (owner)</th>
+<th><code>co_organizer</code></th>
+<th><code>participant</code></th>
+<th><code>judge</code></th>
+<th><code>mentor</code></th>
+<th><code>speaker</code></th>
+<th><code>volunteer</code></th>
+<th><code>sponsor_rep</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>organizer</code> (owner)</strong></td>
+<td>N/A (1 owner)</td>
+<td>Redundant</td>
+<td><strong>CONFLICT</strong></td>
+<td><strong>CONFLICT</strong>*</td>
+<td>Allowed</td>
+<td>Allowed</td>
+<td>Allowed</td>
+<td><strong>CONFLICT</strong>*</td>
+</tr>
+<tr>
+<td><strong><code>co_organizer</code></strong></td>
+<td>Blocked</td>
+<td>N/A</td>
+<td><strong>CONFLICT</strong></td>
+<td><strong>CONFLICT</strong>*</td>
+<td>Allowed</td>
+<td>Allowed</td>
+<td>Allowed</td>
+<td><strong>CONFLICT</strong>*</td>
+</tr>
+<tr>
+<td><strong><code>participant</code></strong></td>
+<td>Blocked</td>
+<td><strong>CONFLICT</strong></td>
+<td>Duplicate</td>
+<td><strong>CONFLICT</strong></td>
+<td><strong>CONFLICT</strong></td>
+<td>Allowed**</td>
+<td>Allowed**</td>
+<td><strong>CONFLICT</strong></td>
+</tr>
+<tr>
+<td><strong><code>judge</code></strong></td>
+<td>Blocked</td>
+<td><strong>CONFLICT</strong>*</td>
+<td><strong>CONFLICT</strong></td>
+<td>Duplicate</td>
+<td>Conditional***</td>
+<td>Allowed</td>
+<td>Allowed</td>
+<td><strong>CONFLICT</strong></td>
+</tr>
+<tr>
+<td><strong><code>mentor</code></strong></td>
+<td>Blocked</td>
+<td>Allowed</td>
+<td><strong>CONFLICT</strong></td>
+<td>Conditional***</td>
+<td>Duplicate</td>
+<td>Allowed</td>
+<td>Allowed</td>
+<td>Allowed</td>
+</tr>
+<tr>
+<td><strong><code>speaker</code></strong></td>
+<td>Blocked</td>
+<td>Allowed</td>
+<td>Allowed**</td>
+<td>Allowed**</td>
+<td>Allowed</td>
+<td>Duplicate</td>
+<td>Allowed</td>
+<td>Allowed</td>
+</tr>
+<tr>
+<td><strong><code>volunteer</code></strong></td>
+<td>Blocked</td>
+<td>Allowed</td>
+<td>Allowed**</td>
+<td>Allowed**</td>
+<td>Allowed</td>
+<td>Allowed</td>
+<td>Duplicate</td>
+<td>Allowed</td>
+</tr>
+<tr>
+<td><strong><code>sponsor_rep</code></strong></td>
+<td>Blocked</td>
+<td><strong>CONFLICT</strong>*</td>
+<td><strong>CONFLICT</strong></td>
+<td><strong>CONFLICT</strong></td>
+<td>Allowed</td>
+<td>Allowed</td>
+<td>Allowed</td>
+<td>Duplicate</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Matrix Rules &amp; Notes</strong>:
+- <strong>Self-Registration Allowlist (<code>registerForEvent</code>)</strong>: Only <code>participant</code>, <code>judge</code>, <code>mentor</code>, <code>speaker</code>, <code>volunteer</code> may be requested via self-registration (<code>Zod</code> enum enforced). <code>organizer</code>, <code>co_organizer</code>, and <code>sponsor_rep</code> require explicit assignment/invitation or owner creation.
+- <strong><code>CONFLICT</code> (Bidirectional Hard Block)</strong>: Enforced symmetrically in <code>registerForEvent</code>, <code>inviteToEvent</code>, <code>acceptInvitation</code>, and <code>updateRoleStatus</code> regardless of which role was acquired first.
+- <strong><code>*</code> Organizer / Judge / Sponsor Independence</strong>: Organizers and co-organizers must not self-score submissions as <code>judge</code> unless explicitly permitted by small-event override; <code>sponsor_rep</code> must never judge or compete as <code>participant</code> to preserve scoring neutrality.
+- <strong><code>**</code> Participant + Speaker/Volunteer</strong>: Allowed on conferences/hackathons provided the user is not judging; if a speaker submits a competitive project as <code>participant</code>, they remain subject to conflict rules.
+- <strong><code>***</code> Judge + Mentor</strong>: Allowed only if any team mentored by that user is automatically flagged as a <code>Conflict</code> (<code>ConflictSource.detected</code>) so the judge cannot be assigned to score that team.
+- <strong>Cross-Event Independence</strong>: Roles in Event A <strong>never</strong> conflict with roles in Event B (e.g., a <code>participant</code> in Event A can be <code>organizer</code> or <code>judge</code> in Event B).</p>
+<h3 id="22-role-authority-owner-protection">2.2 Role Authority &amp; Owner Protection<a class="headerlink" href="#22-role-authority-owner-protection" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Allowed Actors</th>
+<th>Forbidden / Guard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Delete <code>draft</code> event</td>
+<td><code>Event.ownerId</code>, <code>isAdmin</code></td>
+<td><code>co_organizer</code> cannot delete the event.</td>
+</tr>
+<tr>
+<td>Accept/Reject <code>participant</code>, <code>judge</code>, <code>mentor</code>, <code>speaker</code>, <code>volunteer</code></td>
+<td><code>Event.ownerId</code>, accepted <code>organizer</code>, accepted <code>co_organizer</code></td>
+<td>Non-organizers (<code>403</code> / <code>"Not authorized"</code>).</td>
+</tr>
+<tr>
+<td>Invite <code>co_organizer</code> / modify <code>co_organizer</code></td>
+<td><code>Event.ownerId</code>, accepted <code>organizer</code></td>
+<td><code>co_organizer</code> cannot remove/reject <code>Event.ownerId</code> or primary <code>organizer</code>.</td>
+</tr>
+<tr>
+<td>Withdraw own registration</td>
+<td>Role owner (<code>eventRole.userId === dbUser.id</code>)</td>
+<td><code>Event.ownerId</code> cannot orphan event by withdrawing primary <code>organizer</code> role; <code>rejected</code> roles cannot be withdrawn to reset rejection state.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-event-sub-resource-visibility-matrix-canviewevent">3. Event &amp; Sub-Resource Visibility Matrix (<code>canViewEvent</code>)<a class="headerlink" href="#3-event-sub-resource-visibility-matrix-canviewevent" title="Permanent link">&para;</a></h2>
+<h3 id="31-canvieweventevent-viewer-truth-table">3.1 <code>canViewEvent(event, viewer)</code> Truth Table<a class="headerlink" href="#31-canvieweventevent-viewer-truth-table" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Event State (<code>deletedAt</code>, <code>status</code>, <code>visibility</code>)</th>
+<th>Anonymous</th>
+<th>Signed-in Unrelated</th>
+<th><code>rejected</code> EventRole</th>
+<th><code>invited</code> / <code>applied</code> / <code>waitlisted</code> EventRole</th>
+<th><code>accepted</code> EventRole</th>
+<th><code>Event.ownerId</code></th>
+<th><code>User.isAdmin</code> (Admin Page/Mode)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Soft-deleted (<code>deletedAt != null</code>)</strong></td>
+<td>DENY (<code>404</code>)</td>
+<td>DENY (<code>404</code>)</td>
+<td>DENY (<code>404</code>)</td>
+<td>DENY (<code>404</code>)</td>
+<td>DENY (<code>404</code>)</td>
+<td>DENY (<code>404</code> on public/manage; Admin restore only)</td>
+<td>ALLOW (<code>/admin</code> restore view)</td>
+</tr>
+<tr>
+<td><strong><code>draft</code> + <code>public</code></strong></td>
+<td>DENY (<code>404</code>)</td>
+<td>DENY (<code>404</code>)</td>
+<td>DENY (<code>404</code>)</td>
+<td>ALLOW (<code>invited</code> only) / DENY (<code>rejected</code>)</td>
+<td>ALLOW</td>
+<td>ALLOW</td>
+<td>ALLOW (when admin mode on)</td>
+</tr>
+<tr>
+<td><strong><code>draft</code> + <code>invite_only</code></strong></td>
+<td>DENY (<code>404</code>)</td>
+<td>DENY (<code>404</code>)</td>
+<td>DENY (<code>404</code>)</td>
+<td>ALLOW (<code>invited</code> only)</td>
+<td>ALLOW</td>
+<td>ALLOW</td>
+<td>ALLOW (when admin mode on)</td>
+</tr>
+<tr>
+<td><strong>Published (<code>open</code>..<code>certificates</code>, <code>paused</code>, <code>cancelled</code>) + <code>invite_only</code></strong></td>
+<td>DENY (<code>404</code>)</td>
+<td>DENY (<code>404</code>)</td>
+<td>DENY (<code>404</code>)</td>
+<td>ALLOW (<code>invited</code> / <code>applied</code> / <code>waitlisted</code>)</td>
+<td>ALLOW</td>
+<td>ALLOW</td>
+<td>ALLOW (when admin mode on)</td>
+</tr>
+<tr>
+<td><strong>Published (<code>open</code>..<code>certificates</code>, <code>paused</code>, <code>cancelled</code>) + <code>public</code></strong></td>
+<td>ALLOW</td>
+<td>ALLOW</td>
+<td>ALLOW (read-only public view)</td>
+<td>ALLOW</td>
+<td>ALLOW</td>
+<td>ALLOW</td>
+<td>ALLOW</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Enforcement Surfaces</strong>:
+- <code>/events</code> listing (<code>Your Events</code> + <code>Browse Events</code>)
+- <code>/events/[slug]</code> detail page
+- <code>/events/[slug]/manage</code> management console (additionally requires <code>organizer</code> / <code>co_organizer</code> accepted or <code>ownerId</code>)
+- <code>GET /api/events</code> public JSON endpoint (returns <strong>only</strong> <code>deletedAt: null</code>, <code>visibility: "public"</code>, <code>status NOT IN ["draft"]</code>)
+- <code>/u/[handle]</code> public user profile (displays <strong>only</strong> <code>accepted</code> roles on <code>deletedAt: null</code>, <code>visibility: "public"</code>, <code>status != "draft"</code> events)</p>
+<h3 id="32-sub-resource-sensitive-field-visibility-matrix">3.2 Sub-Resource &amp; Sensitive Field Visibility Matrix<a class="headerlink" href="#32-sub-resource-sensitive-field-visibility-matrix" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Resource / Field</th>
+<th>Anonymous</th>
+<th>Unrelated User</th>
+<th>Accepted <code>participant</code></th>
+<th>Accepted <code>judge</code></th>
+<th>Accepted <code>organizer</code> / <code>co_organizer</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Participant / Team Member <code>email</code></strong></td>
+<td>NEVER</td>
+<td>NEVER</td>
+<td>NEVER (use <code>name</code> / <code>handle</code>)</td>
+<td>NEVER</td>
+<td>YES (Event Manage / CSV Export)</td>
+</tr>
+<tr>
+<td><strong>Judge <code>Assignment</code> list</strong></td>
+<td>NEVER</td>
+<td>NEVER</td>
+<td>NEVER</td>
+<td>Own assignments <strong>scoped to current <code>eventId</code></strong></td>
+<td>All assignments for <code>eventId</code></td>
+</tr>
+<tr>
+<td><strong><code>Feedback.privateNote</code></strong></td>
+<td>NEVER</td>
+<td>NEVER</td>
+<td>NEVER</td>
+<td>Own feedback only</td>
+<td>YES (Event Manage)</td>
+</tr>
+<tr>
+<td><strong><code>Feedback.teamVisibleText</code></strong></td>
+<td>NEVER</td>
+<td>NEVER</td>
+<td>Own team only (after results)</td>
+<td>Own feedback</td>
+<td>YES</td>
+</tr>
+<tr>
+<td><strong><code>Result.raw</code> / <code>Result.normalized</code> scores</strong></td>
+<td>Only if <code>leaderboardVisibility === "public"</code> &amp; status in <code>["results","certificates"]</code></td>
+<td>Same as Anonymous</td>
+<td>Only if <code>leaderboardVisibility</code> allows public scores</td>
+<td>YES (<code>showScores</code>)</td>
+<td>YES (<code>showScores</code>)</td>
+</tr>
+<tr>
+<td><strong><code>Ticket.qrCode</code></strong></td>
+<td>NEVER</td>
+<td>NEVER</td>
+<td><strong>Own ticket only</strong> (<code>eventRole.userId === dbUser.id</code>)</td>
+<td><strong>Own ticket only</strong></td>
+<td>All event tickets (Check-in tab)</td>
+</tr>
+<tr>
+<td><strong><code>Submission</code> (draft vs submitted)</strong></td>
+<td>NEVER</td>
+<td>Submitted only (when public voting/results active)</td>
+<td>Own team draft + submitted</td>
+<td>Assigned submissions during judging</td>
+<td>All event submissions</td>
+</tr>
+<tr>
+<td><strong><code>SponsorshipRequest.contact</code></strong></td>
+<td>NEVER</td>
+<td>NEVER</td>
+<td>NEVER</td>
+<td>NEVER</td>
+<td>YES (Manage -&gt; Sponsors)</td>
+</tr>
+<tr>
+<td><strong>Winner Contact Info (<code>#42</code>)</strong></td>
+<td>NEVER</td>
+<td>NEVER</td>
+<td>Own team</td>
+<td>NEVER</td>
+<td>YES; Sponsor rep <strong>only when <code>consentFlags.sponsorContactConsent === true</code></strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-edge-case-matrix-across-subsystems">4. Edge-Case Matrix Across Subsystems<a class="headerlink" href="#4-edge-case-matrix-across-subsystems" title="Permanent link">&para;</a></h2>
+<h3 id="41-authentication-redirects-session-security">4.1 Authentication, Redirects &amp; Session Security<a class="headerlink" href="#41-authentication-redirects-session-security" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Edge Case</th>
+<th>Expected System Handling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>EC-AUTH-01</strong></td>
+<td><code>?next=//evil.com</code>, <code>?next=https://evil.com</code>, <code>?next=/\evil.com</code>, <code>?next=javascript:alert(1)</code>, <code>?next=/%2f/evil.com</code></td>
+<td><code>sanitizeNextUrl()</code> decodes/normalizes and rejects any non-single-slash relative path, returning <code>/dashboard</code>.</td>
+</tr>
+<tr>
+<td><strong>EC-AUTH-02</strong></td>
+<td>Deep-link to <code>/events/my-event/manage?tab=judging</code> while unauthenticated</td>
+<td><code>src/proxy.ts</code> and <code>requireUser()</code> redirect to <code>/login?next=%2Fevents%2Fmy-event%2Fmanage%3Ftab%3Djudging</code>; login/signup preserves <code>next</code> across magic link and OAuth <code>callbackURL</code>.</td>
+</tr>
+<tr>
+<td><strong>EC-AUTH-03</strong></td>
+<td>OAuth provider returns <code>?error=access_denied</code> or expired magic link redirects to <code>/login?error=auth</code></td>
+<td><code>LoginForm</code> / <code>SignupForm</code> reads <code>?error</code> and renders accessible inline error message instead of failing silently.</td>
+</tr>
+<tr>
+<td><strong>EC-AUTH-04</strong></td>
+<td>Signed-in user visits <code>/</code> and uses <code>RoleToggle</code> in <code>Header</code></td>
+<td><code>HomeHeader</code> wraps <code>&lt;Header&gt;</code> in <code>&lt;RoleProvider&gt;</code> so switching roles persists <code>panelist_role</code> cookie instead of calling a no-op context default.</td>
+</tr>
+<tr>
+<td><strong>EC-AUTH-05</strong></td>
+<td>Session expires while user is on a form and submits a Server Action</td>
+<td>Server action calls <code>requireUser()</code> -&gt; redirects to <code>/login?next=...</code> (or returns explicit auth error cleanly without crashing).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="42-registration-invites-capacity-18-compliance">4.2 Registration, Invites, Capacity &amp; 18+ Compliance<a class="headerlink" href="#42-registration-invites-capacity-18-compliance" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Edge Case</th>
+<th>Expected System Handling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>EC-REG-01</strong></td>
+<td>Client POSTs <code>registerForEvent(id, "organizer")</code> or <code>"co_organizer"</code></td>
+<td>Zod schema rejects role not in self-registrable allowlist (<code>participant</code>, <code>judge</code>, <code>mentor</code>, <code>speaker</code>, <code>volunteer</code>).</td>
+</tr>
+<tr>
+<td><strong>EC-REG-02</strong></td>
+<td>Two users race for the last <code>capacity</code> spot simultaneously</td>
+<td>Wrap capacity check + <code>EventRole</code> insert inside a Serializable/locked Prisma transaction (or post-count recheck) so <code>accepted</code> participants never exceed <code>capacity</code>; overflow goes to <code>waitlisted</code>.</td>
+</tr>
+<tr>
+<td><strong>EC-REG-03</strong></td>
+<td>Accepted participant withdraws (<code>withdrawRegistration</code>) or is rejected (<code>updateRoleStatus</code>) when waitlist exists</td>
+<td><code>promoteFromWaitlist</code> promotes earliest <code>appliedAt</code> waitlisted participant to <code>accepted</code> and logs <code>AuditLog</code>.</td>
+</tr>
+<tr>
+<td><strong>EC-REG-04</strong></td>
+<td>User with <code>User.dob</code> under 18 (or missing <code>attested18Plus: true</code>) tries to register</td>
+<td>Rejected by server-side validation; <code>/terms</code> unambiguously states <strong>18+</strong> (removing legacy <code>13+</code> copy).</td>
+</tr>
+<tr>
+<td><strong>EC-REG-05</strong></td>
+<td>Organizer invites an email that has no <code>users</code> row</td>
+<td><code>inviteToEvent</code> returns explicit error (or creates pending invitation token)—never fakes <code>{ success: true }</code> with no persisted invite.</td>
+</tr>
+<tr>
+<td><strong>EC-REG-06</strong></td>
+<td><code>co_organizer</code> tries to reject or remove <code>Event.ownerId</code></td>
+<td>Blocked with <code>{ error: "Cannot modify the event owner's role" }</code>.</td>
+</tr>
+<tr>
+<td><strong>EC-REG-07</strong></td>
+<td>User has a <code>rejected</code> <code>EventRole</code> on an <code>invite_only</code> event</td>
+<td><code>canViewEvent</code> denies access (<code>404</code>); <code>registerForEvent</code> denies re-application unless re-invited by organizer.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="43-teams-submissions-cross-event-idors">4.3 Teams, Submissions &amp; Cross-Event IDORs<a class="headerlink" href="#43-teams-submissions-cross-event-idors" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Edge Case</th>
+<th>Expected System Handling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>EC-IDOR-01</strong></td>
+<td><code>createSubmission</code> passes <code>trackIds</code> belonging to another event</td>
+<td>Server verifies <code>prisma.track.count({ where: { id: { in: trackIds }, eventId } }) === trackIds.length</code>; rejects mismatch.</td>
+</tr>
+<tr>
+<td><strong>EC-IDOR-02</strong></td>
+<td><code>submitComparison</code> passes <code>winnerId</code> or <code>loserId</code> from a different event or track</td>
+<td>Server verifies both submissions belong to <code>track.eventId</code> and <code>submissionTracks</code> includes <code>data.trackId</code>.</td>
+</tr>
+<tr>
+<td><strong>EC-IDOR-03</strong></td>
+<td><code>castVote</code> passes <code>submissionId</code> from Event B while <code>eventId</code> is Event A</td>
+<td>Server verifies <code>submission.eventId === eventId</code> and <code>stage</code> is eligible.</td>
+</tr>
+<tr>
+<td><strong>EC-IDOR-04</strong></td>
+<td><code>requestMentor</code> passes <code>teamId</code> from Event B while <code>eventId</code> is Event A</td>
+<td>Server verifies <code>team.eventId === eventId</code>.</td>
+</tr>
+<tr>
+<td><strong>EC-IDOR-05</strong></td>
+<td><code>issueCertificate</code> passes <code>trackId</code> from another event or <code>userId</code> with no role on <code>eventId</code></td>
+<td>Server verifies <code>track.eventId === eventId</code> and user participation on <code>eventId</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="44-tickets-qr-check-in-organizations-sponsors">4.4 Tickets, QR Check-In, Organizations &amp; Sponsors<a class="headerlink" href="#44-tickets-qr-check-in-organizations-sponsors" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Edge Case</th>
+<th>Expected System Handling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>EC-TKT-01</strong></td>
+<td>Brute-force guessing of 32-bit <code>PNL-XXXXXXXX</code> ticket codes</td>
+<td>QR tokens use &gt;= 128-bit cryptographic randomness; <code>checkIn</code> is rate-limited per actor/IP; <code>Ticket</code> is visible only to owner &amp; event organizers.</td>
+</tr>
+<tr>
+<td><strong>EC-TKT-02</strong></td>
+<td>Organizer scans a valid ticket from Event B into Event A's check-in</td>
+<td><code>ticket.eventRole.eventId !== eventId</code> returns <code>{ error: "Ticket not for this event" }</code> without marking checked-in.</td>
+</tr>
+<tr>
+<td><strong>EC-TKT-03</strong></td>
+<td>Re-scanning an already checked-in ticket</td>
+<td>Returns <code>{ error: "Already checked in" }</code>, preserving original <code>checkedInAt</code>.</td>
+</tr>
+<tr>
+<td><strong>EC-ORG-01</strong></td>
+<td>Random signed-in user calls <code>updateOrganization</code> or <code>deleteOrganization</code></td>
+<td>Rejected unless user is organization owner/creator (or <code>isAdmin</code>).</td>
+</tr>
+<tr>
+<td><strong>EC-ORG-02</strong></td>
+<td>Deleting organization referenced by <code>Sponsor</code> rows</td>
+<td>Blocked with <code>"Remove all sponsorships before deleting this organization"</code>.</td>
+</tr>
+<tr>
+<td><strong>EC-SPN-01</strong></td>
+<td>Sponsor attempts to view winner contact details without consent</td>
+<td>Blocked unless <code>Submission.consentFlags.sponsorContactConsent === true</code> AND sponsor is linked to that event/track.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="45-api-validation-csv-export-rate-limiting">4.5 API Validation, CSV Export &amp; Rate Limiting<a class="headerlink" href="#45-api-validation-csv-export-rate-limiting" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Edge Case</th>
+<th>Expected System Handling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>EC-API-01</strong></td>
+<td><code>GET /api/events?limit=abc&amp;offset=-1&amp;type=bogus&amp;status=bad</code></td>
+<td>Zod query schema returns HTTP <code>400</code> with structured error JSON (never Prisma <code>NaN</code> / enum <code>500</code>).</td>
+</tr>
+<tr>
+<td><strong>EC-API-02</strong></td>
+<td>Participant name or team name starts with <code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>, <code>\t</code>, or <code>\r</code> in CSV export</td>
+<td><code>csvEscape</code> prefixes dangerous leading characters with <code>'</code> before CSV quoting to prevent Excel/Sheets formula execution.</td>
+</tr>
+<tr>
+<td><strong>EC-API-03</strong></td>
+<td><code>co_organizer</code> calls <code>GET /api/events/[eventId]/export</code></td>
+<td>Allowed (consistent with <code>requireOrganizer</code> which permits both <code>organizer</code> and <code>co_organizer</code>).</td>
+</tr>
+<tr>
+<td><strong>EC-API-04</strong></td>
+<td>Client exceeds API rate limit on <code>/api/*</code></td>
+<td>Returns HTTP <code>429</code> with <code>Retry-After</code>, <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code>, and <code>X-RateLimit-Reset</code>.</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/FasterApiWeb/panelist" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight", "content.code.copy", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
