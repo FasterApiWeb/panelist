@@ -31,7 +31,7 @@ graph LR
 | Branch | URL | Neon branch | Purpose |
 |--------|-----|-------------|---------|
 | feature branches | `panelist-web-git-<branch>-panelist.vercel.app` | `preview/<branch>`, created by the Neon Vercel integration | Per-PR preview |
-| `staging` | [panelist-staging.vercel.app](https://panelist-staging.vercel.app) | `staging` | QA before release |
+| `staging` | [panelist-staging.vercel.app](https://panelist-staging.vercel.app) | `preview/staging`, created by the Neon Vercel integration on the first staging deploy | QA before release |
 | `master` | [panelist-web.vercel.app](https://panelist-web.vercel.app) | `main` (production) | Production |
 
 Each Neon branch has its own data and its own Neon Auth instance (`NEON_AUTH_BASE_URL`), so staging and preview sign-ins never touch production users.
