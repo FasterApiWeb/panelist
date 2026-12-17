@@ -18,7 +18,7 @@ panelist/
 │   │   │   └── settings/        # Profile & account
 │   │   └── lib/
 │   │       ├── actions/         # Server actions
-│   │       ├── supabase/        # Supabase client setup
+│   │       ├── better-auth/     # Better Auth server, browser client, emails
 │   │       ├── validation.ts    # Zod schemas
 │   │       └── auth.ts          # Auth helpers
 │   ├── e2e/                     # E2E tests (Playwright)

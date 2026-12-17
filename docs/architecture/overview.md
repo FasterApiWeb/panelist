@@ -6,8 +6,8 @@
 |---------|-----------|-----|
 | Framework | Next.js 16 (App Router, PPR) | Server components, streaming, partial prerendering |
 | UI | shadcn/ui v4 (Base UI) + Tailwind CSS v4 | Accessible primitives, utility-first styling |
-| Auth | Supabase Auth | Magic link + Google/GitHub OAuth, zero custom auth code |
-| Database | PostgreSQL (Supabase) | Relational model fits event/role/submission domain |
+| Auth | Better Auth (self-hosted) | Magic link + Google/GitHub OAuth, no per-user fees, users stored in the app's own `users` table |
+| Database | PostgreSQL (Neon) | Relational model fits event/role/submission domain; branches give staging and previews their own data |
 | ORM | Prisma | Type-safe queries, schema-as-code, easy migrations |
 | Hosting | Vercel | Serverless deployment with auto-scaling |
 | Testing | Vitest | Fast, ESM-native, works with our validation layer |
@@ -33,19 +33,18 @@ Browser → Vercel (serverless)
             ↓
         Next.js App Router (server components)
             ↓
-        Prisma → Supabase PostgreSQL
+        Prisma → Neon PostgreSQL
 ```
 
-Prisma connects to Supabase via `POSTGRES_URL` (connection pooler, used in production) or `DATABASE_URL` (direct connection, used in local dev).
+The app connects through Neon's pooled `DATABASE_URL`. Prisma CLI commands (`db push`, migrations) use the direct `DATABASE_URL_UNPOOLED`.
 
 ## Auth Flow
 
-1. User signs up/in via Supabase Auth (magic link, Google, or GitHub)
-2. Supabase redirects to `/auth/callback` with an authorization code
-3. Callback route exchanges the code for a session (sets cookies)
-4. `ensureDbUser()` creates or syncs the `User` record in our database
-5. `syncIdentities()` syncs OAuth identities to the `auth_identities` table
-6. `syncProfileLinks()` auto-fills GitHub profile link from OAuth data
+1. User signs up/in with `authClient` from `lib/better-auth/client.ts` (magic link, Google, or GitHub)
+2. Better Auth's handler at `/api/auth/*` creates or finds the row in `users` by email, stores linked providers in `accounts`, and sets a session cookie backed by `sessions`
+3. Magic-link emails go through Resend (`lib/better-auth/email.ts`); in local dev without `RESEND_API_KEY` the link is printed to the server log
+4. `src/proxy.ts` redirects to `/login` when there is no session cookie; pages verify the session itself with `requireUser()`
+5. Linking a GitHub account fills the GitHub profile link (`lib/better-auth/github-profile.ts`)
 
 ## Role System
 

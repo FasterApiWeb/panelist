@@ -19,9 +19,9 @@ async function AppShell({ children }: { children: React.ReactNode }) {
     const dbUser = await ensureDbUser(user);
     isAdmin = dbUser.isAdmin;
     headerUser = {
-      email: user.email ?? "",
-      name: dbUser.displayName || dbUser.name || user.user_metadata?.name,
-      avatarUrl: dbUser.avatarUrl || user.user_metadata?.avatar_url,
+      email: user.email,
+      name: dbUser.displayName || dbUser.name || user.name,
+      avatarUrl: dbUser.avatarUrl || user.image,
       isAdmin,
     };
     unreadNotifications = await prisma.notification.count({

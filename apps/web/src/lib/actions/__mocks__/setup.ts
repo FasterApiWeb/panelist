@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 
-export const mockUser = { id: "supabase-user-1", email: "test@example.com" };
+export const mockUser = { id: "auth-user-1", email: "test@example.com" };
 export const mockDbUser = { id: "db-user-1", email: "test@example.com", name: "Test User" };
 export const mockDbUser2 = { id: "db-user-2", email: "other@example.com", name: "Other User" };
 
