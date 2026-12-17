@@ -20,7 +20,8 @@ export async function issueTicket(
   });
   if (!role) return { error: "Role not found" };
 
-  await requireOrganizerOrFail(role.event.id, dbUser.id);
+  const authErr = await requireOrganizerOrFail(role.event.id, dbUser.id);
+  if (authErr) return authErr;
 
   const existing = await prisma.ticket.findFirst({
     where: { eventRoleId },
@@ -55,7 +56,8 @@ export async function bulkIssueTickets(eventId: string): Promise<Result & { coun
   });
   if (!event) return { error: "Event not found" };
 
-  await requireOrganizerOrFail(eventId, dbUser.id);
+  const authErr = await requireOrganizerOrFail(eventId, dbUser.id);
+  if (authErr) return authErr;
 
   const roles = await prisma.eventRole.findMany({
     where: { eventId, status: "accepted" },
@@ -101,7 +103,8 @@ export async function checkIn(qrCode: string, eventId: string): Promise<Result &
   });
   if (!event) return { error: "Event not found" };
 
-  await requireOrganizerOrFail(eventId, dbUser.id);
+  const authErr = await requireOrganizerOrFail(eventId, dbUser.id);
+  if (authErr) return authErr;
 
   const ticket = await prisma.ticket.findFirst({
     where: { qrCode },
