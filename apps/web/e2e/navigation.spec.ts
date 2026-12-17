@@ -22,7 +22,8 @@ test.describe("Navigation", () => {
   });
 
   test("nonexistent page returns 404", async ({ page }) => {
-    await gotoExpectStatus(page, "/nonexistent-page-xyz", 404);
+    // Under a public prefix: elsewhere the cookie gate sends signed-out users to /login first.
+    await gotoExpectStatus(page, "/about/nonexistent-page-xyz", 404);
   });
 
   test("protected pages redirect unauthenticated users to login with next param", async ({

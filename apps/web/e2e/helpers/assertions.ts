@@ -88,6 +88,15 @@ export async function gotoExpectStatus(
     tracker.allowedHttpStatuses.add(expectedStatus);
   }
   const response = await page.goto(url);
+  // With Cache Components the prerendered shell commits a 200 before a request-time
+  // notFound() runs; Next.js then streams the not-found UI and injects noindex.
+  if (expectedStatus === 404 && response?.status() === 200) {
+    await expect(
+      page.locator('meta[name="robots"][content*="noindex"]').first(),
+      `Expected HTTP 404 or a streamed not-found page for ${url}`,
+    ).toBeAttached();
+    return response;
+  }
   expect(response?.status(), `Expected HTTP ${expectedStatus} for ${url}`).toBe(
     expectedStatus,
   );
@@ -103,5 +112,5 @@ export async function expectNoHorizontalOverflow(page: Page): Promise<void> {
 
 export async function expectBasicA11y(page: Page): Promise<void> {
   await expect(page.locator("h1").first()).toBeVisible();
-  await expect(page.locator("header").first()).toBeVisible();
+  await expect(page.getByRole("main").first()).toBeVisible();
 }

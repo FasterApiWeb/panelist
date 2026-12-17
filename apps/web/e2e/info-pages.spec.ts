@@ -28,7 +28,7 @@ test.describe("Info pages", () => {
   }) => {
     const response = await page.goto("/terms");
     expect(response?.status()).toBe(200);
-    await expect(page.getByRole("heading", { name: /terms/i })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /terms/i })).toBeVisible();
     await expect(page.getByText(/at least 18 years old/i)).toBeVisible();
   });
 });

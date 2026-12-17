@@ -93,9 +93,12 @@ test.describe("Participant authorization & PII boundaries (#40)", () => {
     page,
   }) => {
     await page.goto(`/events/${SEEDED_EVENTS.demo}`);
-    await expect(page.getByText("Your Team: Demo Builders")).toBeVisible();
-    const html = await page.content();
-    expect(html).not.toContain("participant@panelist.dev");
+    const teamCard = page.locator('[data-slot="card"]', {
+      has: page.getByText("Your Team: Demo Builders"),
+    });
+    await expect(teamCard).toBeVisible();
+    // The header's account menu shows the viewer's own email, so scope to the team card.
+    await expect(teamCard).not.toContainText("@");
   });
 });
 
@@ -109,7 +112,7 @@ test.describe("Cross-event judge assignment isolation (#40)", () => {
     await expect(
       page.getByRole("heading", { name: "Your Assignments" }),
     ).toBeVisible();
-    await expect(page.getByText("Cross-Event Isolated App")).toBeVisible();
+    await expect(page.getByText("Cross-Event Isolated App").first()).toBeVisible();
     await expect(page.getByText("Panelist Demo Project")).toHaveCount(0);
   });
 });

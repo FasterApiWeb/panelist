@@ -9,8 +9,8 @@ test.describe("Sponsor representative flows (#42)", () => {
     await expect(
       page.getByRole("heading", { name: "Organizations" }),
     ).toBeVisible();
-    await expect(page.getByText("Demo Corp")).toBeVisible();
-    await expect(page.getByText("Verified")).toBeVisible();
+    await expect(page.getByText("Demo Corp").first()).toBeVisible();
+    await expect(page.getByText("Verified").first()).toBeVisible();
   });
 
   test("sponsor rep sees sponsor_rep registration on demo hackathon", async ({
@@ -28,7 +28,7 @@ test.describe("Sponsor representative flows (#42)", () => {
     await expect(
       page.getByRole("heading", { name: "Your Assignments" }),
     ).toBeVisible();
-    await expect(page.getByText("Cross-Event Isolated App")).toBeVisible();
+    await expect(page.getByText("Cross-Event Isolated App").first()).toBeVisible();
     await expect(
       page.getByText(/Team: Judging Finalists · Track: Demo Corp Track/i),
     ).toBeVisible();
