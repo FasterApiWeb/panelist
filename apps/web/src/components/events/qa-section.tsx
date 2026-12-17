@@ -111,10 +111,11 @@ export function QASection({
                     variant="ghost"
                     size="sm"
                     className="h-7 w-7 p-0"
+                    aria-label="Upvote question"
                     disabled={isPending}
                     onClick={() => handleAction(() => upvoteQuestion(q.id))}
                   >
-                    &#9650;
+                    <span aria-hidden="true">&#9650;</span>
                   </Button>
                   <span className="text-sm font-medium tabular-nums">{q.upvotes}</span>
                 </div>

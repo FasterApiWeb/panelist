@@ -164,7 +164,9 @@ export function RegistrationStatus({
   status: string;
 }) {
   const [isPending, startTransition] = useTransition();
+  const [attested18Plus, setAttested18Plus] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const inviteAttestationId = useId();
   const router = useRouter();
 
   function handleWithdraw() {
@@ -179,7 +181,10 @@ export function RegistrationStatus({
   function handleAccept() {
     setError(null);
     startTransition(async () => {
-      const res = await acceptInvitation(roleId);
+      const res = await acceptInvitation(
+        roleId,
+        attested18Plus ? { attested18Plus: true } : undefined,
+      );
       if (res.error) setError(res.error);
       else router.refresh();
     });
@@ -201,6 +206,19 @@ export function RegistrationStatus({
           You&apos;ve been invited as{" "}
           <span className="font-medium capitalize">{role.replace("_", " ")}</span>
         </p>
+        <div className="flex items-start gap-2 text-left">
+          <Checkbox
+            id={inviteAttestationId}
+            checked={attested18Plus}
+            onCheckedChange={(checked) => setAttested18Plus(checked === true)}
+          />
+          <Label
+            htmlFor={inviteAttestationId}
+            className="text-xs leading-snug text-muted-foreground font-normal cursor-pointer"
+          >
+            I confirm that I am at least 18 years old.
+          </Label>
+        </div>
         <div className="flex gap-2">
           <Button size="sm" disabled={isPending} onClick={handleAccept}>
             Accept
@@ -214,7 +232,11 @@ export function RegistrationStatus({
             Decline
           </Button>
         </div>
-        {error && <p className="text-sm text-destructive">{error}</p>}
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
       </div>
     );
   }

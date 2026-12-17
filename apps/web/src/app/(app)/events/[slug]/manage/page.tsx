@@ -160,23 +160,25 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
         </Card>
       </div>
 
-      <Tabs defaultValue="overview">
-        <TabsList>
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="tracks">Tracks & Rubrics</TabsTrigger>
-          <TabsTrigger value="people">People</TabsTrigger>
-          <TabsTrigger value="submissions">Submissions</TabsTrigger>
-          <TabsTrigger value="announcements">Announcements</TabsTrigger>
-          <TabsTrigger value="timers">Timers</TabsTrigger>
-          <TabsTrigger value="sponsors">Sponsors</TabsTrigger>
-          <TabsTrigger value="checkin">Check-in</TabsTrigger>
-          <TabsTrigger value="certificates">Certificates</TabsTrigger>
-          <TabsTrigger value="judging">Judging</TabsTrigger>
-          <TabsTrigger value="appeals">Appeals</TabsTrigger>
-          {event.type === "conference" && (
-            <TabsTrigger value="talks">Talks</TabsTrigger>
-          )}
-        </TabsList>
+      <Tabs defaultValue="overview" className="min-w-0 w-full">
+        <div className="w-full max-w-full overflow-x-auto pb-1 [-webkit-overflow-scrolling:touch]">
+          <TabsList className="w-max min-w-full justify-start sm:min-w-0 sm:w-fit">
+            <TabsTrigger value="overview" className="flex-none px-2.5 text-xs sm:px-3 sm:text-sm">Overview</TabsTrigger>
+            <TabsTrigger value="tracks" className="flex-none px-2.5 text-xs sm:px-3 sm:text-sm">Tracks &amp; Rubrics</TabsTrigger>
+            <TabsTrigger value="people" className="flex-none px-2.5 text-xs sm:px-3 sm:text-sm">People</TabsTrigger>
+            <TabsTrigger value="submissions" className="flex-none px-2.5 text-xs sm:px-3 sm:text-sm">Submissions</TabsTrigger>
+            <TabsTrigger value="announcements" className="flex-none px-2.5 text-xs sm:px-3 sm:text-sm">Announcements</TabsTrigger>
+            <TabsTrigger value="timers" className="flex-none px-2.5 text-xs sm:px-3 sm:text-sm">Timers</TabsTrigger>
+            <TabsTrigger value="sponsors" className="flex-none px-2.5 text-xs sm:px-3 sm:text-sm">Sponsors</TabsTrigger>
+            <TabsTrigger value="checkin" className="flex-none px-2.5 text-xs sm:px-3 sm:text-sm">Check-in</TabsTrigger>
+            <TabsTrigger value="certificates" className="flex-none px-2.5 text-xs sm:px-3 sm:text-sm">Certificates</TabsTrigger>
+            <TabsTrigger value="judging" className="flex-none px-2.5 text-xs sm:px-3 sm:text-sm">Judging</TabsTrigger>
+            <TabsTrigger value="appeals" className="flex-none px-2.5 text-xs sm:px-3 sm:text-sm">Appeals</TabsTrigger>
+            {event.type === "conference" && (
+              <TabsTrigger value="talks" className="flex-none px-2.5 text-xs sm:px-3 sm:text-sm">Talks</TabsTrigger>
+            )}
+          </TabsList>
+        </div>
 
         <TabsContent value="overview" className="space-y-4 pt-4">
           <Card>
@@ -184,38 +186,38 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
               <CardTitle>Event Details</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 text-sm">
-              <div className="flex justify-between">
+              <div className="flex flex-wrap justify-between gap-2">
                 <span className="text-muted-foreground">Type</span>
                 <span className="capitalize">{event.type}</span>
               </div>
-              <div className="flex justify-between">
+              <div className="flex flex-wrap justify-between gap-2">
                 <span className="text-muted-foreground">Status</span>
                 <span className="capitalize">{event.status.replace("_", " ")}</span>
               </div>
-              <div className="flex justify-between">
+              <div className="flex flex-wrap justify-between gap-2">
                 <span className="text-muted-foreground">Visibility</span>
                 <span className="capitalize">{event.visibility}</span>
               </div>
               {event.startsAt && (
-                <div className="flex justify-between">
+                <div className="flex flex-wrap justify-between gap-2">
                   <span className="text-muted-foreground">Starts</span>
-                  <span>
+                  <span className="text-right">
                     {new Date(event.startsAt).toLocaleString()} ({event.timezone})
                   </span>
                 </div>
               )}
               {event.endsAt && (
-                <div className="flex justify-between">
+                <div className="flex flex-wrap justify-between gap-2">
                   <span className="text-muted-foreground">Ends</span>
-                  <span>
+                  <span className="text-right">
                     {new Date(event.endsAt).toLocaleString()} ({event.timezone})
                   </span>
                 </div>
               )}
               {event.location && (
-                <div className="flex justify-between">
+                <div className="flex flex-wrap justify-between gap-2">
                   <span className="text-muted-foreground">Location</span>
-                  <span>{event.location}</span>
+                  <span className="text-right">{event.location}</span>
                 </div>
               )}
             </CardContent>

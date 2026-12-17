@@ -136,6 +136,7 @@ export function TrackManager({
                             variant="ghost"
                             size="sm"
                             className="text-destructive h-7 px-2"
+                            aria-label={`Delete criterion ${c.name}`}
                             onClick={() => {
                               startTransition(async () => {
                                 await deleteCriterion(c.id);
@@ -144,7 +145,7 @@ export function TrackManager({
                             }}
                             disabled={isPending}
                           >
-                            ×
+                            <span aria-hidden="true">×</span>
                           </Button>
                         )}
                       </div>
