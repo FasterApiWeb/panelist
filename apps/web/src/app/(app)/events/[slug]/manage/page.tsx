@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@panelist/db";
-import { requireUser } from "@/lib/auth";
+import { ensureDbUser, requireUser } from "@/lib/auth";
+import { listPublicSponsorDirectory } from "@/lib/queries/sponsors";
+import { resolveUserEventRoles } from "@/lib/visibility";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -31,9 +33,10 @@ export const metadata: Metadata = {
 async function ManageEventContent({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const user = await requireUser();
+  const dbUser = await ensureDbUser(user);
 
-  const event = await prisma.event.findUnique({
-    where: { slug },
+  const event = await prisma.event.findFirst({
+    where: { slug, deletedAt: null },
     include: {
       tracks: {
         include: {
@@ -55,9 +58,16 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
         orderBy: { title: "asc" },
       },
       sponsors: {
-        include: { organization: { select: { name: true } } },
+        include: {
+          organization: {
+            select: { id: true, name: true, domain: true, verified: true },
+          },
+          tracks: { select: { id: true, name: true } },
+        },
       },
-      sponsorshipRequests: true,
+      sponsorshipRequests: {
+        orderBy: { createdAt: "desc" },
+      },
       certificates: {
         include: { user: { select: { name: true } } },
         orderBy: { issuedAt: "desc" },
@@ -88,33 +98,43 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
 
   if (!event) notFound();
 
-  const isOrganizer = event.eventRoles.some(
-    (r) =>
-      r.userId === user.id &&
-      (r.role === "organizer" || r.role === "co_organizer") &&
-      r.status === "accepted"
+  const resolved = resolveUserEventRoles(
+    event.ownerId,
+    { id: dbUser.id, isAdmin: dbUser.isAdmin },
+    event.eventRoles.filter((r) => r.userId === dbUser.id),
   );
 
-  if (!isOrganizer) redirect(`/events/${slug}`);
+  if (!resolved.isOrganizer && !resolved.isAdmin) redirect(`/events/${slug}`);
 
   const participants = event.eventRoles.filter((r) => r.role === "participant");
   const judges = event.eventRoles.filter((r) => r.role === "judge");
 
   const editable = ["draft", "open"].includes(event.status);
 
-  const appeals = await prisma.appeal.findMany({
-    where: { result: { eventId: event.id } },
-    include: {
-      team: { select: { name: true } },
-      result: {
-        include: {
-          track: { select: { name: true } },
-          submission: { select: { title: true } },
+  const [appeals, discoverableOrgs] = await Promise.all([
+    prisma.appeal.findMany({
+      where: { result: { eventId: event.id } },
+      include: {
+        team: { select: { name: true } },
+        result: {
+          include: {
+            track: { select: { name: true } },
+            submission: { select: { title: true } },
+          },
         },
       },
-    },
-    orderBy: { at: "desc" },
-  });
+      orderBy: { at: "desc" },
+    }),
+    listPublicSponsorDirectory(),
+  ]);
+
+  const confirmedSponsors = event.sponsors
+    .filter((s) => s.status === "confirmed")
+    .map((s) => ({
+      id: s.id,
+      name: s.organization.name,
+      tier: s.tier,
+    }));
 
   return (
     <div className="space-y-6">
@@ -159,23 +179,25 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
         </Card>
       </div>
 
-      <Tabs defaultValue="overview">
-        <TabsList>
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="tracks">Tracks & Rubrics</TabsTrigger>
-          <TabsTrigger value="people">People</TabsTrigger>
-          <TabsTrigger value="submissions">Submissions</TabsTrigger>
-          <TabsTrigger value="announcements">Announcements</TabsTrigger>
-          <TabsTrigger value="timers">Timers</TabsTrigger>
-          <TabsTrigger value="sponsors">Sponsors</TabsTrigger>
-          <TabsTrigger value="checkin">Check-in</TabsTrigger>
-          <TabsTrigger value="certificates">Certificates</TabsTrigger>
-          <TabsTrigger value="judging">Judging</TabsTrigger>
-          <TabsTrigger value="appeals">Appeals</TabsTrigger>
-          {event.type === "conference" && (
-            <TabsTrigger value="talks">Talks</TabsTrigger>
-          )}
-        </TabsList>
+      <Tabs defaultValue="overview" className="min-w-0 w-full">
+        <div className="w-full max-w-full overflow-x-auto pb-1 [-webkit-overflow-scrolling:touch]">
+          <TabsList className="w-max min-w-full justify-start sm:min-w-0 sm:w-fit">
+            <TabsTrigger value="overview" className="flex-none px-2.5 text-xs sm:px-3 sm:text-sm">Overview</TabsTrigger>
+            <TabsTrigger value="tracks" className="flex-none px-2.5 text-xs sm:px-3 sm:text-sm">Tracks &amp; Rubrics</TabsTrigger>
+            <TabsTrigger value="people" className="flex-none px-2.5 text-xs sm:px-3 sm:text-sm">People</TabsTrigger>
+            <TabsTrigger value="submissions" className="flex-none px-2.5 text-xs sm:px-3 sm:text-sm">Submissions</TabsTrigger>
+            <TabsTrigger value="announcements" className="flex-none px-2.5 text-xs sm:px-3 sm:text-sm">Announcements</TabsTrigger>
+            <TabsTrigger value="timers" className="flex-none px-2.5 text-xs sm:px-3 sm:text-sm">Timers</TabsTrigger>
+            <TabsTrigger value="sponsors" className="flex-none px-2.5 text-xs sm:px-3 sm:text-sm">Sponsors</TabsTrigger>
+            <TabsTrigger value="checkin" className="flex-none px-2.5 text-xs sm:px-3 sm:text-sm">Check-in</TabsTrigger>
+            <TabsTrigger value="certificates" className="flex-none px-2.5 text-xs sm:px-3 sm:text-sm">Certificates</TabsTrigger>
+            <TabsTrigger value="judging" className="flex-none px-2.5 text-xs sm:px-3 sm:text-sm">Judging</TabsTrigger>
+            <TabsTrigger value="appeals" className="flex-none px-2.5 text-xs sm:px-3 sm:text-sm">Appeals</TabsTrigger>
+            {event.type === "conference" && (
+              <TabsTrigger value="talks" className="flex-none px-2.5 text-xs sm:px-3 sm:text-sm">Talks</TabsTrigger>
+            )}
+          </TabsList>
+        </div>
 
         <TabsContent value="overview" className="space-y-4 pt-4">
           <Card>
@@ -183,38 +205,38 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
               <CardTitle>Event Details</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 text-sm">
-              <div className="flex justify-between">
+              <div className="flex flex-wrap justify-between gap-2">
                 <span className="text-muted-foreground">Type</span>
                 <span className="capitalize">{event.type}</span>
               </div>
-              <div className="flex justify-between">
+              <div className="flex flex-wrap justify-between gap-2">
                 <span className="text-muted-foreground">Status</span>
                 <span className="capitalize">{event.status.replace("_", " ")}</span>
               </div>
-              <div className="flex justify-between">
+              <div className="flex flex-wrap justify-between gap-2">
                 <span className="text-muted-foreground">Visibility</span>
                 <span className="capitalize">{event.visibility}</span>
               </div>
               {event.startsAt && (
-                <div className="flex justify-between">
+                <div className="flex flex-wrap justify-between gap-2">
                   <span className="text-muted-foreground">Starts</span>
-                  <span>
+                  <span className="text-right">
                     {new Date(event.startsAt).toLocaleString()} ({event.timezone})
                   </span>
                 </div>
               )}
               {event.endsAt && (
-                <div className="flex justify-between">
+                <div className="flex flex-wrap justify-between gap-2">
                   <span className="text-muted-foreground">Ends</span>
-                  <span>
+                  <span className="text-right">
                     {new Date(event.endsAt).toLocaleString()} ({event.timezone})
                   </span>
                 </div>
               )}
               {event.location && (
-                <div className="flex justify-between">
+                <div className="flex flex-wrap justify-between gap-2">
                   <span className="text-muted-foreground">Location</span>
-                  <span>{event.location}</span>
+                  <span className="text-right">{event.location}</span>
                 </div>
               )}
             </CardContent>
@@ -226,11 +248,13 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
             eventId={event.id}
             tracks={event.tracks.map((t) => ({
               ...t,
+              sponsorId: t.sponsorId,
               rubric: t.rubric
                 ? { ...t.rubric, lockedAt: t.rubric.lockedAt }
                 : null,
             }))}
             editable={editable}
+            confirmedSponsors={confirmedSponsors}
           />
         </TabsContent>
 
@@ -333,10 +357,17 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
         <TabsContent value="sponsors" className="pt-4">
           <SponsorManager
             eventId={event.id}
+            eventStatus={event.status}
+            eventVisibility={event.visibility}
+            seekingSponsors={event.seekingSponsors}
             sponsors={event.sponsors.map((s) => ({
               id: s.id,
+              organizationId: s.organizationId,
               tier: s.tier,
+              status: s.status,
+              confirmedAt: s.confirmedAt?.toISOString() ?? null,
               organization: { name: s.organization.name },
+              tracks: s.tracks,
             }))}
             requests={event.sponsorshipRequests.map((r) => ({
               id: r.id,
@@ -345,7 +376,11 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
               tier: r.tier,
               message: r.message,
               status: r.status,
+              direction: r.direction,
+              organizationId: r.organizationId,
             }))}
+            discoverableOrgs={discoverableOrgs}
+            defaultContact={dbUser.email}
           />
         </TabsContent>
 

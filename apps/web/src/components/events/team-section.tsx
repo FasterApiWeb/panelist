@@ -21,7 +21,14 @@ type TeamData = {
   name: string;
   captainId: string;
   locked: boolean;
-  members: { userId: string; user: { name: string | null; email: string } }[];
+  members: {
+    userId: string;
+    user: {
+      name: string | null;
+      displayName?: string | null;
+      handle?: string | null;
+    };
+  }[];
 };
 
 export function TeamSection({
@@ -88,7 +95,9 @@ export function TeamSection({
               {myTeam.members.map((m) => (
                 <div key={m.userId} className="flex items-center justify-between text-sm">
                   <span>
-                    {m.user.name || m.user.email}
+                    {m.user.displayName ||
+                      m.user.name ||
+                      (m.user.handle ? `@${m.user.handle}` : "Participant")}
                     {m.userId === myTeam.captainId && (
                       <Badge variant="outline" className="ml-2 text-xs">Captain</Badge>
                     )}

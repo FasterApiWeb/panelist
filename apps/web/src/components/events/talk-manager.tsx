@@ -4,16 +4,8 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { updateTalkStatus, scheduleTalk, deleteTalk } from "@/lib/actions/talks";
 
 type TalkData = {
@@ -36,7 +28,6 @@ const statusColors: Record<string, string> = {
 };
 
 export function TalkManager({
-  eventId,
   talks,
 }: {
   eventId: string;

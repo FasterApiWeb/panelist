@@ -6,19 +6,28 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { authClient, authErrorFrom } from "@/lib/better-auth/client";
+import { DEFAULT_POST_AUTH_PATH, sanitizeNextClientUrl } from "@/components/url-safety";
 
-export function LoginForm() {
+export function LoginForm({
+  nextUrl = DEFAULT_POST_AUTH_PATH,
+  initialError = null,
+}: {
+  nextUrl?: string;
+  initialError?: string | null;
+} = {}) {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError);
+
+  const callbackURL = sanitizeNextClientUrl(nextUrl);
 
   async function handleMagicLink(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError(null);
     const error = await authErrorFrom(
-      authClient.signIn.magicLink({ email, callbackURL: "/dashboard" }),
+      authClient.signIn.magicLink({ email, callbackURL }),
       "Could not send the sign-in link",
     );
     setLoading(false);
@@ -33,7 +42,7 @@ export function LoginForm() {
     setError(null);
     setError(
       await authErrorFrom(
-        authClient.signIn.social({ provider, callbackURL: "/dashboard" }),
+        authClient.signIn.social({ provider, callbackURL }),
         "Sign-in failed",
       ),
     );
@@ -53,7 +62,10 @@ export function LoginForm() {
   return (
     <div className="space-y-4">
       {error && (
-        <div className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">
+        <div
+          role="alert"
+          className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive"
+        >
           {error}
         </div>
       )}

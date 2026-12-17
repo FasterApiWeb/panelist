@@ -2,6 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser, ensureDbUser } from "@/lib/auth";
+import {
+  scheduleTalkSchema,
+  submitTalkSchema,
+  updateTalkStatusSchema,
+  uuidSchema,
+} from "@/lib/validation";
 import { prisma } from "@panelist/db";
 import { requireOrganizerOrFail, logAudit } from "./shared";
 
@@ -9,31 +15,34 @@ type Result = { error?: string; success?: boolean };
 
 export async function submitTalk(
   eventId: string,
-  data: { title: string; abstract?: string; format: string }
+  data: { title: string; abstract?: string; format: string },
 ): Promise<Result> {
   const user = await requireUser();
   const dbUser = await ensureDbUser(user);
 
-  if (!data.title.trim()) return { error: "Title is required" };
+  const parsed = submitTalkSchema.safeParse({ eventId, ...data });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0].message };
+  }
 
   const event = await prisma.event.findUnique({
-    where: { id: eventId },
+    where: { id: parsed.data.eventId, deletedAt: null },
     select: { slug: true, type: true, status: true },
   });
   if (!event) return { error: "Event not found" };
   if (event.type !== "conference") return { error: "Not a conference" };
 
   const role = await prisma.eventRole.findFirst({
-    where: { eventId, userId: dbUser.id, status: "accepted" },
+    where: { eventId: parsed.data.eventId, userId: dbUser.id, status: "accepted" },
   });
   if (!role) return { error: "You must be registered" };
 
   const talk = await prisma.talk.create({
     data: {
-      eventId,
-      title: data.title.trim(),
-      abstract: data.abstract?.trim() || null,
-      format: data.format as "talk" | "workshop" | "panel",
+      eventId: parsed.data.eventId,
+      title: parsed.data.title,
+      abstract: parsed.data.abstract || null,
+      format: parsed.data.format,
     },
   });
 
@@ -43,7 +52,7 @@ export async function submitTalk(
 
   await logAudit({
     actorId: dbUser.id,
-    eventId,
+    eventId: parsed.data.eventId,
     entity: "talk",
     entityId: talk.id,
     action: "submitted",
@@ -56,34 +65,39 @@ export async function submitTalk(
 
 export async function updateTalkStatus(
   talkId: string,
-  status: string
+  status: string,
 ): Promise<Result> {
   const user = await requireUser();
   const dbUser = await ensureDbUser(user);
 
+  const parsed = updateTalkStatusSchema.safeParse({ talkId, status });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0].message };
+  }
+
   const talk = await prisma.talk.findUnique({
-    where: { id: talkId },
-    include: { event: { select: { id: true, slug: true } } },
+    where: { id: parsed.data.talkId },
+    include: { event: { select: { id: true, slug: true, deletedAt: true } } },
   });
-  if (!talk) return { error: "Talk not found" };
+  if (!talk || talk.event.deletedAt !== null) return { error: "Talk not found" };
 
   const authErr = await requireOrganizerOrFail(talk.event.id, dbUser.id);
   if (authErr) return authErr;
 
   const before = talk.status;
   await prisma.talk.update({
-    where: { id: talkId },
-    data: { status: status as "submitted" | "accepted" | "rejected" | "waitlisted" | "confirmed" },
+    where: { id: talk.id },
+    data: { status: parsed.data.status },
   });
 
   await logAudit({
     actorId: dbUser.id,
     eventId: talk.event.id,
     entity: "talk",
-    entityId: talkId,
+    entityId: talk.id,
     action: "status_updated",
     before: { status: before },
-    after: { status },
+    after: { status: parsed.data.status },
   });
 
   revalidatePath(`/events/${talk.event.slug}/manage`);
@@ -92,26 +106,40 @@ export async function updateTalkStatus(
 
 export async function scheduleTalk(
   talkId: string,
-  data: { room?: string; startsAt?: string }
+  data: { room?: string; startsAt?: string },
 ): Promise<Result> {
   const user = await requireUser();
   const dbUser = await ensureDbUser(user);
 
+  const parsed = scheduleTalkSchema.safeParse({ talkId, ...data });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0].message };
+  }
+
   const talk = await prisma.talk.findUnique({
-    where: { id: talkId },
-    include: { event: { select: { id: true, slug: true } } },
+    where: { id: parsed.data.talkId },
+    include: { event: { select: { id: true, slug: true, deletedAt: true } } },
   });
-  if (!talk) return { error: "Talk not found" };
+  if (!talk || talk.event.deletedAt !== null) return { error: "Talk not found" };
 
   const authErr = await requireOrganizerOrFail(talk.event.id, dbUser.id);
   if (authErr) return authErr;
 
   await prisma.talk.update({
-    where: { id: talkId },
+    where: { id: talk.id },
     data: {
-      room: data.room || null,
-      startsAt: data.startsAt ? new Date(data.startsAt) : null,
+      room: parsed.data.room || null,
+      startsAt: parsed.data.startsAt ? new Date(parsed.data.startsAt) : null,
     },
+  });
+
+  await logAudit({
+    actorId: dbUser.id,
+    eventId: talk.event.id,
+    entity: "talk",
+    entityId: talk.id,
+    action: "scheduled",
+    after: { room: parsed.data.room ?? null, startsAt: parsed.data.startsAt ?? null },
   });
 
   revalidatePath(`/events/${talk.event.slug}/manage`);
@@ -122,14 +150,17 @@ export async function deleteTalk(talkId: string): Promise<Result> {
   const user = await requireUser();
   const dbUser = await ensureDbUser(user);
 
+  const parsedId = uuidSchema.safeParse(talkId);
+  if (!parsedId.success) return { error: parsedId.error.issues[0].message };
+
   const talk = await prisma.talk.findUnique({
-    where: { id: talkId },
+    where: { id: parsedId.data },
     include: {
-      event: { select: { id: true, slug: true } },
+      event: { select: { id: true, slug: true, deletedAt: true } },
       speakers: { select: { userId: true } },
     },
   });
-  if (!talk) return { error: "Talk not found" };
+  if (!talk || talk.event.deletedAt !== null) return { error: "Talk not found" };
 
   const isSpeaker = talk.speakers.some((s) => s.userId === dbUser.id);
   const isOrganizer = await prisma.eventRole.findFirst({
@@ -142,13 +173,13 @@ export async function deleteTalk(talkId: string): Promise<Result> {
   });
   if (!isSpeaker && !isOrganizer) return { error: "Not authorized" };
 
-  await prisma.talk.delete({ where: { id: talkId } });
+  await prisma.talk.delete({ where: { id: talk.id } });
 
   await logAudit({
     actorId: dbUser.id,
     eventId: talk.event.id,
     entity: "talk",
-    entityId: talkId,
+    entityId: talk.id,
     action: "deleted",
   });
 

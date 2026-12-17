@@ -2,9 +2,17 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { createTrack, deleteTrack, addCriterion, deleteCriterion } from "@/lib/actions/tracks";
 
@@ -22,24 +30,36 @@ type Track = {
   id: string;
   name: string;
   prize: string | null;
+  sponsorId?: string | null;
   rubricId: string | null;
   rubric: { id: string; lockedAt: Date | null; criteria: Criterion[] } | null;
+};
+
+export type ConfirmedTrackSponsorOption = {
+  id: string;
+  name: string;
+  tier: string;
 };
 
 export function TrackManager({
   eventId,
   tracks,
   editable,
+  confirmedSponsors = [],
 }: {
   eventId: string;
   tracks: Track[];
   editable: boolean;
+  confirmedSponsors?: ConfirmedTrackSponsorOption[];
 }) {
   const [showAddTrack, setShowAddTrack] = useState(false);
+  const [selectedSponsorId, setSelectedSponsorId] = useState<string>("none");
   const [expandedTrack, setExpandedTrack] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
+
+  const sponsorMap = new Map(confirmedSponsors.map((s) => [s.id, s]));
 
   function handleCreateTrack(formData: FormData) {
     setError(null);
@@ -48,6 +68,7 @@ export function TrackManager({
       if (result.error) setError(result.error);
       else {
         setShowAddTrack(false);
+        setSelectedSponsorId("none");
         router.refresh();
       }
     });
@@ -62,11 +83,20 @@ export function TrackManager({
 
   return (
     <div className="space-y-4">
-      {tracks.map((track) => (
+      {tracks.map((track) => {
+        const linkedSponsor = track.sponsorId ? sponsorMap.get(track.sponsorId) : undefined;
+        return (
         <Card key={track.id}>
           <CardHeader className="pb-3">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-base">{track.name}</CardTitle>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <CardTitle className="text-base">{track.name}</CardTitle>
+                {linkedSponsor && (
+                  <Badge variant="outline" className="text-xs">
+                    Sponsor: {linkedSponsor.name}
+                  </Badge>
+                )}
+              </div>
               <div className="flex items-center gap-2">
                 {track.prize && (
                   <span className="text-sm text-muted-foreground">
@@ -136,6 +166,7 @@ export function TrackManager({
                             variant="ghost"
                             size="sm"
                             className="text-destructive h-7 px-2"
+                            aria-label={`Delete criterion ${c.name}`}
                             onClick={() => {
                               startTransition(async () => {
                                 await deleteCriterion(c.id);
@@ -144,7 +175,7 @@ export function TrackManager({
                             }}
                             disabled={isPending}
                           >
-                            ×
+                            <span aria-hidden="true">×</span>
                           </Button>
                         )}
                       </div>
@@ -162,7 +193,8 @@ export function TrackManager({
             </CardContent>
           )}
         </Card>
-      ))}
+        );
+      })}
 
       {editable && (
         <>
@@ -177,9 +209,46 @@ export function TrackManager({
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor="trackPrize">Prize (optional)</Label>
-                      <Input id="trackPrize" name="prize" placeholder="$1000" />
+                      <Input id="trackPrize" name="prize" placeholder="Award recognition or credits" />
                     </div>
                   </div>
+                  {confirmedSponsors.length > 0 && (
+                    <div className="space-y-1.5">
+                      <Label htmlFor="trackSponsor">Linked Sponsor (optional)</Label>
+                      <input
+                        type="hidden"
+                        name="sponsorId"
+                        value={selectedSponsorId === "none" ? "" : selectedSponsorId}
+                      />
+                      <Select
+                        value={selectedSponsorId}
+                        onValueChange={(value) => {
+                          if (value) setSelectedSponsorId(value);
+                        }}
+                      >
+                        <SelectTrigger id="trackSponsor" className="w-full sm:w-72">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none" label="None (General track)">
+                            None (General track)
+                          </SelectItem>
+                          {confirmedSponsors.map((s) => (
+                            <SelectItem
+                              key={s.id}
+                              value={s.id}
+                              label={`${s.name} (${s.tier})`}
+                            >
+                              {s.name} ({s.tier})
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <p className="text-xs text-muted-foreground">
+                        Sponsor reps assigned as judges can only score tracks linked to their confirmed sponsor.
+                      </p>
+                    </div>
+                  )}
                   {error && <p className="text-sm text-destructive">{error}</p>}
                   <div className="flex gap-2">
                     <Button type="submit" size="sm" disabled={isPending}>
@@ -189,7 +258,10 @@ export function TrackManager({
                       type="button"
                       variant="ghost"
                       size="sm"
-                      onClick={() => setShowAddTrack(false)}
+                      onClick={() => {
+                        setShowAddTrack(false);
+                        setSelectedSponsorId("none");
+                      }}
                     >
                       Cancel
                     </Button>

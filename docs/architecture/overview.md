@@ -4,59 +4,66 @@
 
 | Concern | Technology | Why |
 |---------|-----------|-----|
-| Framework | Next.js 16 (App Router, PPR) | Server components, streaming, partial prerendering |
+| Framework | Next.js 16 (App Router, PPR) | Server components, streaming, partial prerendering (`cacheComponents: true`) |
 | UI | shadcn/ui v4 (Base UI) + Tailwind CSS v4 | Accessible primitives, utility-first styling |
-| Auth | Better Auth (self-hosted) | Magic link + Google/GitHub OAuth, no per-user fees, users stored in the app's own `users` table |
-| Database | PostgreSQL (Neon) | Relational model fits event/role/submission domain; branches give staging and previews their own data |
-| ORM | Prisma | Type-safe queries, schema-as-code, easy migrations |
+| Auth | Better Auth (self-hosted) | Magic link + Google/GitHub OAuth, no per-user fees, users stored in `users` |
+| Database | PostgreSQL (Neon) | Relational model fits event/role/submission domain; branches isolate staging and previews |
+| ORM | Prisma | Type-safe queries, schema-as-code, `@prisma/adapter-pg` connection pooling |
 | Hosting | Vercel | Serverless deployment with auto-scaling |
-| Testing | Vitest | Fast, ESM-native, works with our validation layer |
+| Testing | Vitest + Playwright | Fast ESM unit tests + browser E2E verification |
 
 ## Monorepo Layout
 
 ```
 panelist/
-├── apps/web/           → Next.js frontend (the only app for now)
-├── packages/db/        → Prisma schema + generated client
-├── packages/shared/    → Shared types, constants, utilities
-└── docs/               → Project documentation
+├── apps/web/           → Next.js application (pages, API routes, server actions)
+├── packages/db/        → Prisma schema, seed script, and generated client
+├── packages/shared/    → Shared types, constants, and structured JSON logger
+├── contracts/          → Cross-team TypeScript contracts (visibility, RBAC, rate-limit, sponsors, MELT)
+├── security/           → Threat model, security controls, and audit log
+└── docs/               → Project documentation (MkDocs)
 ```
 
-Packages are linked via npm workspaces. Import paths:
+Packages are linked via npm workspaces:
 - `@panelist/db` → `packages/db/src/index.ts`
 - `@panelist/shared` → `packages/shared/src/index.ts`
 
-## Request Flow
+## Request & Security Flow
 
 ```
-Browser → Vercel (serverless)
+Browser → Next.js Proxy (apps/web/src/proxy.ts)
+            ├── Optimistic session cookie check (redirects with sanitized ?next=)
+            ├── Content-Security-Policy header (SHA-256 theme script hash)
             ↓
-        Next.js App Router (server components)
+        App Router Pages / API Routes / Server Actions
+            ├── Rate limiting (apps/web/src/lib/rate-limit.ts)
+            ├── Session verification (getUser / requireUser)
+            ├── Visibility & RBAC checks (visibility.ts, auth-rbac.ts)
             ↓
-        Prisma → Neon PostgreSQL
+        Prisma Lazy Proxy → Neon PostgreSQL (or local Docker Postgres)
 ```
 
 The app connects through Neon's pooled `DATABASE_URL`. Prisma CLI commands (`db push`, migrations) use the direct `DATABASE_URL_UNPOOLED`.
 
 ## Auth Flow
 
-1. User signs up/in with `authClient` from `lib/better-auth/client.ts` (magic link, Google, or GitHub)
-2. Better Auth's handler at `/api/auth/*` creates or finds the row in `users` by email, stores linked providers in `accounts`, and sets a session cookie backed by `sessions`
-3. Magic-link emails go through Resend (`lib/better-auth/email.ts`); in local dev without `RESEND_API_KEY` the link is printed to the server log
-4. `src/proxy.ts` redirects to `/login` when there is no session cookie; pages verify the session itself with `requireUser()`
-5. Linking a GitHub account fills the GitHub profile link (`lib/better-auth/github-profile.ts`)
+1. User signs up/in with `authClient` from `apps/web/src/lib/better-auth/client.ts` (magic link, Google, or GitHub) after confirming 18+ eligibility.
+2. Better Auth's handler at `/api/auth/[...path]` creates or finds the row in `users` by email, stores linked providers in `accounts`, and sets a session cookie backed by `sessions`.
+3. Magic-link emails go through Resend (`apps/web/src/lib/better-auth/email.ts`); in local development without `RESEND_API_KEY` (and outside Vercel), the link is printed to the server log.
+4. `apps/web/src/proxy.ts` redirects unauthenticated requests on protected routes to `/login?next=...` using `sanitizeNextUrl()` to prevent open redirects. Because `proxy.ts` only checks cookie presence, every protected page, API route, and server action verifies the session server-side via `getUser()` / `requireUser()`.
+5. Linking a GitHub account fills the GitHub profile link (`apps/web/src/lib/better-auth/github-profile.ts`).
 
 ## Role System
 
-Two orthogonal concepts: **roles** and **admin**.
+Two orthogonal concepts: **UI active role** and **server-enforced authorization**.
 
-### Roles
+### UI Active Role
 
-The active role is stored in a cookie (`panelist_role`) and read by:
+The active UI perspective is stored in a cookie (`panelist_role`) and read by:
 - **Server**: `getActiveRole()` in `role-server.ts` reads from `cookies()`
 - **Client**: `useRole()` hook reads from `RoleProvider` context
 
-Roles gate UI visibility via `RoleGate`:
+Roles gate UI navigation affordances via `RoleGate`:
 ```tsx
 <RoleGate allow={["organizer"]} adminOverride>
   <CreateEventButton />
@@ -68,30 +75,40 @@ File separation prevents server/client import contamination:
 - `role-server.ts` — server-only (imports `cookies`)
 - `role-provider.tsx` — client context (writes the cookie)
 
-### Admin Mode
+`panelist_role` is strictly a UI preference and never grants server-side permissions.
 
-Admin is a **property of the user** (`isAdmin` on `User` model), not a role. It's a client-side toggle:
-- `isAdmin` — user has admin privileges (from DB)
-- `adminEnabled` — admin has toggled the switch ON (client state)
-- `adminOverride` on `RoleGate` — allows admin to bypass role checks
+### Event Authorization & Admin Mode
+
+- **Event Roles (`EventRole`)**: Stored in `event_roles` (`organizer`, `co_organizer`, `judge`, `mentor`, `participant`, `speaker`, `volunteer`, `sponsor_rep`) with status (`applied`, `invited`, `accepted`, `rejected`, `waitlisted`). Multi-role resolution (`resolveUserEventRoles` in `apps/web/src/lib/visibility.ts`) evaluates all accepted roles rather than picking a single role.
+- **Event Visibility (`canViewEvent`)**: Central server predicate enforcing `deletedAt === null`, `draft` visibility (owner/organizers/admin), and `invite_only` visibility across pages and API routes.
+- **Admin Mode**: `User.isAdmin` is stored in PostgreSQL; the UI gates admin navigation behind a client `adminEnabled` toggle, while server-side admin actions verify `dbUser.isAdmin` directly.
 
 ## Server Actions
 
-All mutations go through server actions in `src/lib/actions/`. Shared utilities:
-- `shared.ts` — `getAuthenticatedUser()`, `requireOrganizer()`, `logAudit()`
-- `validation.ts` — Zod schemas for all input types
+Mutations go through server actions in `apps/web/src/lib/actions/`. Shared internal helpers live in `shared.ts` (without `"use server"`, so they are never exposed as client-callable endpoints):
+- `shared.ts` — `getAuthenticatedUser()`, `requireOrganizer()`, `requireOrganizerOrFail()`, `assertOrganizer()`, `logAudit()`
+- `validation.ts` — Zod schemas for action inputs
 
 Each action follows this pattern:
-1. Authenticate the user
+1. Authenticate the user (`requireUser` + `ensureDbUser`)
 2. Validate input with Zod
-3. Check authorization (role/organizer check)
+3. Check authorization (role, ownership, cross-event IDOR, and rate limits where applicable)
 4. Perform the mutation
-5. Log to audit trail
-6. Revalidate affected paths
+5. Log to `audit_logs`
+6. Revalidate affected paths and return `ActionResult<T>`
+
+See [API Guide](../API_GUIDE.md) for REST endpoints, error schemas, rate limits, and server action domain boundaries.
+
+## Observability (MELT)
+
+- **Metrics**: `@vercel/analytics` and `@vercel/speed-insights` (with matching CSP rules in `proxy.ts`).
+- **Events**: `AuditLog` (`audit_logs`) with `AuditCategory`, optional `requestId`, and redacted `before`/`after`/`metadata` snapshots.
+- **Logs**: Zero-dependency structured JSON logger (`packages/shared/src/logger.ts`) with recursive redaction of secrets and PII (`redactTelemetryObject`).
+- **Traces**: OpenTelemetry instrumentation via `@vercel/otel` (`serviceName: "panelist-web"`).
 
 ## Partial Prerendering (PPR)
 
-This app uses `cacheComponents: true` which enables PPR.
+This app uses `cacheComponents: true` in `apps/web/next.config.ts`, which enables PPR.
 
 **Rules:**
 - Never use `export const dynamic` or `export const revalidate` — incompatible with `cacheComponents`
@@ -105,9 +122,9 @@ The Prisma client uses a lazy proxy pattern for initialization:
 
 ```
 packages/db/src/index.ts
-  → Connects via DATABASE_URL (Neon pooled connection) using pg pool
+  → Connects via DATABASE_URL (Neon pooled connection or local Postgres) using pg pool
   → Creates PrismaClient with @prisma/adapter-pg
   → Wraps in a Proxy for lazy initialization
 ```
 
-See [Deployment](../guides/deployment.md) for environment setup.
+See [Deployment](../guides/deployment.md) and [Runbook](../RUNBOOK.md) for environment setup and operations.

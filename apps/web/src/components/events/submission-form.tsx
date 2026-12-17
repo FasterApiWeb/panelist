@@ -8,6 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { safeHref } from "@/components/url-safety";
+import { WinnerContactConsent } from "@/components/sponsors/winner-contact-consent";
 import { createSubmission, updateSubmission } from "@/lib/actions/submissions";
 
 type TrackOption = { id: string; name: string };
@@ -22,6 +24,7 @@ type ExistingSubmission = {
   stage: string;
   isLate: boolean;
   submittedAt: Date | null;
+  consentFlags?: unknown;
 };
 
 export function SubmissionForm({
@@ -77,28 +80,42 @@ export function SubmissionForm({
               </p>
             )}
           </div>
-          <div className="flex flex-wrap gap-4 text-sm">
-            {submission.repoUrl && (
-              <a href={submission.repoUrl} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">
-                Repository
-              </a>
-            )}
-            {submission.demoUrl && (
-              <a href={submission.demoUrl} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">
-                Demo
-              </a>
-            )}
-            {submission.videoUrl && (
-              <a href={submission.videoUrl} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">
-                Video
-              </a>
-            )}
-          </div>
+          {(() => {
+            const repoHref = safeHref(submission.repoUrl);
+            const demoHref = safeHref(submission.demoUrl);
+            const videoHref = safeHref(submission.videoUrl);
+            if (!repoHref && !demoHref && !videoHref) return null;
+            return (
+              <div className="flex flex-wrap gap-4 text-sm">
+                {repoHref && (
+                  <a href={repoHref} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">
+                    Repository
+                  </a>
+                )}
+                {demoHref && (
+                  <a href={demoHref} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">
+                    Demo
+                  </a>
+                )}
+                {videoHref && (
+                  <a href={videoHref} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">
+                    Video
+                  </a>
+                )}
+              </div>
+            );
+          })()}
           {editable && (
             <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
               Edit Submission
             </Button>
           )}
+          <div className="border-t pt-4">
+            <WinnerContactConsent
+              submissionId={submission.id}
+              initialConsentFlags={submission.consentFlags}
+            />
+          </div>
         </CardContent>
       </Card>
     );

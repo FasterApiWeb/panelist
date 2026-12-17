@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach } from "vitest";
 import {
   mockPrisma,
   mockDbUser,
-  mockDbUser2,
   mockEnsureDbUser,
 } from "./__mocks__/setup";
 import {

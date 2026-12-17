@@ -1,0 +1,10 @@
+import { registerOTel } from "@vercel/otel";
+
+export async function register() {
+  if (
+    process.env.NEXT_RUNTIME === "nodejs" &&
+    process.env.OTEL_SDK_DISABLED !== "true"
+  ) {
+    registerOTel({ serviceName: "panelist-web" });
+  }
+}
