@@ -29,7 +29,7 @@
     "db:seed": "npm run seed --workspace=packages/db",
     "test:e2e": "npm run test:e2e --workspace=apps/web",
     "test:e2e:ui": "npm run test:e2e:ui --workspace=apps/web",
-    "prepare": "husky"
+    "prepare": "husky || true"
   },
   "lint-staged": {
     "apps/web/**/*.{ts,tsx,js,jsx,mjs}": [
