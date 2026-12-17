@@ -21,7 +21,7 @@ Feature: Event visibility enforcement (canViewEvent)
     Given an event with slug "secret-hack" has status "draft" and visibility "public"
     And a visitor is unauthenticated or signed in without an EventRole or ownerId on "secret-hack"
     When the visitor navigates to "/events/secret-hack" or queries "GET /api/events"
-    Then "/events/secret-hack" responds with HTTP 404 (notFound)
+    Then "/events/secret-hack" renders the not-found page with noindex (streamed notFound, see architecture overview)
     And "GET /api/events" omits "secret-hack" from the returned array and total count
 
   Scenario: Unrelated user visits an invite-only event

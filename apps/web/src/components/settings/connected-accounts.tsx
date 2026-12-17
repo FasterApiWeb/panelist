@@ -21,19 +21,8 @@ export interface ConnectedAccountItem {
   createdAt: string;
 }
 
-interface LegacyIdentityItem {
-  id: string;
-  provider: string;
-  providerUid: string;
-  email: string | null;
-  verified: boolean;
-  createdAt: string;
-}
-
 interface ConnectedAccountsProps {
-  accounts?: ConnectedAccountItem[];
-  /** @deprecated Pass `accounts` (Better Auth Account shape) instead. */
-  identities?: LegacyIdentityItem[];
+  accounts: ConnectedAccountItem[];
   userEmail: string;
 }
 
@@ -56,24 +45,10 @@ const PROVIDERS = [
 
 type OAuthProvider = (typeof PROVIDERS)[number]["oauthProvider"];
 
-export function ConnectedAccounts({
-  accounts,
-  identities,
-  userEmail,
-}: ConnectedAccountsProps) {
+export function ConnectedAccounts({ accounts, userEmail }: ConnectedAccountsProps) {
   const router = useRouter();
   const [loading, setLoading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  const normalizedAccounts: ConnectedAccountItem[] =
-    accounts ??
-    (identities ?? []).map((identity) => ({
-      id: identity.id,
-      providerId: identity.provider,
-      accountId: identity.providerUid,
-      email: identity.email,
-      createdAt: identity.createdAt,
-    }));
 
   async function handleConnect(provider: OAuthProvider) {
     setLoading(provider);
@@ -104,7 +79,7 @@ export function ConnectedAccounts({
   }
 
   function findAccount(providerId: string) {
-    return normalizedAccounts.find((a) => a.providerId === providerId);
+    return accounts.find((a) => a.providerId === providerId);
   }
 
   return (

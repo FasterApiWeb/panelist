@@ -57,7 +57,11 @@ export function SignupForm({
     setError(null);
     setError(
       await authErrorFrom(
-        authClient.signIn.social({ provider, callbackURL }),
+        authClient.signIn.social({
+          provider,
+          callbackURL,
+          errorCallbackURL: `/login?next=${encodeURIComponent(callbackURL)}`,
+        }),
         "Sign-up failed",
       ),
     );
@@ -99,7 +103,7 @@ export function SignupForm({
         />
         <Label
           htmlFor="attested18Plus"
-          className="text-xs leading-relaxed font-normal text-muted-foreground cursor-pointer"
+          className="block text-xs leading-relaxed font-normal text-muted-foreground cursor-pointer"
         >
           I confirm that I am at least 18 years old and agree to the{" "}
           <Link href="/terms" className="underline underline-offset-4 hover:text-foreground">

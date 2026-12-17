@@ -73,12 +73,10 @@ async function SettingsContent() {
 
         <TabsContent value="accounts" className="pt-4">
           <ConnectedAccounts
-            identities={user.accounts.map((a) => ({
+            accounts={user.accounts.map((a) => ({
               id: a.id,
-              provider: a.providerId,
-              providerUid: a.accountId,
-              email: null,
-              verified: true,
+              providerId: a.providerId,
+              accountId: a.accountId,
               createdAt: a.createdAt.toISOString(),
             }))}
             userEmail={user.email}

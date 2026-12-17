@@ -14,6 +14,8 @@ const PUBLIC_ROUTES = [
   "/privacy",
   "/terms",
   "/contact",
+  "/robots.txt",
+  "/sitemap.xml",
 ];
 
 // Signed-in pages under a public prefix. Gating them here keeps ?next=, which

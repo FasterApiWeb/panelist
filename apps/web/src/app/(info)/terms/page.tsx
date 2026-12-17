@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ContactEmail } from "@/components/layout/contact-email";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
@@ -108,7 +109,7 @@ export default function TermsPage() {
       <h2>10. Contact</h2>
       <p>
         If you have questions about these Terms, please contact us at{" "}
-        <a href="mailto:legal@panelist.app">legal@panelist.app</a>.
+        <ContactEmail />.
       </p>
     </article>
   );
