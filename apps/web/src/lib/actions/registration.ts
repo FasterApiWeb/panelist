@@ -312,7 +312,10 @@ export async function withdrawRegistration(eventRoleId: string): Promise<Result>
   return { success: true };
 }
 
-export async function acceptInvitation(eventRoleId: string): Promise<Result> {
+export async function acceptInvitation(
+  eventRoleId: string,
+  options?: { attested18Plus?: boolean },
+): Promise<Result> {
   const user = await requireUser();
   const dbUser = await ensureDbUser(user);
 
@@ -333,13 +336,19 @@ export async function acceptInvitation(eventRoleId: string): Promise<Result> {
   if (eventRole.userId !== dbUser.id) return { error: "Not authorized" };
   if (eventRole.status !== "invited") return { error: "No pending invitation" };
 
-  if (dbUser.dob) {
-    const ageCheck = hasSatisfiedAgeAttestation({
-      existingAttestedAt: dbUser.attested18PlusAt ?? new Date(),
-      dob: dbUser.dob,
-      eventMinAge: eventRole.event.minAge,
+  const ageCheck = hasSatisfiedAgeAttestation({
+    existingAttestedAt: dbUser.attested18PlusAt,
+    submittedAttestation: options?.attested18Plus,
+    dob: dbUser.dob,
+    eventMinAge: eventRole.event.minAge,
+  });
+  if (!ageCheck.ok) return { error: ageCheck.error };
+
+  if (!dbUser.attested18PlusAt && options?.attested18Plus === true) {
+    await prisma.user.update({
+      where: { id: dbUser.id },
+      data: { attested18PlusAt: new Date() },
     });
-    if (!ageCheck.ok) return { error: ageCheck.error };
   }
 
   const userRoles = await prisma.eventRole.findMany({
