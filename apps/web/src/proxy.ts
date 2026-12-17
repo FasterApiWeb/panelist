@@ -16,7 +16,12 @@ const PUBLIC_ROUTES = [
   "/contact",
 ];
 
+// Signed-in pages under a public prefix. Gating them here keeps ?next=, which
+// requireUser()'s bare redirect to /login can't know.
+const PROTECTED_UNDER_PUBLIC = [/^\/events\/new\/?$/, /^\/events\/[^/]+\/manage(\/|$)/];
+
 function isPublic(pathname: string) {
+  if (PROTECTED_UNDER_PUBLIC.some((re) => re.test(pathname))) return false;
   return PUBLIC_ROUTES.some((route) =>
     route === "/" ? pathname === "/" : pathname === route || pathname.startsWith(`${route}/`),
   );
@@ -76,6 +81,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|_vercel|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

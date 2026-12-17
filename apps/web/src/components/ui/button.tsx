@@ -1,4 +1,6 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
+import { useRender } from "@base-ui/react/use-render"
+import { isValidElement } from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
@@ -46,10 +48,21 @@ function Button({
   render,
   ...props
 }: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+  const classes = cn(buttonVariants({ variant, size, className }))
+  // A rendered element (in practice a <Link>) keeps its own semantics. Through
+  // ButtonPrimitive it would get role="button" and stop being announced as a link.
+  const element = isValidElement(render) ? render : undefined
+  const rendered = useRender({
+    render: element,
+    enabled: Boolean(element),
+    props: { "data-slot": "button", className: classes, ...props },
+  })
+  if (rendered) return rendered
+
   return (
     <ButtonPrimitive
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      className={classes}
       nativeButton={!render}
       render={render}
       {...props}
