@@ -25,7 +25,7 @@ async function uniqueSlug(base: string): Promise<string> {
 
 export async function createEvent(
   _prev: EventState,
-  formData: FormData
+  formData: FormData,
 ): Promise<EventState> {
   const user = await requireUser();
 
@@ -102,13 +102,17 @@ export async function deleteEvent(eventId: string): Promise<EventState> {
   const dbUser = await ensureDbUser(user);
 
   const event = await prisma.event.findUnique({
-    where: { id: eventId },
-    select: { id: true, ownerId: true, status: true, name: true },
+    where: { id: eventId, deletedAt: null },
+    select: { id: true, ownerId: true, status: true, name: true, deletedAt: true },
   });
 
-  if (!event) return { error: "Event not found" };
-  if (event.ownerId !== dbUser.id && !dbUser.isAdmin) return { error: "Not authorized" };
-  if (event.status !== "draft") return { error: "Only draft events can be deleted" };
+  if (!event || event.deletedAt) return { error: "Event not found" };
+  if (event.ownerId !== dbUser.id && !dbUser.isAdmin) {
+    return { error: "Not authorized" };
+  }
+  if (event.status !== "draft") {
+    return { error: "Only draft events can be deleted" };
+  }
 
   await logAudit({
     actorId: dbUser.id,
@@ -181,7 +185,7 @@ export async function duplicateEvent(eventId: string): Promise<EventState> {
     where: {
       eventId: source.id,
       userId: dbUser.id,
-      role: "organizer",
+      role: { in: ["organizer", "co_organizer"] },
       status: "accepted",
     },
   });

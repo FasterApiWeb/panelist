@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { requireUser } from "@/lib/auth";
-import { prisma } from "@panelist/db";
+import { ensureDbUser, requireUser } from "@/lib/auth";
+import { listOrganizationsForActor } from "@/lib/queries/organizations";
 import { OrgManager } from "@/components/events/org-manager";
 
 export const metadata: Metadata = {
@@ -10,11 +10,12 @@ export const metadata: Metadata = {
 };
 
 async function OrganizationsContent() {
-  await requireUser();
+  const user = await requireUser();
+  const dbUser = await ensureDbUser(user);
 
-  const organizations = await prisma.organization.findMany({
-    include: { _count: { select: { sponsors: true } } },
-    orderBy: { name: "asc" },
+  const organizations = await listOrganizationsForActor({
+    id: dbUser.id,
+    isAdmin: dbUser.isAdmin,
   });
 
   return (

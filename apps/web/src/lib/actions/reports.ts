@@ -2,10 +2,46 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser, ensureDbUser } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { resolveReportSchema, submitReportSchema } from "@/lib/validation";
 import { prisma } from "@panelist/db";
-import type { ActionResult } from "./shared";
+import { logAudit, type ActionResult } from "./shared";
 
-const VALID_TARGET_TYPES = ["submission", "user", "team", "event"] as const;
+async function targetExists(
+  targetType: "submission" | "user" | "team" | "event",
+  targetId: string,
+): Promise<boolean> {
+  switch (targetType) {
+    case "event":
+      return Boolean(
+        await prisma.event.findUnique({
+          where: { id: targetId, deletedAt: null },
+          select: { id: true },
+        }),
+      );
+    case "submission":
+      return Boolean(
+        await prisma.submission.findUnique({
+          where: { id: targetId },
+          select: { id: true },
+        }),
+      );
+    case "team":
+      return Boolean(
+        await prisma.team.findUnique({
+          where: { id: targetId },
+          select: { id: true },
+        }),
+      );
+    case "user":
+      return Boolean(
+        await prisma.user.findUnique({
+          where: { id: targetId },
+          select: { id: true },
+        }),
+      );
+  }
+}
 
 export async function submitReport(data: {
   targetType: string;
@@ -15,33 +51,46 @@ export async function submitReport(data: {
   const user = await requireUser();
   const dbUser = await ensureDbUser(user);
 
-  if (!VALID_TARGET_TYPES.includes(data.targetType as typeof VALID_TARGET_TYPES[number])) {
-    return { error: "Invalid target type" };
+  const rl = await checkRateLimit("mutation_action", `report:${dbUser.id}`);
+  if (!rl.allowed) {
+    return { error: "Too many requests. Please try again later." };
   }
-  if (!data.reason || data.reason.trim().length === 0) {
-    return { error: "Report reason is required" };
+
+  const parsed = submitReportSchema.safeParse(data);
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0].message };
   }
-  if (data.reason.length > 2000) {
-    return { error: "Reason must be 2000 characters or less" };
+
+  const exists = await targetExists(parsed.data.targetType, parsed.data.targetId);
+  if (!exists) {
+    return { error: "Reported target not found" };
   }
 
   const existing = await prisma.report.findFirst({
     where: {
       reporterId: dbUser.id,
-      targetType: data.targetType,
-      targetId: data.targetId,
+      targetType: parsed.data.targetType,
+      targetId: parsed.data.targetId,
       status: "pending",
     },
   });
   if (existing) return { error: "You already have a pending report for this" };
 
-  await prisma.report.create({
+  const report = await prisma.report.create({
     data: {
       reporterId: dbUser.id,
-      targetType: data.targetType,
-      targetId: data.targetId,
-      reason: data.reason.trim(),
+      targetType: parsed.data.targetType,
+      targetId: parsed.data.targetId,
+      reason: parsed.data.reason,
     },
+  });
+
+  await logAudit({
+    actorId: dbUser.id,
+    entity: "report",
+    entityId: report.id,
+    action: "submitted",
+    after: { targetType: parsed.data.targetType, targetId: parsed.data.targetId },
   });
 
   return { success: true };
@@ -49,16 +98,19 @@ export async function submitReport(data: {
 
 export async function resolveReport(
   reportId: string,
-  data: { status: string; action?: string }
+  data: { status: string; action?: string },
 ): Promise<ActionResult> {
   const user = await requireUser();
   const dbUser = await ensureDbUser(user);
 
-  if (!["reviewed", "dismissed"].includes(data.status)) {
-    return { error: "Status must be reviewed or dismissed" };
+  const parsed = resolveReportSchema.safeParse({ reportId, ...data });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0].message };
   }
 
-  const report = await prisma.report.findUnique({ where: { id: reportId } });
+  const report = await prisma.report.findUnique({
+    where: { id: parsed.data.reportId },
+  });
   if (!report) return { error: "Report not found" };
   if (report.status !== "pending") return { error: "Report already resolved" };
 
@@ -69,11 +121,20 @@ export async function resolveReport(
   if (!adminCheck?.isAdmin) return { error: "Only admins can resolve reports" };
 
   await prisma.report.update({
-    where: { id: reportId },
+    where: { id: report.id },
     data: {
-      status: data.status,
-      action: data.action?.trim() || null,
+      status: parsed.data.status,
+      action: parsed.data.action || null,
     },
+  });
+
+  await logAudit({
+    actorId: dbUser.id,
+    entity: "report",
+    entityId: report.id,
+    action: "resolved",
+    before: { status: report.status },
+    after: { status: parsed.data.status, action: parsed.data.action ?? null },
   });
 
   revalidatePath("/admin");

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { prisma } from "@panelist/db";
+import { PUBLIC_EVENT_DIRECTORY_WHERE, safeHref } from "@/lib/visibility";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -23,13 +24,13 @@ async function ProfileContent({ params }: { params: Promise<{ handle: string }> 
     include: {
       profile: true,
       certificates: {
-        where: { revokedAt: null },
+        where: { revokedAt: null, event: PUBLIC_EVENT_DIRECTORY_WHERE },
         include: { event: { select: { name: true, slug: true } } },
         orderBy: { issuedAt: "desc" },
         take: 10,
       },
       eventRoles: {
-        where: { status: "accepted" },
+        where: { status: "accepted", event: PUBLIC_EVENT_DIRECTORY_WHERE },
         include: { event: { select: { name: true, slug: true, type: true } } },
         orderBy: { appliedAt: "desc" },
         take: 20,
@@ -40,7 +41,10 @@ async function ProfileContent({ params }: { params: Promise<{ handle: string }> 
   if (!user) notFound();
   if (user.profile?.visibility === "private") notFound();
 
-  const links = (user.profile?.links as Record<string, string>) ?? {};
+  const rawLinks = (user.profile?.links as Record<string, string>) ?? {};
+  const safeLinks = Object.entries(rawLinks)
+    .map(([label, url]) => [label, safeHref(url)] as const)
+    .filter((entry): entry is readonly [string, string] => entry[1] !== null);
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
@@ -92,13 +96,13 @@ async function ProfileContent({ params }: { params: Promise<{ handle: string }> 
         </Card>
       )}
 
-      {Object.keys(links).length > 0 && (
+      {safeLinks.length > 0 && (
         <Card>
           <CardHeader>
             <CardTitle>Links</CardTitle>
           </CardHeader>
           <CardContent className="space-y-1">
-            {Object.entries(links).map(([label, url]) => (
+            {safeLinks.map(([label, url]) => (
               <div key={label}>
                 <a
                   href={url}

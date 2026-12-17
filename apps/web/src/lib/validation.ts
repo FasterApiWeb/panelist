@@ -1,4 +1,27 @@
 import { z } from "zod";
+import {
+  INVITABLE_ROLES,
+  ROLE_DECISION_STATUSES,
+  SELF_REGISTRATION_ROLES,
+} from "./auth-rbac";
+import { EVENT_ROLE_TYPES } from "./visibility";
+
+export const uuidSchema = z.string().uuid("Invalid ID format");
+
+export const safeHttpUrlSchema = z
+  .string()
+  .trim()
+  .max(2048, "URL is too long")
+  .refine((val) => {
+    try {
+      const parsed = new URL(val);
+      return parsed.protocol === "http:" || parsed.protocol === "https:";
+    } catch {
+      return false;
+    }
+  }, "URL must start with http:// or https://");
+
+export const optionalSafeHttpUrlSchema = safeHttpUrlSchema.or(z.literal("")).optional();
 
 export const createEventSchema = z
   .object({
@@ -9,7 +32,7 @@ export const createEventSchema = z
     endsAt: z.string().optional(),
     timezone: z.string().default("UTC"),
     location: z.string().optional(),
-    zoomLink: z.string().url("Invalid URL for zoom link").or(z.literal("")).optional(),
+    zoomLink: optionalSafeHttpUrlSchema,
     parkingInfo: z.string().max(1000).optional(),
     isOnline: z.boolean().default(false),
     visibility: z.enum(["public", "invite_only"]).default("public"),
@@ -21,30 +44,40 @@ export const createEventSchema = z
       if (data.startsAt) return new Date(data.startsAt) > new Date();
       return true;
     },
-    { message: "Start date must be in the future", path: ["startsAt"] }
+    { message: "Start date must be in the future", path: ["startsAt"] },
   )
   .refine(
     (data) => {
       if (data.endsAt) return new Date(data.endsAt) > new Date();
       return true;
     },
-    { message: "End date must be in the future", path: ["endsAt"] }
+    { message: "End date must be in the future", path: ["endsAt"] },
   )
   .refine(
     (data) => {
-      if (data.startsAt && data.endsAt) return new Date(data.endsAt) > new Date(data.startsAt);
+      if (data.startsAt && data.endsAt) {
+        return new Date(data.endsAt) > new Date(data.startsAt);
+      }
       return true;
     },
-    { message: "End date must be after start date", path: ["endsAt"] }
+    { message: "End date must be after start date", path: ["endsAt"] },
   );
 
 export const submissionSchema = z.object({
   title: z.string().min(1).max(300),
   description: z.string().max(5000).optional(),
-  repoUrl: z.string().url().or(z.literal("")).optional(),
-  demoUrl: z.string().url().or(z.literal("")).optional(),
-  videoUrl: z.string().url().or(z.literal("")).optional(),
+  repoUrl: optionalSafeHttpUrlSchema,
+  demoUrl: optionalSafeHttpUrlSchema,
+  videoUrl: optionalSafeHttpUrlSchema,
   trackIds: z.array(z.string().uuid()).min(1, "Select at least one track"),
+});
+
+export const updateSubmissionSchema = z.object({
+  title: z.string().trim().min(1, "Title is required").max(300),
+  description: z.string().max(5000).optional(),
+  repoUrl: optionalSafeHttpUrlSchema,
+  demoUrl: optionalSafeHttpUrlSchema,
+  videoUrl: optionalSafeHttpUrlSchema,
 });
 
 export const trackSchema = z.object({
@@ -75,14 +108,177 @@ export const updateProfileSchema = z.object({
   headline: z.string().max(160).optional().or(z.literal("")),
   bio: z.string().max(2000).optional().or(z.literal("")),
   skills: z.string().max(500).optional().or(z.literal("")),
-  links: z.object({
-    website: z.string().url().or(z.literal("")).optional(),
-    linkedin: z.string().url().or(z.literal("")).optional(),
-    github: z.string().url().or(z.literal("")).optional(),
-    twitter: z.string().url().or(z.literal("")).optional(),
-    orcid: z.string().url().or(z.literal("")).optional(),
-  }).optional(),
+  links: z
+    .object({
+      website: optionalSafeHttpUrlSchema,
+      linkedin: optionalSafeHttpUrlSchema,
+      github: optionalSafeHttpUrlSchema,
+      twitter: optionalSafeHttpUrlSchema,
+      orcid: optionalSafeHttpUrlSchema,
+    })
+    .optional(),
 });
+
+export const registerForEventSchema = z.object({
+  eventId: uuidSchema,
+  role: z.enum(SELF_REGISTRATION_ROLES),
+  attested18Plus: z.boolean().optional(),
+});
+
+export const inviteToEventSchema = z.object({
+  eventId: uuidSchema,
+  email: z.string().trim().email("Valid email is required").max(320),
+  role: z.enum(INVITABLE_ROLES),
+});
+
+export const updateRoleStatusSchema = z.object({
+  eventRoleId: uuidSchema,
+  newStatus: z.enum(ROLE_DECISION_STATUSES),
+});
+
+export const submitComparisonSchema = z.object({
+  trackId: uuidSchema,
+  winnerId: uuidSchema,
+  loserId: uuidSchema,
+});
+
+export const scoreSubmissionSchema = z.object({
+  assignmentId: uuidSchema,
+  scores: z
+    .array(
+      z.object({
+        criterionId: uuidSchema,
+        value: z.number().int("Score must be an integer"),
+      }),
+    )
+    .min(1, "At least one score is required"),
+  feedback: z
+    .object({
+      teamVisible: z.string().max(5000).optional(),
+      privateNote: z.string().max(5000).optional(),
+    })
+    .optional(),
+});
+
+export const submitReportSchema = z.object({
+  targetType: z.enum(["submission", "user", "team", "event"], {
+    message: "Invalid target type",
+  }),
+  targetId: uuidSchema,
+  reason: z
+    .string()
+    .trim()
+    .min(1, "Report reason is required")
+    .max(2000, "Reason must be 2000 characters or less"),
+});
+
+export const resolveReportSchema = z.object({
+  reportId: uuidSchema,
+  status: z.enum(["reviewed", "dismissed"], {
+    message: "Status must be reviewed or dismissed",
+  }),
+  action: z.string().trim().max(500).optional(),
+});
+
+export const submitTalkSchema = z.object({
+  eventId: uuidSchema,
+  title: z.string().trim().min(1, "Title is required").max(300),
+  abstract: z.string().trim().max(5000).optional(),
+  format: z.enum(["talk", "workshop", "panel"], {
+    message: "Invalid talk format",
+  }),
+});
+
+export const updateTalkStatusSchema = z.object({
+  talkId: uuidSchema,
+  status: z.enum(["submitted", "accepted", "rejected", "waitlisted", "confirmed"], {
+    message: "Invalid talk status",
+  }),
+});
+
+export const scheduleTalkSchema = z.object({
+  talkId: uuidSchema,
+  room: z.string().trim().max(200).optional(),
+  startsAt: z
+    .string()
+    .optional()
+    .refine(
+      (val) => !val || !Number.isNaN(Date.parse(val)),
+      "Invalid start time",
+    ),
+});
+
+export const createTimerSchema = z.object({
+  eventId: uuidSchema,
+  name: z.string().trim().min(1, "Timer name is required").max(100),
+  durationMinutes: z
+    .number()
+    .int("Duration must be a whole number of minutes")
+    .min(1, "Duration must be at least 1 minute")
+    .max(10080, "Duration must be 7 days or less"),
+  graceMinutes: z.number().int().min(0).max(1440).optional(),
+});
+
+export const submitSponsorshipRequestSchema = z.object({
+  eventId: uuidSchema,
+  orgName: z.string().trim().min(1, "Organization name is required").max(200),
+  contact: z.string().trim().min(1, "Contact info is required").max(300),
+  tier: z.string().trim().min(1, "Sponsorship tier is required").max(100),
+  message: z.string().trim().max(2000).optional(),
+});
+
+export const updateSponsorshipStatusSchema = z.object({
+  requestId: uuidSchema,
+  status: z.enum(["pending", "approved", "rejected"], {
+    message: "Invalid sponsorship request status",
+  }),
+});
+
+export const issueCertificateSchema = z.object({
+  eventId: uuidSchema,
+  userId: uuidSchema,
+  kind: z.enum(
+    [
+      "organizing",
+      "judging",
+      "mentoring",
+      "participation",
+      "winner",
+      "speaking",
+      "volunteering",
+    ],
+    { message: "Invalid certificate kind" },
+  ),
+  trackId: uuidSchema.optional(),
+  place: z.number().int().min(1).max(100).optional(),
+});
+
+export const bulkIssueCertificatesSchema = z.object({
+  eventId: uuidSchema,
+  kind: z.enum(
+    [
+      "participation",
+      "judging",
+      "mentoring",
+      "organizing",
+      "speaking",
+      "volunteering",
+    ],
+    { message: "Invalid certificate kind for bulk issue" },
+  ),
+});
+
+export const createAnnouncementSchema = z.object({
+  eventId: uuidSchema,
+  body: z.string().trim().min(1, "Announcement body is required").max(5000),
+  urgent: z.boolean().optional(),
+  pinned: z.boolean().optional(),
+  audienceRole: z.enum(EVENT_ROLE_TYPES).optional().or(z.literal("")),
+});
+
+export const exportTypeSchema = z
+  .enum(["participants", "scores", "results"])
+  .default("participants");
 
 export const VALID_STATUS_TRANSITIONS: Record<string, string[]> = {
   draft: ["open", "cancelled"],

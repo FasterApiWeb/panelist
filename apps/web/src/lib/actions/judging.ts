@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser, ensureDbUser } from "@/lib/auth";
+import { scoreSubmissionSchema, uuidSchema } from "@/lib/validation";
 import { requireOrganizer, logAudit } from "./shared";
 import { prisma } from "@panelist/db";
 
@@ -10,10 +11,16 @@ type Result = { error?: string; success?: boolean };
 export async function autoAssignJudges(eventId: string): Promise<Result> {
   const user = await requireUser();
   const dbUser = await ensureDbUser(user);
-  if (!(await requireOrganizer(eventId, dbUser.id))) return { error: "Not authorized" };
+
+  const parsedId = uuidSchema.safeParse(eventId);
+  if (!parsedId.success) return { error: parsedId.error.issues[0].message };
+
+  if (!(await requireOrganizer(parsedId.data, dbUser.id))) {
+    return { error: "Not authorized" };
+  }
 
   const event = await prisma.event.findUnique({
-    where: { id: eventId },
+    where: { id: parsedId.data, deletedAt: null },
     select: { slug: true, status: true },
   });
   if (!event) return { error: "Event not found" };
@@ -22,13 +29,16 @@ export async function autoAssignJudges(eventId: string): Promise<Result> {
   }
 
   const judges = await prisma.eventRole.findMany({
-    where: { eventId, role: "judge", status: "accepted" },
+    where: { eventId: parsedId.data, role: "judge", status: "accepted" },
     select: { userId: true },
   });
   if (judges.length === 0) return { error: "No accepted judges" };
 
   const submissions = await prisma.submission.findMany({
-    where: { eventId, stage: { in: ["submitted", "shortlisted", "finalist"] } },
+    where: {
+      eventId: parsedId.data,
+      stage: { in: ["submitted", "shortlisted", "finalist"] },
+    },
     include: { submissionTracks: true },
   });
   if (submissions.length === 0) return { error: "No submissions to judge" };
@@ -38,21 +48,23 @@ export async function autoAssignJudges(eventId: string): Promise<Result> {
   });
 
   const conflictSet = new Set(
-    conflicts.map((c) => `${c.judgeId}:${c.submissionId || ""}`)
+    conflicts.map((c) => `${c.judgeId}:${c.submissionId || ""}`),
   );
 
   const existingAssignments = await prisma.assignment.findMany({
-    where: { submission: { eventId } },
+    where: { submission: { eventId: parsedId.data } },
     select: { judgeId: true, submissionId: true, trackId: true },
   });
   const existingSet = new Set(
-    existingAssignments.map((a) => `${a.judgeId}:${a.submissionId}:${a.trackId}`)
+    existingAssignments.map((a) => `${a.judgeId}:${a.submissionId}:${a.trackId}`),
   );
 
   const judgesPerProject = Math.min(3, judges.length);
   const assignments: { judgeId: string; submissionId: string; trackId: string }[] = [];
   const judgeCounts: Record<string, number> = {};
-  judges.forEach((j) => { judgeCounts[j.userId] = 0; });
+  judges.forEach((j) => {
+    judgeCounts[j.userId] = 0;
+  });
 
   existingAssignments.forEach((a) => {
     if (judgeCounts[a.judgeId] !== undefined) judgeCounts[a.judgeId]++;
@@ -62,13 +74,16 @@ export async function autoAssignJudges(eventId: string): Promise<Result> {
     for (const st of submission.submissionTracks) {
       let assigned = 0;
       const sortedJudges = [...judges].sort(
-        (a, b) => (judgeCounts[a.userId] || 0) - (judgeCounts[b.userId] || 0)
+        (a, b) => (judgeCounts[a.userId] || 0) - (judgeCounts[b.userId] || 0),
       );
 
       for (const judge of sortedJudges) {
         if (assigned >= judgesPerProject) break;
         const key = `${judge.userId}:${submission.id}:${st.trackId}`;
-        if (existingSet.has(key)) { assigned++; continue; }
+        if (existingSet.has(key)) {
+          assigned++;
+          continue;
+        }
         if (conflictSet.has(`${judge.userId}:${submission.id}`)) continue;
 
         assignments.push({
@@ -88,9 +103,9 @@ export async function autoAssignJudges(eventId: string): Promise<Result> {
 
   await logAudit({
     actorId: dbUser.id,
-    eventId,
+    eventId: parsedId.data,
     entity: "assignment",
-    entityId: eventId,
+    entityId: parsedId.data,
     action: "auto_assigned",
     after: { count: assignments.length },
   });
@@ -102,64 +117,94 @@ export async function autoAssignJudges(eventId: string): Promise<Result> {
 export async function scoreSubmission(
   assignmentId: string,
   scores: { criterionId: string; value: number }[],
-  feedback?: { teamVisible?: string; privateNote?: string }
+  feedback?: { teamVisible?: string; privateNote?: string },
 ): Promise<Result> {
   const user = await requireUser();
   const dbUser = await ensureDbUser(user);
 
+  const parsed = scoreSubmissionSchema.safeParse({
+    assignmentId,
+    scores,
+    feedback,
+  });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0].message };
+  }
+
   const assignment = await prisma.assignment.findUnique({
-    where: { id: assignmentId },
+    where: { id: parsed.data.assignmentId },
     include: {
-      submission: { include: { event: { select: { slug: true, status: true } } } },
+      submission: {
+        include: {
+          event: { select: { slug: true, status: true, deletedAt: true } },
+        },
+      },
       track: { include: { rubric: { include: { criteria: true } } } },
     },
   });
-  if (!assignment) return { error: "Assignment not found" };
+  if (!assignment || assignment.submission.event.deletedAt !== null) {
+    return { error: "Assignment not found" };
+  }
   if (assignment.judgeId !== dbUser.id) return { error: "Not your assignment" };
-  if (assignment.submission.event.status !== "judging") return { error: "Judging is not active" };
+  if (assignment.submission.event.status !== "judging") {
+    return { error: "Judging is not active" };
+  }
 
   const rubric = assignment.track.rubric;
   if (!rubric) return { error: "No rubric for this track" };
 
-  for (const score of scores) {
+  for (const score of parsed.data.scores) {
     const criterion = rubric.criteria.find((c) => c.id === score.criterionId);
     if (!criterion) return { error: `Invalid criterion: ${score.criterionId}` };
-    if (score.value < criterion.min || score.value > criterion.max) {
-      return { error: `Score for "${criterion.name}" must be between ${criterion.min} and ${criterion.max}` };
+    if (
+      !Number.isInteger(score.value) ||
+      score.value < criterion.min ||
+      score.value > criterion.max
+    ) {
+      return {
+        error: `Score for "${criterion.name}" must be an integer between ${criterion.min} and ${criterion.max}`,
+      };
     }
   }
 
-  for (const score of scores) {
+  for (const score of parsed.data.scores) {
     await prisma.score.upsert({
       where: {
-        assignmentId_criterionId: { assignmentId, criterionId: score.criterionId },
+        assignmentId_criterionId: {
+          assignmentId: assignment.id,
+          criterionId: score.criterionId,
+        },
       },
-      create: { assignmentId, criterionId: score.criterionId, value: score.value },
+      create: {
+        assignmentId: assignment.id,
+        criterionId: score.criterionId,
+        value: score.value,
+      },
       update: { value: score.value },
     });
   }
 
-  if (feedback) {
+  if (parsed.data.feedback) {
     await prisma.feedback.upsert({
-      where: { assignmentId },
+      where: { assignmentId: assignment.id },
       create: {
-        assignmentId,
-        teamVisibleText: feedback.teamVisible || "",
-        privateNote: feedback.privateNote || "",
+        assignmentId: assignment.id,
+        teamVisibleText: parsed.data.feedback.teamVisible || "",
+        privateNote: parsed.data.feedback.privateNote || "",
       },
       update: {
-        teamVisibleText: feedback.teamVisible || "",
-        privateNote: feedback.privateNote || "",
+        teamVisibleText: parsed.data.feedback.teamVisible || "",
+        privateNote: parsed.data.feedback.privateNote || "",
       },
     });
   }
 
-  const allCriteriaScored = rubric.criteria.every(
-    (c) => scores.some((s) => s.criterionId === c.id)
+  const allCriteriaScored = rubric.criteria.every((c) =>
+    parsed.data.scores.some((s) => s.criterionId === c.id),
   );
   if (allCriteriaScored) {
     await prisma.assignment.update({
-      where: { id: assignmentId },
+      where: { id: assignment.id },
       data: { status: "done" },
     });
   }
@@ -168,9 +213,9 @@ export async function scoreSubmission(
     actorId: dbUser.id,
     eventId: assignment.submission.eventId,
     entity: "score",
-    entityId: assignmentId,
+    entityId: assignment.id,
     action: "scored",
-    after: { scores },
+    after: { scores: parsed.data.scores },
   });
 
   revalidatePath(`/events/${assignment.submission.event.slug}/manage`);
@@ -180,28 +225,36 @@ export async function scoreSubmission(
 export async function finalizeResults(eventId: string): Promise<Result> {
   const user = await requireUser();
   const dbUser = await ensureDbUser(user);
-  if (!(await requireOrganizer(eventId, dbUser.id))) return { error: "Not authorized" };
+
+  const parsedId = uuidSchema.safeParse(eventId);
+  if (!parsedId.success) return { error: parsedId.error.issues[0].message };
+
+  if (!(await requireOrganizer(parsedId.data, dbUser.id))) {
+    return { error: "Not authorized" };
+  }
 
   const event = await prisma.event.findUnique({
-    where: { id: eventId },
+    where: { id: parsedId.data, deletedAt: null },
     select: { slug: true, status: true },
   });
   if (!event) return { error: "Event not found" };
-  if (event.status !== "judging") return { error: "Event must be in judging state" };
+  if (event.status !== "judging") {
+    return { error: "Event must be in judging state" };
+  }
 
   const tracks = await prisma.track.findMany({
-    where: { eventId },
+    where: { eventId: parsedId.data },
     include: { rubric: { include: { criteria: true } } },
   });
 
-  await prisma.result.deleteMany({ where: { eventId } });
+  await prisma.result.deleteMany({ where: { eventId: parsedId.data } });
 
   for (const track of tracks) {
     if (!track.rubric) continue;
 
     const submissions = await prisma.submission.findMany({
       where: {
-        eventId,
+        eventId: parsedId.data,
         submissionTracks: { some: { trackId: track.id } },
         stage: { in: ["submitted", "shortlisted", "finalist"] },
       },
@@ -227,7 +280,7 @@ export async function finalizeResults(eventId: string): Promise<Result> {
 
         for (const criterion of track.rubric.criteria) {
           const score = assignment.scores.find(
-            (s) => s.criterionId === criterion.id
+            (s) => s.criterionId === criterion.id,
           );
           if (score) {
             weightedScore += score.value * criterion.weight;
@@ -254,7 +307,7 @@ export async function finalizeResults(eventId: string): Promise<Result> {
     for (let i = 0; i < scored.length; i++) {
       await prisma.result.create({
         data: {
-          eventId,
+          eventId: parsedId.data,
           trackId: track.id,
           submissionId: scored[i].submissionId,
           raw: scored[i].raw,
@@ -266,9 +319,9 @@ export async function finalizeResults(eventId: string): Promise<Result> {
 
   await logAudit({
     actorId: dbUser.id,
-    eventId,
+    eventId: parsedId.data,
     entity: "result",
-    entityId: eventId,
+    entityId: parsedId.data,
     action: "finalized",
   });
 

@@ -35,9 +35,18 @@ function socialProviders() {
 }
 
 function createAuth() {
+  const isDeployedVercel =
+    process.env.VERCEL_ENV === "production" || process.env.VERCEL_ENV === "preview";
+  const secret = process.env.BETTER_AUTH_SECRET;
+  if (isDeployedVercel && (!secret || secret.length < 32)) {
+    throw new Error(
+      "BETTER_AUTH_SECRET must be set and at least 32 characters in production or preview deployments.",
+    );
+  }
+
   return betterAuth({
     baseURL: appUrl(),
-    secret: process.env.BETTER_AUTH_SECRET,
+    secret,
     trustedOrigins: trustedOrigins(),
     database: prismaAdapter(prisma, { provider: "postgresql" }),
     advanced: { database: { generateId: "uuid" } },

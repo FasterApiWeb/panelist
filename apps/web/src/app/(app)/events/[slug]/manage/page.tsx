@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@panelist/db";
-import { requireUser } from "@/lib/auth";
+import { ensureDbUser, requireUser } from "@/lib/auth";
+import { resolveUserEventRoles } from "@/lib/visibility";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -31,9 +32,10 @@ export const metadata: Metadata = {
 async function ManageEventContent({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const user = await requireUser();
+  const dbUser = await ensureDbUser(user);
 
-  const event = await prisma.event.findUnique({
-    where: { slug },
+  const event = await prisma.event.findFirst({
+    where: { slug, deletedAt: null },
     include: {
       tracks: {
         include: {
@@ -88,14 +90,13 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
 
   if (!event) notFound();
 
-  const isOrganizer = event.eventRoles.some(
-    (r) =>
-      r.userId === user.id &&
-      (r.role === "organizer" || r.role === "co_organizer") &&
-      r.status === "accepted"
+  const resolved = resolveUserEventRoles(
+    event.ownerId,
+    { id: dbUser.id, isAdmin: dbUser.isAdmin },
+    event.eventRoles.filter((r) => r.userId === dbUser.id),
   );
 
-  if (!isOrganizer) redirect(`/events/${slug}`);
+  if (!resolved.isOrganizer && !resolved.isAdmin) redirect(`/events/${slug}`);
 
   const participants = event.eventRoles.filter((r) => r.role === "participant");
   const judges = event.eventRoles.filter((r) => r.role === "judge");

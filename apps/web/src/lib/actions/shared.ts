@@ -37,7 +37,7 @@ export async function assertOrganizer(eventId: string, userId: string): Promise<
 
 export async function logAudit(params: {
   actorId: string;
-  eventId: string;
+  eventId?: string;
   entity: string;
   entityId: string;
   action: string;
