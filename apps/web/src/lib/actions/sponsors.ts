@@ -412,21 +412,60 @@ export async function updateSponsorshipRequestStatus(
 
   const request = await prisma.sponsorshipRequest.findUnique({
     where: { id: parsed.data.requestId },
-    include: { event: { select: { id: true, slug: true, deletedAt: true } } },
+    include: {
+      event: { select: { id: true, slug: true, deletedAt: true } },
+      organization: {
+        select: {
+          id: true,
+          ownerId: true,
+          members: {
+            where: { userId: dbUser.id },
+            select: { organizationId: true, userId: true, role: true },
+          },
+        },
+      },
+    },
   });
   if (!request || request.event.deletedAt !== null) {
     return { error: "Request not found" };
   }
 
-  const authErr = await requireOrganizerOrFail(request.event.id, dbUser.id);
-  if (authErr) {
-    logger.warn("sponsorship_request.status_updated", {
-      actorId: dbUser.id,
-      eventId: request.event.id,
-      outcome: "denied",
-      metadata: { requestId: request.id },
+  if (request.direction === "organizer_to_sponsor") {
+    if (!request.organizationId || !request.organization) {
+      return { error: "Organization not found" };
+    }
+    const canRespondForOrg = canRepresentOrganization({
+      org: {
+        id: request.organization.id,
+        ownerId: request.organization.ownerId ?? null,
+      },
+      actor: { id: dbUser.id, isAdmin: Boolean(dbUser.isAdmin) },
+      memberships: request.organization.members,
     });
-    return authErr;
+    if (!canRespondForOrg) {
+      logger.warn("sponsorship_request.status_updated", {
+        actorId: dbUser.id,
+        eventId: request.event.id,
+        outcome: "denied",
+        metadata: {
+          requestId: request.id,
+          direction: request.direction,
+          organizationId: request.organizationId,
+        },
+      });
+      return { error: "Not authorized to respond for this organization" };
+    }
+  } else {
+    const authErr = await requireOrganizerOrFail(request.event.id, dbUser.id);
+    if (authErr) {
+      logger.warn("sponsorship_request.status_updated", {
+        actorId: dbUser.id,
+        eventId: request.event.id,
+        outcome: "denied",
+        metadata: { requestId: request.id, direction: request.direction },
+      });
+      return authErr;
+    }
   }
 
   let sponsorId: string | undefined;
