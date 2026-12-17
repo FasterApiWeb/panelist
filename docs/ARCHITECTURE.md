@@ -21,7 +21,7 @@ Panelist is an npm-workspaces monorepo (`apps/web`, `packages/db`, `packages/sha
 | Database & ORM | Neon PostgreSQL + Prisma `^6.19.3` / `^6.9.0` + `@prisma/adapter-pg` | [`packages/db/prisma/schema.prisma`](../packages/db/prisma/schema.prisma) |
 | Validation | Zod `^4.6.7` | [`apps/web/src/lib/validation.ts`](../apps/web/src/lib/validation.ts) |
 | Unit & E2E Tests | Vitest (currently `^3.2.7`, upgrading to `^4.1.12`) + Playwright `^1.66.0` | [`apps/web/vitest.config.mts`](../apps/web/vitest.config.mts), [`apps/web/e2e/`](../apps/web/e2e/) |
-| Hosting & DB Branches | Vercel (`master` → prod, `staging` → staging, PR previews) + Neon branches | `main`, `preview/staging`, `preview/<branch>` |
+| Hosting & DB Branches | Vercel (`master` → prod, `staging` → staging, PR previews) + Neon branches | `main` (production), `staging` (staging + all PR previews) |
 
 ```mermaid
 flowchart LR
@@ -184,7 +184,7 @@ PR #49 (`7a67c34`) moved the database and auth to Neon + self-hosted Better Auth
 | Dead `"/verify"` entry in `PUBLIC_ROUTES` | Removed from `apps/web/src/proxy.ts` |
 | `proxy.ts` lost `?next=` on login redirects (#41) | Restored; `/events/new` and `/events/*/manage` are gated by the proxy so the deep link survives (PR #58) |
 | `vitest` pinned below 4 by overrides (#8, #9, #22) | `vitest ^4.1.12`; stale overrides removed |
-| Managed **Neon Auth** provisioned by the Vercel Marketplace on `main` and `preview/staging` (empty `neon_auth` schema, `NEON_AUTH_*` / `VITE_NEON_AUTH_URL` env vars) | Disabled and its schema dropped on both branches; the app only uses self-hosted Better Auth tables in `public` |
+| Managed **Neon Auth** provisioned by the Vercel Marketplace on `main` and `staging` (empty `neon_auth` schema, `NEON_AUTH_*` / `VITE_NEON_AUTH_URL` env vars) | Disabled and its schema dropped on both branches; the app only uses self-hosted Better Auth tables in `public` |
 | Users migrated from Supabase arrived with `email_verified = false`, so Better Auth refused to link Google/GitHub (`account_not_linked`) | Signing in once with the magic link verifies the email; see #63 for the login-page message |
 
 Unused env vars that the Neon integration injects are listed in [Deployment → Variables the Neon integration adds](guides/deployment.md#variables-the-neon-integration-adds).

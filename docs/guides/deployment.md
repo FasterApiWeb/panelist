@@ -34,11 +34,11 @@ graph LR
 
 | Branch | URL | Neon branch | Purpose |
 |--------|-----|-------------|---------|
-| feature branches | `panelist-web-git-<branch>-panelist.vercel.app` | `preview/<branch>`, created by the Neon Vercel integration | Per-PR preview |
-| `staging` | [panelist-staging.vercel.app](https://panelist-staging.vercel.app) | `preview/staging`, created by the Neon Vercel integration on the first staging deploy | QA before release |
-| `master` | [panelist-web.vercel.app](https://panelist-web.vercel.app) | `main` (production) | Production |
+| feature branches | `panelist-web-git-<branch>-panelist.vercel.app` | `staging` (shared) | Per-PR preview |
+| `staging` | [panelist-staging.vercel.app](https://panelist-staging.vercel.app) | `staging` | QA before release |
+| `master` | [panelist-web.vercel.app](https://panelist-web.vercel.app) | `main` | Production |
 
-Each Neon branch has its own data, including users and sessions, so staging and preview sign-ins never touch production users.
+Neon has exactly two branches: `main` for production and `staging` for everything else. The Neon integration's automatic preview branching is **off** in Vercel → Storage → Neon → Settings, so no `preview/<branch>` databases are created; turning it back on would recreate them and override the `staging` mapping. Staging and preview sign-ins never touch production users.
 
 Open feature PRs against `staging`. Once staging has been tested, open a release PR from `staging` into `master`. Dependabot PRs also target `staging`.
 
@@ -48,8 +48,8 @@ Configure these in **Vercel → Project Settings → Environment Variables**:
 
 | Variable | Where to find it |
 |----------|-----------------|
-| `DATABASE_URL` | Set by the Neon Vercel integration (pooled connection) |
-| `DATABASE_URL_UNPOOLED` | Set by the Neon Vercel integration (direct connection, Prisma CLI) |
+| `DATABASE_URL` | Pooled Neon connection. Production: `main` branch (set by the Neon integration). Preview + Development: `staging` branch (set by hand) |
+| `DATABASE_URL_UNPOOLED` | Direct Neon connection for the Prisma CLI, split the same way |
 | `BETTER_AUTH_SECRET` | `openssl rand -base64 32`, >= 32 chars, different per environment |
 | `BETTER_AUTH_URL` | Production: `https://panelist-web.vercel.app`; staging: `https://panelist-staging.vercel.app`; previews fall back to `VERCEL_BRANCH_URL` |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google Cloud OAuth client |
@@ -71,7 +71,7 @@ The Neon Vercel Marketplace integration copies one variable set per Neon feature
 | `NEON_AI_GATEWAY_BASE_URL`, `NEON_AI_GATEWAY_TOKEN` | Neon AI Gateway | No |
 | `AWS_*` | Neon object storage (no buckets) | No |
 
-For preview deploys, including `staging`, the integration creates the `preview/<branch>` Neon branch and points `DATABASE_URL` at it during the deploy, so the project-level value above only applies to production. Don't add a `DATABASE_URL` scoped to a preview branch by hand; it would override the integration and point that branch at the wrong database.
+`DATABASE_URL` and `DATABASE_URL_UNPOOLED` have two entries each: the integration's value scoped to **Production** (Neon `main`) and a hand-set value scoped to **Preview** and **Development** (Neon `staging`). Never widen the production entry to Preview; feature-PR previews would then write to the production database.
 
 The unused variables can be deleted from **Vercel → Settings → Environment Variables**. The integration may add them again if the Neon store is reconnected, which is harmless.
 
