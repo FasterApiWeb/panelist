@@ -58,15 +58,3 @@ export async function markAllAsRead(): Promise<Result> {
   return { success: true };
 }
 
-export async function sendNotification(params: {
-  userId: string;
-  eventId?: string;
-  type: string;
-  title: string;
-  body?: string;
-  link?: string;
-}) {
-  return prisma.notification.create({
-    data: params,
-  });
-}
