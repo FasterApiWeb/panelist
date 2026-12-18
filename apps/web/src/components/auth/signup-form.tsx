@@ -93,6 +93,8 @@ export function SignupForm({
         <Checkbox
           id="attested18Plus"
           checked={attested18Plus}
+          required
+          aria-required="true"
           onCheckedChange={(checked) => {
             const isChecked = checked === true;
             setAttested18Plus(isChecked);
@@ -118,11 +120,11 @@ export function SignupForm({
       </div>
 
       <div className="grid gap-2">
-        <Button variant="outline" onClick={() => handleOAuth("google")} className="w-full">
+        <Button variant="outline" onClick={() => handleOAuth("google")} className="h-11 sm:h-9 w-full">
           <GoogleIcon />
           Continue with Google
         </Button>
-        <Button variant="outline" onClick={() => handleOAuth("github")} className="w-full">
+        <Button variant="outline" onClick={() => handleOAuth("github")} className="h-11 sm:h-9 w-full">
           <GitHubIcon />
           Continue with GitHub
         </Button>
@@ -142,6 +144,7 @@ export function SignupForm({
             placeholder="Your name"
             value={name}
             onChange={(e) => setName(e.target.value)}
+            className="h-11 sm:h-9"
             required
           />
         </div>
@@ -153,10 +156,11 @@ export function SignupForm({
             placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            className="h-11 sm:h-9"
             required
           />
         </div>
-        <Button type="submit" className="w-full" disabled={loading}>
+        <Button type="submit" className="h-11 sm:h-9 w-full" disabled={loading}>
           {loading ? "Sending link..." : "Sign up with email"}
         </Button>
       </form>

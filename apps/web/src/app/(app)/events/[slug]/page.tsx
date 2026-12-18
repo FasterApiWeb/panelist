@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import Link from "next/link";
 import { prisma } from "@panelist/db";
 import { getUser, ensureDbUser } from "@/lib/auth";
@@ -39,9 +40,50 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-export const metadata: Metadata = {
-  title: "Event",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  await connection();
+  const { slug } = await params;
+
+  const event = await prisma.event.findFirst({
+    where: { slug, deletedAt: null },
+    select: {
+      id: true,
+      name: true,
+      description: true,
+      status: true,
+      visibility: true,
+      ownerId: true,
+      deletedAt: true,
+    },
+  });
+
+  if (!event) {
+    notFound();
+  }
+
+  if (event.visibility !== "public" || event.status === "draft") {
+    const user = await getUser();
+    const dbUser = user ? await ensureDbUser(user) : null;
+    const actor = dbUser ? { id: dbUser.id, isAdmin: dbUser.isAdmin } : null;
+    const userRoles = actor
+      ? await prisma.eventRole.findMany({
+          where: { eventId: event.id, userId: actor.id },
+        })
+      : [];
+    if (!canViewEvent(event, actor, userRoles)) {
+      notFound();
+    }
+  }
+
+  return {
+    title: event.name,
+    description: event.description ?? undefined,
+  };
+}
 
 async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

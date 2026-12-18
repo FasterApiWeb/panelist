@@ -48,11 +48,13 @@ export default function ContactPage() {
         <CardHeader>
           <CardTitle className="text-base">Email us</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <ContactEmail className="text-primary hover:underline font-medium" />
-          <ul className="grid gap-4 sm:grid-cols-2">
+        <CardContent className="space-y-6">
+          <div>
+            <ContactEmail className="text-primary hover:underline font-medium" />
+          </div>
+          <ul className="grid gap-5 border-t pt-5 sm:grid-cols-2">
             {TOPICS.map((topic) => (
-              <li key={topic.title}>
+              <li key={topic.title} className="space-y-1">
                 <p className="text-sm font-medium">{topic.title}</p>
                 <p className="text-sm text-muted-foreground">{topic.body}</p>
               </li>
@@ -63,7 +65,9 @@ export default function ContactPage() {
 
       <div className="rounded-xl border bg-muted/40 p-6 text-center space-y-2">
         <p className="text-sm text-muted-foreground">
-          We typically respond within 1-2 business days.
+          {process.env.CONTACT_EMAIL?.trim()
+            ? "We typically respond within 1-2 business days."
+            : "Our public support email address is being finalized and will be listed here soon."}
         </p>
       </div>
     </div>

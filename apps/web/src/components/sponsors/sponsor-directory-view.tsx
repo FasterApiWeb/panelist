@@ -169,16 +169,16 @@ export function SponsorDirectoryView({
             onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="Search sponsors or events..."
             aria-label="Search sponsors or events"
-            className="pl-8"
+            className="h-10 sm:h-9 pl-8"
           />
         </div>
         <div className="flex items-center gap-2">
           {isAuthenticated ? (
-            <Button variant="outline" size="sm" render={<Link href="/organizations" />}>
+            <Button variant="outline" size="sm" className="h-10 sm:h-8" render={<Link href="/organizations" />}>
               Manage Organizations
             </Button>
           ) : (
-            <Button variant="outline" size="sm" render={<Link href="/login?next=/sponsors" />}>
+            <Button variant="outline" size="sm" className="h-10 sm:h-8" render={<Link href="/login?next=/sponsors" />}>
               Sign in as Sponsor
             </Button>
           )}
@@ -208,8 +208,12 @@ export function SponsorDirectoryView({
 
         {seekingEvents.length === 0 ? (
           <div className="rounded-lg border p-12 text-center text-muted-foreground space-y-3">
-            <p>No public events are currently seeking sponsors matching your filter.</p>
-            <Button variant="outline" size="sm" render={<Link href="/events" />}>
+            <p>
+              {query.trim()
+                ? "No public events are currently seeking sponsors matching your filter."
+                : "No public events are currently seeking sponsors."}
+            </p>
+            <Button variant="outline" size="sm" className="h-10 sm:h-8" render={<Link href="/events" />}>
               Browse All Events
             </Button>
           </div>
@@ -269,7 +273,7 @@ export function SponsorDirectoryView({
                       <Button
                         size="sm"
                         variant="outline"
-                        className="w-full"
+                        className="h-10 sm:h-8 w-full"
                         render={<Link href="/login?next=/sponsors" />}
                       >
                         Sign in to Request Sponsorship
@@ -278,7 +282,7 @@ export function SponsorDirectoryView({
                       <Button
                         size="sm"
                         variant="outline"
-                        className="w-full"
+                        className="h-10 sm:h-8 w-full"
                         render={<Link href="/organizations" />}
                       >
                         Create Organization to Sponsor
@@ -286,7 +290,7 @@ export function SponsorDirectoryView({
                     ) : (
                       <Button
                         size="sm"
-                        className="w-full"
+                        className="h-10 sm:h-8 w-full"
                         onClick={() => openRequestDialog(event)}
                       >
                         <Handshake className="mr-1.5 h-4 w-4" aria-hidden="true" />
@@ -313,8 +317,12 @@ export function SponsorDirectoryView({
 
         {publicSponsors.length === 0 ? (
           <div className="rounded-lg border p-12 text-center text-muted-foreground space-y-3">
-            <p>No organizations have enabled a public sponsor profile yet.</p>
-            <Button variant="outline" size="sm" render={<Link href="/organizations" />}>
+            <p>
+              {query.trim()
+                ? "No public sponsor organizations match your filter."
+                : "No organizations have enabled a public sponsor profile yet."}
+            </p>
+            <Button variant="outline" size="sm" className="h-10 sm:h-8" render={<Link href="/organizations" />}>
               Set Up Organization Profile
             </Button>
           </div>
