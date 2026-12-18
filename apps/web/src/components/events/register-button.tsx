@@ -7,6 +7,13 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   registerForEvent,
   withdrawRegistration,
   acceptInvitation,
@@ -25,6 +32,7 @@ const REGISTRATION_ATTESTATION_ERROR =
 export function RegisterButton({
   eventId,
   role = "participant",
+  allowRoleSelection = false,
   label,
   capacity,
   acceptedCount,
@@ -32,11 +40,15 @@ export function RegisterButton({
 }: {
   eventId: string;
   role?: "participant" | "judge" | "mentor" | "speaker";
+  allowRoleSelection?: boolean;
   label?: string;
   capacity?: number | null;
   acceptedCount?: number;
   waitlistedCount?: number;
 }) {
+  const [selectedRole, setSelectedRole] = useState<
+    "participant" | "judge" | "mentor" | "speaker"
+  >(role);
   const [isPending, startTransition] = useTransition();
   const [attested18Plus, setAttested18Plus] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,14 +57,17 @@ export function RegisterButton({
     waitlisted: false,
   });
   const attestationId = useId();
+  const roleSelectId = useId();
   const router = useRouter();
 
+  const effectiveRole = allowRoleSelection ? selectedRole : role;
+
   const defaultLabel =
-    role === "participant"
+    effectiveRole === "participant"
       ? "Register as Participant"
-      : role === "judge"
+      : effectiveRole === "judge"
         ? "Apply as Judge"
-        : role === "mentor"
+        : effectiveRole === "mentor"
           ? "Apply as Mentor"
           : "Submit as Speaker";
 
@@ -62,7 +77,7 @@ export function RegisterButton({
         <p className="text-sm text-green-600">
           {result.waitlisted
             ? "You've been added to the waitlist!"
-            : role === "participant"
+            : effectiveRole === "participant"
               ? "Registered!"
               : "Application submitted!"}
         </p>
@@ -80,8 +95,51 @@ export function RegisterButton({
   const isFull = spotsLeft != null && spotsLeft <= 0;
 
   return (
-    <div className="space-y-2">
-      {capacity != null && role === "participant" && (
+    <div className="space-y-3">
+      {allowRoleSelection && (
+        <div className="flex flex-col items-center gap-1.5">
+          <Label htmlFor={roleSelectId} className="text-xs text-muted-foreground">
+            Choose your role
+          </Label>
+          <Select
+            value={selectedRole}
+            onValueChange={(value) => {
+              if (
+                value === "participant" ||
+                value === "judge" ||
+                value === "mentor" ||
+                value === "speaker"
+              ) {
+                setSelectedRole(value);
+                setError(null);
+              }
+            }}
+          >
+            <SelectTrigger
+              id={roleSelectId}
+              aria-label="Choose your role"
+              className="w-56"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="participant" label="Participant">
+                Participant
+              </SelectItem>
+              <SelectItem value="judge" label="Judge">
+                Judge
+              </SelectItem>
+              <SelectItem value="mentor" label="Mentor">
+                Mentor
+              </SelectItem>
+              <SelectItem value="speaker" label="Speaker">
+                Speaker
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+      {capacity != null && effectiveRole === "participant" && (
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           {isFull ? (
             <>
@@ -103,6 +161,7 @@ export function RegisterButton({
       <div className="flex items-start justify-center gap-2 text-left">
         <Checkbox
           id={attestationId}
+          aria-label="I confirm that I am at least 18 years old."
           checked={attested18Plus}
           onCheckedChange={(checked) => {
             const isChecked = checked === true;
@@ -130,7 +189,7 @@ export function RegisterButton({
           setError(null);
           startTransition(async () => {
             const submitRegistration: RegisterWithAttestation = registerForEvent;
-            const res = await submitRegistration(eventId, role, {
+            const res = await submitRegistration(eventId, effectiveRole, {
               attested18Plus: true,
             });
             if (res.error) setError(res.error);
@@ -143,7 +202,7 @@ export function RegisterButton({
       >
         {isPending
           ? "..."
-          : label || (isFull ? "Join Waitlist" : defaultLabel)}
+          : label || (effectiveRole === "participant" && isFull ? "Join Waitlist" : defaultLabel)}
       </Button>
       {error && (
         <p role="alert" className="text-sm text-destructive">
@@ -209,6 +268,7 @@ export function RegistrationStatus({
         <div className="flex items-start gap-2 text-left">
           <Checkbox
             id={inviteAttestationId}
+            aria-label="I confirm that I am at least 18 years old."
             checked={attested18Plus}
             onCheckedChange={(checked) => setAttested18Plus(checked === true)}
           />

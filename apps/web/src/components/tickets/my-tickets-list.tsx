@@ -10,6 +10,7 @@ export type OwnerTicketItem = {
   qrCode: string;
   checkedInAt: string | null;
   role: string;
+  roles?: string[];
   event: {
     name: string;
     slug: string;
@@ -53,9 +54,13 @@ export function MyTicketsList({ tickets }: { tickets: OwnerTicketItem[] }) {
                     ` · ${new Date(ticket.event.startsAt).toLocaleDateString()}`}
                 </CardDescription>
               </div>
-              <Badge variant="outline" className="capitalize shrink-0">
-                {ticket.role.replace("_", " ")}
-              </Badge>
+              <div className="flex flex-wrap justify-end gap-1 shrink-0">
+                {(ticket.roles && ticket.roles.length > 0 ? ticket.roles : [ticket.role]).map((r) => (
+                  <Badge key={r} variant="outline" className="capitalize">
+                    {r.replace(/_/g, " ")}
+                  </Badge>
+                ))}
+              </div>
             </div>
           </CardHeader>
           <CardContent className="flex flex-col items-center gap-3 pt-2">

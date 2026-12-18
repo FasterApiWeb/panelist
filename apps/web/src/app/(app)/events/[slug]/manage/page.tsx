@@ -136,6 +136,54 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
       tier: s.tier,
     }));
 
+  const acceptedRolesByUserId = new Map<
+    string,
+    { userId: string; name: string | null; roles: string[] }
+  >();
+  for (const r of event.eventRoles) {
+    if (r.status !== "accepted") continue;
+    const entry = acceptedRolesByUserId.get(r.userId) ?? {
+      userId: r.userId,
+      name: r.user.name,
+      roles: [],
+    };
+    if (!entry.roles.includes(r.role)) {
+      entry.roles.push(r.role);
+    }
+    acceptedRolesByUserId.set(r.userId, entry);
+  }
+
+  const canonicalTicketsByUserId = new Map<
+    string,
+    {
+      id: string;
+      qrCode: string;
+      checkedInAt: string | null;
+      user: { name: string | null };
+      role: string;
+      roles: string[];
+    }
+  >();
+  for (const r of event.eventRoles) {
+    for (const t of r.tickets) {
+      const existing = canonicalTicketsByUserId.get(r.userId);
+      const userRoles = acceptedRolesByUserId.get(r.userId)?.roles ?? [r.role];
+      const next = {
+        id: t.id,
+        qrCode: t.qrCode,
+        checkedInAt: t.checkedInAt?.toISOString() ?? null,
+        user: { name: r.user.name },
+        role: userRoles[0] ?? r.role,
+        roles: userRoles,
+      };
+      if (!existing || (!existing.checkedInAt && next.checkedInAt)) {
+        canonicalTicketsByUserId.set(r.userId, next);
+      }
+    }
+  }
+  const canonicalTickets = Array.from(canonicalTicketsByUserId.values());
+  const acceptedRecipients = Array.from(acceptedRolesByUserId.values());
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -340,17 +388,8 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
         <TabsContent value="checkin" className="pt-4">
           <CheckinManager
             eventId={event.id}
-            tickets={event.eventRoles
-              .flatMap((r) =>
-                r.tickets.map((t) => ({
-                  id: t.id,
-                  qrCode: t.qrCode,
-                  checkedInAt: t.checkedInAt?.toISOString() ?? null,
-                  user: { name: r.user.name },
-                  role: r.role,
-                }))
-              )}
-            totalAccepted={event.eventRoles.filter((r) => r.status === "accepted").length}
+            tickets={canonicalTickets}
+            totalAccepted={acceptedRolesByUserId.size}
           />
         </TabsContent>
 
@@ -395,6 +434,8 @@ async function ManageEventContent({ params }: { params: Promise<{ slug: string }
               revokedAt: c.revokedAt?.toISOString() ?? null,
               user: { name: c.user.name },
             }))}
+            recipients={acceptedRecipients}
+            tracks={event.tracks.map((t) => ({ id: t.id, name: t.name }))}
           />
         </TabsContent>
 
