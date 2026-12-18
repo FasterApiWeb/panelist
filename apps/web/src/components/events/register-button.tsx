@@ -115,7 +115,11 @@ export function RegisterButton({
               }
             }}
           >
-            <SelectTrigger id={roleSelectId} className="w-56">
+            <SelectTrigger
+              id={roleSelectId}
+              aria-label="Choose your role"
+              className="w-56"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -157,6 +161,7 @@ export function RegisterButton({
       <div className="flex items-start justify-center gap-2 text-left">
         <Checkbox
           id={attestationId}
+          aria-label="I confirm that I am at least 18 years old."
           checked={attested18Plus}
           onCheckedChange={(checked) => {
             const isChecked = checked === true;
@@ -263,6 +268,7 @@ export function RegistrationStatus({
         <div className="flex items-start gap-2 text-left">
           <Checkbox
             id={inviteAttestationId}
+            aria-label="I confirm that I am at least 18 years old."
             checked={attested18Plus}
             onCheckedChange={(checked) => setAttested18Plus(checked === true)}
           />

@@ -274,29 +274,37 @@ test.describe.serial("Workflows 2-8: Full Multi-Role Event Lifecycle", () => {
 
       // Judge accepts invitation
       await judgePage.goto(`/events/${eventSlug}`);
-      await judgePage.getByLabel(/at least 18 years old/i).click();
+      await judgePage
+        .getByRole("checkbox", { name: /at least 18 years old/i })
+        .click();
       await judgePage.getByRole("button", { name: "Accept" }).click();
       await expect(judgePage.getByText("accepted")).toBeVisible();
 
       // Mentor accepts invitation
       await mentorPage.goto(`/events/${eventSlug}`);
-      await mentorPage.getByLabel(/at least 18 years old/i).click();
+      await mentorPage
+        .getByRole("checkbox", { name: /at least 18 years old/i })
+        .click();
       await mentorPage.getByRole("button", { name: "Accept" }).click();
       await expect(mentorPage.getByText("accepted")).toBeVisible();
 
       // Self-signup as Judge (co-organizer persona)
       await coOrgPage.goto(`/events/${eventSlug}`);
-      await coOrgPage.getByRole("combobox").click();
+      await coOrgPage.getByRole("combobox", { name: "Choose your role" }).click();
       await coOrgPage.getByRole("option", { name: "Judge" }).click();
-      await coOrgPage.getByLabel(/at least 18 years old/i).click();
+      await coOrgPage
+        .getByRole("checkbox", { name: /at least 18 years old/i })
+        .click();
       await coOrgPage.getByRole("button", { name: "Apply as Judge" }).click();
       await expect(coOrgPage.getByText("Application submitted!")).toBeVisible();
 
       // Self-signup as Mentor (speaker persona)
       await speakerPage.goto(`/events/${eventSlug}`);
-      await speakerPage.getByRole("combobox").click();
+      await speakerPage.getByRole("combobox", { name: "Choose your role" }).click();
       await speakerPage.getByRole("option", { name: "Mentor" }).click();
-      await speakerPage.getByLabel(/at least 18 years old/i).click();
+      await speakerPage
+        .getByRole("checkbox", { name: /at least 18 years old/i })
+        .click();
       await speakerPage.getByRole("button", { name: "Apply as Mentor" }).click();
       await expect(speakerPage.getByText("Application submitted!")).toBeVisible();
 
@@ -334,7 +342,9 @@ test.describe.serial("Workflows 2-8: Full Multi-Role Event Lifecycle", () => {
 
     try {
       await partPage.goto(`/events/${eventSlug}`);
-      await partPage.getByLabel(/at least 18 years old/i).click();
+      await partPage
+        .getByRole("checkbox", { name: /at least 18 years old/i })
+        .click();
       await partPage
         .getByRole("button", { name: "Register as Participant" })
         .click();
@@ -412,9 +422,16 @@ test.describe.serial("Workflows 2-8: Full Multi-Role Event Lifecycle", () => {
       await multiPage.goto(`/events/${eventSlug}`);
       const acceptButtons = multiPage.getByRole("button", { name: "Accept" });
       await expect(acceptButtons).toHaveCount(2);
-      await multiPage.getByLabel(/at least 18 years old/i).first().click();
+      await multiPage
+        .getByRole("checkbox", { name: /at least 18 years old/i })
+        .first()
+        .click();
       await acceptButtons.first().click();
       await expect(acceptButtons).toHaveCount(1);
+      await multiPage
+        .getByRole("checkbox", { name: /at least 18 years old/i })
+        .first()
+        .click();
       await acceptButtons.first().click();
       await expect(acceptButtons).toHaveCount(0);
 
