@@ -70,6 +70,12 @@ export default defineConfig({
       testMatch: /full-lifecycle\.spec\.ts/,
     },
     {
+      name: "multi-role-flows",
+      dependencies: ["setup"],
+      use: { ...devices["Desktop Chrome"] },
+      testMatch: /multi-role-flows\.spec\.ts/,
+    },
+    {
       name: "mobile-chrome",
       dependencies: ["setup"],
       use: {
