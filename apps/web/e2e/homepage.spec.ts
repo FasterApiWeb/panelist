@@ -26,7 +26,7 @@ test.describe("Homepage", () => {
 
   test("Browse events link navigates to events page", async ({ page }) => {
     await page.goto("/");
-    await page.locator("a[href='/events']").first().click();
+    await page.getByRole("link", { name: /browse events/i }).first().click();
     await expect(page).toHaveURL(/\/events/);
   });
 });
