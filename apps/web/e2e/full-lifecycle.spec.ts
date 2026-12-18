@@ -177,7 +177,7 @@ test.describe.serial("Workflows 2-8: Full Multi-Role Event Lifecycle", () => {
       // Outbound flow: sponsor-rep creates second org & opts into public directory
       await sponsorPage.goto("/organizations");
       await sponsorPage.getByPlaceholder("Organization name").fill(sponsorOrgName);
-      await sponsorPage.getByRole("button", { name: "Add" }).click();
+      await sponsorPage.getByRole("button", { name: "Create", exact: true }).click();
       await expect(sponsorPage.getByText(sponsorOrgName).first()).toBeVisible();
 
       await sponsorPage
@@ -185,9 +185,9 @@ test.describe.serial("Workflows 2-8: Full Multi-Role Event Lifecycle", () => {
           name: `Enable public sponsor profile for ${sponsorOrgName}`,
         })
         .click();
-      const orgCard = sponsorPage.locator("[data-slot='card']", {
-        hasText: sponsorOrgName,
-      });
+      const orgCard = sponsorPage
+        .locator("[data-slot='card']", { hasText: sponsorOrgName })
+        .filter({ hasText: "Save Sponsor Profile" });
       await orgCard
         .getByRole("button", { name: "Save Sponsor Profile" })
         .click();
@@ -209,9 +209,9 @@ test.describe.serial("Workflows 2-8: Full Multi-Role Event Lifecycle", () => {
 
       // Target sponsor rep accepts outbound invite on /organizations
       await sponsorPage.reload();
-      const updatedCard = sponsorPage.locator("[data-slot='card']", {
-        hasText: sponsorOrgName,
-      });
+      const updatedCard = sponsorPage
+        .locator("[data-slot='card']", { hasText: sponsorOrgName })
+        .filter({ hasText: "Save Sponsor Profile" });
       await updatedCard.getByRole("button", { name: "Accept Invite" }).click();
       await expect(
         updatedCard.getByText(/Sponsorship invite accepted/i),
