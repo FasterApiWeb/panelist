@@ -91,15 +91,31 @@ export const mockPrisma = {
     findUnique: vi.fn(),
     update: vi.fn(),
   },
+  profile: {
+    upsert: vi.fn(),
+  },
+  rubric: {
+    create: vi.fn(),
+    count: vi.fn(),
+    findUnique: vi.fn(),
+  },
+  criterion: {
+    create: vi.fn(),
+    updateMany: vi.fn(),
+    findUnique: vi.fn(),
+    delete: vi.fn(),
+  },
   result: {
     findUnique: vi.fn(),
     findMany: vi.fn(),
   },
   team: {
+    create: vi.fn(),
     findFirst: vi.fn(),
     findUnique: vi.fn(),
   },
   teamMember: {
+    create: vi.fn(),
     findFirst: vi.fn(),
   },
   appeal: {
@@ -113,6 +129,7 @@ export const mockPrisma = {
     findMany: vi.fn(),
   },
   track: {
+    create: vi.fn(),
     findFirst: vi.fn(),
     findUnique: vi.fn(),
     findMany: vi.fn(),

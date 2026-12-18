@@ -115,6 +115,7 @@ export const updateProfileSchema = z.object({
   headline: z.string().max(160).optional().or(z.literal("")),
   bio: z.string().max(2000).optional().or(z.literal("")),
   skills: z.string().max(500).optional().or(z.literal("")),
+  visibility: z.enum(["public", "private"]).optional(),
   links: z
     .object({
       website: optionalSafeHttpUrlSchema,

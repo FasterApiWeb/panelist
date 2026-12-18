@@ -13,32 +13,63 @@ async function MyTicketsContent() {
   const user = await requireUser();
   const dbUser = await ensureDbUser(user);
 
-  const tickets = await prisma.ticket.findMany({
-    where: {
-      eventRole: {
-        userId: dbUser.id,
-        status: "accepted",
-        event: { deletedAt: null },
+  const [tickets, acceptedRoles] = await Promise.all([
+    prisma.ticket.findMany({
+      where: {
+        eventRole: {
+          userId: dbUser.id,
+          status: "accepted",
+          event: { deletedAt: null },
+        },
       },
-    },
-    include: {
-      eventRole: {
-        select: {
-          role: true,
-          event: {
-            select: {
-              name: true,
-              slug: true,
-              startsAt: true,
-              location: true,
-              isOnline: true,
+      include: {
+        eventRole: {
+          select: {
+            eventId: true,
+            role: true,
+            event: {
+              select: {
+                id: true,
+                name: true,
+                slug: true,
+                startsAt: true,
+                location: true,
+                isOnline: true,
+              },
             },
           },
         },
       },
-    },
-    orderBy: { eventRole: { appliedAt: "desc" } },
-  });
+      orderBy: { eventRole: { appliedAt: "desc" } },
+    }),
+    prisma.eventRole.findMany({
+      where: {
+        userId: dbUser.id,
+        status: "accepted",
+        event: { deletedAt: null },
+      },
+      select: { eventId: true, role: true },
+      orderBy: { appliedAt: "asc" },
+    }),
+  ]);
+
+  const rolesByEventId = new Map<string, string[]>();
+  for (const r of acceptedRoles) {
+    const existing = rolesByEventId.get(r.eventId) ?? [];
+    if (!existing.includes(r.role)) existing.push(r.role);
+    rolesByEventId.set(r.eventId, existing);
+  }
+
+  // Deduplicate to one canonical QR ticket per event per individual
+  const canonicalByEvent = new Map<string, (typeof tickets)[number]>();
+  for (const t of tickets) {
+    const eventId = t.eventRole.eventId;
+    const prev = canonicalByEvent.get(eventId);
+    if (!prev || (!prev.checkedInAt && t.checkedInAt)) {
+      canonicalByEvent.set(eventId, t);
+    }
+  }
+  const deduplicatedTickets = Array.from(canonicalByEvent.values());
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -49,19 +80,23 @@ async function MyTicketsContent() {
         </p>
       </div>
       <MyTicketsList
-        tickets={tickets.map((t) => ({
-          id: t.id,
-          qrCode: t.qrCode,
-          checkedInAt: t.checkedInAt?.toISOString() ?? null,
-          role: t.eventRole.role,
-          event: {
-            name: t.eventRole.event.name,
-            slug: t.eventRole.event.slug,
-            startsAt: t.eventRole.event.startsAt?.toISOString() ?? null,
-            location: t.eventRole.event.location,
-            isOnline: t.eventRole.event.isOnline,
-          },
-        }))}
+        tickets={deduplicatedTickets.map((t) => {
+          const roles = rolesByEventId.get(t.eventRole.eventId) ?? [t.eventRole.role];
+          return {
+            id: t.id,
+            qrCode: t.qrCode,
+            checkedInAt: t.checkedInAt?.toISOString() ?? null,
+            role: roles[0] ?? t.eventRole.role,
+            roles,
+            event: {
+              name: t.eventRole.event.name,
+              slug: t.eventRole.event.slug,
+              startsAt: t.eventRole.event.startsAt?.toISOString() ?? null,
+              location: t.eventRole.event.location,
+              isOnline: t.eventRole.event.isOnline,
+            },
+          };
+        })}
       />
     </div>
   );

@@ -60,6 +60,8 @@ async function SettingsContent() {
               headline: user.profile?.headline ?? "",
               bio: user.profile?.bio ?? "",
               skills: user.profile?.skills?.join(", ") ?? "",
+              visibility: user.profile?.visibility === "private" ? "private" : "public",
+              attested18Plus: Boolean(user.attested18PlusAt),
               links: {
                 website: links.website ?? "",
                 linkedin: links.linkedin ?? "",

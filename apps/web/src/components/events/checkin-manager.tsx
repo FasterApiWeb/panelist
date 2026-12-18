@@ -16,6 +16,7 @@ type TicketData = {
   checkedInAt: string | null;
   user: { name: string | null };
   role: string;
+  roles?: string[];
 };
 
 type DetectedBarcode = {
@@ -96,7 +97,11 @@ export function CheckinManager({
         if (result.error) {
           setError(result.error);
         } else {
-          setMessage(`Checked in: ${result.name ?? "Guest"}`);
+          const rolesLabel =
+            result.roles && result.roles.length > 0
+              ? ` (${result.roles.map((r) => r.replace(/_/g, " ")).join(", ")})`
+              : "";
+          setMessage(`Checked in: ${result.name ?? "Guest"}${rolesLabel}`);
           setScanCode("");
           router.refresh();
         }
@@ -336,7 +341,11 @@ export function CheckinManager({
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex flex-wrap items-center gap-2 min-w-0">
                         <span className="font-medium">{t.user.name ?? "Unknown"}</span>
-                        <Badge variant="outline" className="capitalize text-xs">{t.role}</Badge>
+                        {(t.roles && t.roles.length > 0 ? t.roles : [t.role]).map((r) => (
+                          <Badge key={r} variant="outline" className="capitalize text-xs">
+                            {r.replace(/_/g, " ")}
+                          </Badge>
+                        ))}
                         <code className="text-xs text-muted-foreground break-all">{t.qrCode}</code>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">

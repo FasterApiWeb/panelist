@@ -400,7 +400,6 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
       const order = { invited: 0, accepted: 1, applied: 2, waitlisted: 3, rejected: 4 };
       return order[a.status] - order[b.status];
     });
-  const primaryDisplayRole = nonOrganizerRoles[0] ?? null;
   const canShowRegisterButton =
     Boolean(user) &&
     !isOrganizer &&
@@ -615,6 +614,7 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
           <CardContent className="py-6 text-center">
             <RegisterButton
               eventId={event.id}
+              allowRoleSelection
               capacity={event.capacity}
               acceptedCount={event._count.eventRoles}
               waitlistedCount={waitlistedCount}
@@ -623,14 +623,17 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
         </Card>
       )}
 
-      {primaryDisplayRole && (
+      {nonOrganizerRoles.length > 0 && (
         <Card>
-          <CardContent className="py-4">
-            <RegistrationStatus
-              roleId={primaryDisplayRole.id}
-              role={primaryDisplayRole.role}
-              status={primaryDisplayRole.status}
-            />
+          <CardContent className="py-4 space-y-4">
+            {nonOrganizerRoles.map((displayRole) => (
+              <RegistrationStatus
+                key={displayRole.id}
+                roleId={displayRole.id}
+                role={displayRole.role}
+                status={displayRole.status}
+              />
+            ))}
           </CardContent>
         </Card>
       )}
