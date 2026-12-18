@@ -3,7 +3,13 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useTransition } from "react";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const EVENT_TYPES = [
   { value: "all", label: "All types" },
@@ -16,7 +22,6 @@ const EVENT_STATUSES = [
   { value: "all", label: "All statuses" },
   { value: "open", label: "Open" },
   { value: "live", label: "Live" },
-  { value: "draft", label: "Draft" },
   { value: "judging", label: "Judging" },
   { value: "results", label: "Results" },
   { value: "certificates", label: "Certificates" },
@@ -52,22 +57,30 @@ export function EventFilters() {
         placeholder="Search events..."
         defaultValue={q}
         onChange={(e) => updateParams("q", e.target.value)}
-        className="sm:max-w-xs"
+        className="h-10 sm:h-9 sm:max-w-xs"
         aria-label="Search events"
       />
       <Select value={type} onValueChange={(v) => updateParams("type", v ?? "all")}>
-        <SelectTrigger className="sm:w-[160px]" aria-label="Filter by type" />
+        <SelectTrigger className="h-10 sm:h-9 w-full sm:w-[160px]" aria-label="Filter by type">
+          <SelectValue placeholder="All types" />
+        </SelectTrigger>
         <SelectContent>
           {EVENT_TYPES.map((t) => (
-            <SelectItem key={t.value} value={t.value} label={t.label} />
+            <SelectItem key={t.value} value={t.value} label={t.label}>
+              {t.label}
+            </SelectItem>
           ))}
         </SelectContent>
       </Select>
       <Select value={status} onValueChange={(v) => updateParams("status", v ?? "all")}>
-        <SelectTrigger className="sm:w-[160px]" aria-label="Filter by status" />
+        <SelectTrigger className="h-10 sm:h-9 w-full sm:w-[160px]" aria-label="Filter by status">
+          <SelectValue placeholder="All statuses" />
+        </SelectTrigger>
         <SelectContent>
           {EVENT_STATUSES.map((s) => (
-            <SelectItem key={s.value} value={s.value} label={s.label} />
+            <SelectItem key={s.value} value={s.value} label={s.label}>
+              {s.label}
+            </SelectItem>
           ))}
         </SelectContent>
       </Select>

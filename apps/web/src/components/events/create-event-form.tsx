@@ -64,9 +64,9 @@ export function CreateEventForm() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="hackathon">Hackathon</SelectItem>
-                <SelectItem value="conference">Conference</SelectItem>
-                <SelectItem value="competition">Competition</SelectItem>
+                <SelectItem value="hackathon" label="Hackathon">Hackathon</SelectItem>
+                <SelectItem value="conference" label="Conference">Conference</SelectItem>
+                <SelectItem value="competition" label="Competition">Competition</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -117,39 +117,39 @@ export function CreateEventForm() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="America/New_York">Eastern (ET)</SelectItem>
-                <SelectItem value="America/Chicago">Central (CT)</SelectItem>
-                <SelectItem value="America/Denver">Mountain (MT)</SelectItem>
-                <SelectItem value="America/Los_Angeles">Pacific (PT)</SelectItem>
-                <SelectItem value="America/Anchorage">Alaska (AKT)</SelectItem>
-                <SelectItem value="Pacific/Honolulu">Hawaii (HT)</SelectItem>
-                <SelectItem value="America/Phoenix">Arizona (MST)</SelectItem>
-                <SelectItem value="America/Toronto">Toronto (ET)</SelectItem>
-                <SelectItem value="America/Vancouver">Vancouver (PT)</SelectItem>
-                <SelectItem value="America/Sao_Paulo">São Paulo (BRT)</SelectItem>
-                <SelectItem value="America/Mexico_City">Mexico City (CST)</SelectItem>
-                <SelectItem value="Europe/London">London (GMT/BST)</SelectItem>
-                <SelectItem value="Europe/Paris">Paris (CET)</SelectItem>
-                <SelectItem value="Europe/Berlin">Berlin (CET)</SelectItem>
-                <SelectItem value="Europe/Amsterdam">Amsterdam (CET)</SelectItem>
-                <SelectItem value="Europe/Madrid">Madrid (CET)</SelectItem>
-                <SelectItem value="Europe/Rome">Rome (CET)</SelectItem>
-                <SelectItem value="Europe/Zurich">Zurich (CET)</SelectItem>
-                <SelectItem value="Europe/Stockholm">Stockholm (CET)</SelectItem>
-                <SelectItem value="Europe/Helsinki">Helsinki (EET)</SelectItem>
-                <SelectItem value="Europe/Istanbul">Istanbul (TRT)</SelectItem>
-                <SelectItem value="Europe/Moscow">Moscow (MSK)</SelectItem>
-                <SelectItem value="Asia/Dubai">Dubai (GST)</SelectItem>
-                <SelectItem value="Asia/Kolkata">India (IST)</SelectItem>
-                <SelectItem value="Asia/Singapore">Singapore (SGT)</SelectItem>
-                <SelectItem value="Asia/Hong_Kong">Hong Kong (HKT)</SelectItem>
-                <SelectItem value="Asia/Shanghai">Shanghai (CST)</SelectItem>
-                <SelectItem value="Asia/Tokyo">Tokyo (JST)</SelectItem>
-                <SelectItem value="Asia/Seoul">Seoul (KST)</SelectItem>
-                <SelectItem value="Australia/Sydney">Sydney (AEST)</SelectItem>
-                <SelectItem value="Australia/Melbourne">Melbourne (AEST)</SelectItem>
-                <SelectItem value="Pacific/Auckland">Auckland (NZST)</SelectItem>
-                <SelectItem value="UTC">UTC</SelectItem>
+                <SelectItem value="America/New_York" label="Eastern (ET)">Eastern (ET)</SelectItem>
+                <SelectItem value="America/Chicago" label="Central (CT)">Central (CT)</SelectItem>
+                <SelectItem value="America/Denver" label="Mountain (MT)">Mountain (MT)</SelectItem>
+                <SelectItem value="America/Los_Angeles" label="Pacific (PT)">Pacific (PT)</SelectItem>
+                <SelectItem value="America/Anchorage" label="Alaska (AKT)">Alaska (AKT)</SelectItem>
+                <SelectItem value="Pacific/Honolulu" label="Hawaii (HT)">Hawaii (HT)</SelectItem>
+                <SelectItem value="America/Phoenix" label="Arizona (MST)">Arizona (MST)</SelectItem>
+                <SelectItem value="America/Toronto" label="Toronto (ET)">Toronto (ET)</SelectItem>
+                <SelectItem value="America/Vancouver" label="Vancouver (PT)">Vancouver (PT)</SelectItem>
+                <SelectItem value="America/Sao_Paulo" label="São Paulo (BRT)">São Paulo (BRT)</SelectItem>
+                <SelectItem value="America/Mexico_City" label="Mexico City (CST)">Mexico City (CST)</SelectItem>
+                <SelectItem value="Europe/London" label="London (GMT/BST)">London (GMT/BST)</SelectItem>
+                <SelectItem value="Europe/Paris" label="Paris (CET)">Paris (CET)</SelectItem>
+                <SelectItem value="Europe/Berlin" label="Berlin (CET)">Berlin (CET)</SelectItem>
+                <SelectItem value="Europe/Amsterdam" label="Amsterdam (CET)">Amsterdam (CET)</SelectItem>
+                <SelectItem value="Europe/Madrid" label="Madrid (CET)">Madrid (CET)</SelectItem>
+                <SelectItem value="Europe/Rome" label="Rome (CET)">Rome (CET)</SelectItem>
+                <SelectItem value="Europe/Zurich" label="Zurich (CET)">Zurich (CET)</SelectItem>
+                <SelectItem value="Europe/Stockholm" label="Stockholm (CET)">Stockholm (CET)</SelectItem>
+                <SelectItem value="Europe/Helsinki" label="Helsinki (EET)">Helsinki (EET)</SelectItem>
+                <SelectItem value="Europe/Istanbul" label="Istanbul (TRT)">Istanbul (TRT)</SelectItem>
+                <SelectItem value="Europe/Moscow" label="Moscow (MSK)">Moscow (MSK)</SelectItem>
+                <SelectItem value="Asia/Dubai" label="Dubai (GST)">Dubai (GST)</SelectItem>
+                <SelectItem value="Asia/Kolkata" label="India (IST)">India (IST)</SelectItem>
+                <SelectItem value="Asia/Singapore" label="Singapore (SGT)">Singapore (SGT)</SelectItem>
+                <SelectItem value="Asia/Hong_Kong" label="Hong Kong (HKT)">Hong Kong (HKT)</SelectItem>
+                <SelectItem value="Asia/Shanghai" label="Shanghai (CST)">Shanghai (CST)</SelectItem>
+                <SelectItem value="Asia/Tokyo" label="Tokyo (JST)">Tokyo (JST)</SelectItem>
+                <SelectItem value="Asia/Seoul" label="Seoul (KST)">Seoul (KST)</SelectItem>
+                <SelectItem value="Australia/Sydney" label="Sydney (AEST)">Sydney (AEST)</SelectItem>
+                <SelectItem value="Australia/Melbourne" label="Melbourne (AEST)">Melbourne (AEST)</SelectItem>
+                <SelectItem value="Pacific/Auckland" label="Auckland (NZST)">Auckland (NZST)</SelectItem>
+                <SelectItem value="UTC" label="UTC">UTC</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -201,8 +201,10 @@ export function CreateEventForm() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="public">Public — anyone can find it</SelectItem>
-              <SelectItem value="invite_only">
+              <SelectItem value="public" label="Public — anyone can find it">
+                Public — anyone can find it
+              </SelectItem>
+              <SelectItem value="invite_only" label="Invite only — share the link">
                 Invite only — share the link
               </SelectItem>
             </SelectContent>

@@ -41,7 +41,7 @@ function buildCspHeader(isHttps: boolean): string {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://avatars.githubusercontent.com https://lh3.googleusercontent.com",
     "font-src 'self' data:",
-    "connect-src 'self' https://accounts.google.com https://github.com https://vitals.vercel-insights.com",
+    "connect-src 'self' https://accounts.google.com https://github.com https://vitals.vercel-insights.com https://va.vercel-scripts.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self' https://accounts.google.com https://github.com",

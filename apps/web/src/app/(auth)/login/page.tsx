@@ -18,6 +18,9 @@ async function LoginContent({
   const params = await searchParams;
   const nextUrl = sanitizeNextClientUrl(params.next);
   const authError = formatAuthError(params.error);
+  const signupHref = params.next
+    ? `/signup?next=${encodeURIComponent(nextUrl)}`
+    : "/signup";
 
   return (
     <>
@@ -27,6 +30,12 @@ async function LoginContent({
         nextUrl={nextUrl}
         initialError={authError}
       />
+      <p className="text-center text-sm text-muted-foreground">
+        Don&apos;t have an account?{" "}
+        <Link href={signupHref} className="underline underline-offset-4 hover:text-foreground">
+          Sign up
+        </Link>
+      </p>
     </>
   );
 }
@@ -37,7 +46,7 @@ export default function LoginPage({
   searchParams: Promise<{ error?: string; next?: string }>;
 }) {
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
+    <div className="flex flex-1 items-center justify-center px-4 py-12">
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center space-y-2">
           <h1 className="text-2xl font-bold tracking-tight">Panelist</h1>
@@ -45,15 +54,21 @@ export default function LoginPage({
             Sign in to run, enter and judge events
           </p>
         </div>
-        <Suspense fallback={<LoginForm />}>
+        <Suspense
+          fallback={
+            <>
+              <LoginForm />
+              <p className="text-center text-sm text-muted-foreground">
+                Don&apos;t have an account?{" "}
+                <Link href="/signup" className="underline underline-offset-4 hover:text-foreground">
+                  Sign up
+                </Link>
+              </p>
+            </>
+          }
+        >
           <LoginContent searchParams={searchParams} />
         </Suspense>
-        <p className="text-center text-sm text-muted-foreground">
-          Don&apos;t have an account?{" "}
-          <Link href="/signup" className="underline underline-offset-4 hover:text-foreground">
-            Sign up
-          </Link>
-        </p>
       </div>
     </div>
   );

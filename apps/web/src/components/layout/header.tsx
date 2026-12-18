@@ -69,13 +69,13 @@ export function Header({ user, unreadNotifications = 0 }: HeaderProps) {
 
   return (
     <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-4">
-        <div className="flex items-center gap-3 md:gap-6 min-w-0">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:px-4">
+        <div className="flex items-center gap-2 md:gap-6 min-w-0">
           <Button
             type="button"
             variant="ghost"
-            size="icon-sm"
-            className="md:hidden shrink-0"
+            size="icon"
+            className="md:hidden shrink-0 h-10 w-10"
             aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-nav-drawer"
@@ -84,17 +84,17 @@ export function Header({ user, unreadNotifications = 0 }: HeaderProps) {
             <Menu className="h-5 w-5" aria-hidden="true" />
           </Button>
 
-          <Link href="/" className="font-bold text-xl tracking-tight flex items-center gap-2 shrink-0">
+          <Link href="/" className="font-bold text-lg sm:text-xl tracking-tight flex items-center gap-1.5 sm:gap-2 shrink-0">
             <svg
-              width="26"
-              height="26"
+              width="24"
+              height="24"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="text-primary"
+              className="text-primary sm:h-[26px] sm:w-[26px]"
               aria-hidden="true"
             >
               <rect x="2" y="3" width="20" height="18" rx="2" />
@@ -104,28 +104,26 @@ export function Header({ user, unreadNotifications = 0 }: HeaderProps) {
             Panelist
           </Link>
 
-          {user && (
-            <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-4 text-sm">
-              {navLinks.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={pathname === item.href ? "font-medium" : "text-muted-foreground hover:text-foreground"}
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-          )}
+          <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-5 text-sm">
+            {navLinks.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={pathname === item.href ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground transition-colors"}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           <ThemeToggle />
           {user ? (
             <>
               <Link
                 href="/notifications"
-                className="relative inline-flex items-center justify-center rounded-md p-2 text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                className="relative inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
                 aria-label="Notifications"
                 title="Notifications"
               >
@@ -188,7 +186,7 @@ export function Header({ user, unreadNotifications = 0 }: HeaderProps) {
                     <button
                       type="button"
                       aria-label="Account menu"
-                      className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <Avatar className="h-8 w-8">
                         <AvatarFallback className="text-xs">
@@ -228,11 +226,11 @@ export function Header({ user, unreadNotifications = 0 }: HeaderProps) {
               </DropdownMenu>
             </>
           ) : (
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" size="sm" render={<Link href="/login" />}>
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <Button variant="ghost" size="sm" className="h-10 sm:h-8 px-2.5 sm:px-3 text-sm" render={<Link href="/login" />}>
                 Sign in
               </Button>
-              <Button size="sm" render={<Link href="/signup" />}>
+              <Button size="sm" className="h-10 sm:h-8 px-3 text-sm" render={<Link href="/signup" />}>
                 Sign up
               </Button>
             </div>
@@ -252,7 +250,7 @@ export function Header({ user, unreadNotifications = 0 }: HeaderProps) {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center justify-between rounded-md px-3 py-2 text-sm transition-colors ${
+                className={`flex min-h-11 items-center justify-between rounded-md px-3 py-2.5 text-sm transition-colors ${
                   pathname === item.href
                     ? "bg-accent font-medium text-foreground"
                     : "text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -266,7 +264,7 @@ export function Header({ user, unreadNotifications = 0 }: HeaderProps) {
               <Link
                 href="/notifications"
                 onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center justify-between rounded-md px-3 py-2 text-sm transition-colors ${
+                className={`flex min-h-11 items-center justify-between rounded-md px-3 py-2.5 text-sm transition-colors ${
                   pathname === "/notifications"
                     ? "bg-accent font-medium text-foreground"
                     : "text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -297,7 +295,7 @@ export function Header({ user, unreadNotifications = 0 }: HeaderProps) {
                     type="button"
                     onClick={() => setAdminEnabled(!adminEnabled)}
                     aria-pressed={adminEnabled}
-                    className={`w-full inline-flex items-center justify-between rounded-md border px-3 py-2 text-xs font-medium transition-colors ${
+                    className={`w-full min-h-11 inline-flex items-center justify-between rounded-md border px-3 py-2.5 text-xs font-medium transition-colors ${
                       adminEnabled
                         ? "border-destructive/50 bg-destructive/10 text-destructive"
                         : "border-input bg-background text-muted-foreground hover:bg-accent"
@@ -322,7 +320,7 @@ export function Header({ user, unreadNotifications = 0 }: HeaderProps) {
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="w-full"
+                  className="h-11 w-full text-sm"
                   onClick={handleSignOut}
                 >
                   Sign out
@@ -333,14 +331,14 @@ export function Header({ user, unreadNotifications = 0 }: HeaderProps) {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="w-full"
+                  className="h-11 w-full text-sm"
                   render={<Link href="/login" onClick={() => setMobileMenuOpen(false)} />}
                 >
                   Sign in
                 </Button>
                 <Button
                   size="sm"
-                  className="w-full"
+                  className="h-11 w-full text-sm"
                   render={<Link href="/signup" onClick={() => setMobileMenuOpen(false)} />}
                 >
                   Sign up

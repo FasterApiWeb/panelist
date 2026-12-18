@@ -1,7 +1,7 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { connection } from "next/server";
 import { Header } from "@/components/layout/header";
+import { Footer } from "@/components/layout/footer";
 import { RoleProvider } from "@/components/layout/role-provider";
 import { getUser, ensureDbUser } from "@/lib/auth";
 import { getActiveRole } from "@/lib/role-server";
@@ -35,25 +35,7 @@ async function AppShell({ children }: { children: React.ReactNode }) {
       <main className="flex-1">
         <div className="mx-auto max-w-7xl px-4 py-6">{children}</div>
       </main>
-      <footer className="border-t bg-muted/40 mt-auto">
-        <div className="mx-auto max-w-7xl px-4 py-6">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-            <div className="flex items-center gap-2">
-              <span className="font-semibold text-foreground">Panelist</span>
-              <span>&copy; 2026</span>
-            </div>
-            <p className="text-center text-xs">
-              The all-in-one platform for hackathons, conferences, and competitions.
-            </p>
-            <div className="flex items-center gap-4 text-xs">
-              <Link href="/about" className="hover:text-foreground transition-colors">About</Link>
-              <Link href="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
-              <Link href="/terms" className="hover:text-foreground transition-colors">Terms</Link>
-              <Link href="/contact" className="hover:text-foreground transition-colors">Contact</Link>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </RoleProvider>
   );
 }

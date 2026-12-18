@@ -18,6 +18,9 @@ async function SignupContent({
   const params = await searchParams;
   const nextUrl = sanitizeNextClientUrl(params.next);
   const authError = formatAuthError(params.error);
+  const loginHref = params.next
+    ? `/login?next=${encodeURIComponent(nextUrl)}`
+    : "/login";
 
   return (
     <>
@@ -27,6 +30,12 @@ async function SignupContent({
         nextUrl={nextUrl}
         initialError={authError}
       />
+      <p className="text-center text-sm text-muted-foreground">
+        Already have an account?{" "}
+        <Link href={loginHref} className="underline underline-offset-4 hover:text-foreground">
+          Sign in
+        </Link>
+      </p>
     </>
   );
 }
@@ -37,7 +46,7 @@ export default function SignupPage({
   searchParams: Promise<{ error?: string; next?: string }>;
 }) {
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
+    <div className="flex flex-1 items-center justify-center px-4 py-12">
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center space-y-2">
           <h1 className="text-2xl font-bold tracking-tight">Panelist</h1>
@@ -45,15 +54,21 @@ export default function SignupPage({
             Create your account
           </p>
         </div>
-        <Suspense fallback={<SignupForm />}>
+        <Suspense
+          fallback={
+            <>
+              <SignupForm />
+              <p className="text-center text-sm text-muted-foreground">
+                Already have an account?{" "}
+                <Link href="/login" className="underline underline-offset-4 hover:text-foreground">
+                  Sign in
+                </Link>
+              </p>
+            </>
+          }
+        >
           <SignupContent searchParams={searchParams} />
         </Suspense>
-        <p className="text-center text-sm text-muted-foreground">
-          Already have an account?{" "}
-          <Link href="/login" className="underline underline-offset-4 hover:text-foreground">
-            Sign in
-          </Link>
-        </p>
       </div>
     </div>
   );
