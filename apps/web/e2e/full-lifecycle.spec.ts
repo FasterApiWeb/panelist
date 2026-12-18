@@ -56,6 +56,7 @@ test.describe("Workflow 1: Multi-role profiles & visibility", () => {
       ).toBeVisible();
       await expect(publicPage.getByText("Demo Speaker")).toHaveCount(0);
 
+      await page.reload();
       await page.locator("#visibility").click();
       await page
         .getByRole("option", { name: /Public — visible at \/u\/handle/i })
@@ -160,7 +161,9 @@ test.describe.serial("Workflows 2-8: Full Multi-Role Event Lifecycle", () => {
         .getByRole("button", { name: "Send Request" })
         .click();
       await expect(
-        sponsorPage.getByText(`Sponsorship request sent to ${eventName}.`),
+        sponsorPage
+          .getByText(`Sponsorship request sent to ${eventName}.`)
+          .first(),
       ).toBeVisible();
 
       // Organizer approves inbound request -> confirms Draft Sponsor

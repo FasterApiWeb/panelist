@@ -12,7 +12,12 @@ import {
 } from "./sponsors";
 import { EVENT_ROLE_TYPES } from "./visibility";
 
-export const uuidSchema = z.string().uuid("Invalid ID format");
+export const uuidSchema = z
+  .string()
+  .regex(
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+    "Invalid ID format",
+  );
 
 export const safeHttpUrlSchema = z
   .string()
@@ -75,7 +80,7 @@ export const submissionSchema = z.object({
   repoUrl: optionalSafeHttpUrlSchema,
   demoUrl: optionalSafeHttpUrlSchema,
   videoUrl: optionalSafeHttpUrlSchema,
-  trackIds: z.array(z.string().uuid()).min(1, "Select at least one track"),
+  trackIds: z.array(uuidSchema).min(1, "Select at least one track"),
 });
 
 export const updateSubmissionSchema = z.object({

@@ -40,6 +40,7 @@ import {
 import { issueTicket, bulkIssueTickets, checkIn } from "./tickets";
 import { TICKET_QR_REGEX } from "@/lib/auth-rbac";
 import { resetInMemoryRateLimiter } from "@/lib/rate-limit";
+import { uuidSchema } from "@/lib/validation";
 
 const EVENT_ID = "11111111-1111-4111-8111-111111111111";
 const ORG_ID = "22222222-2222-4222-8222-222222222222";
@@ -668,5 +669,10 @@ describe("Workflow 8: QR Check-In Per Individual Irrespective of Role", () => {
     const res = await checkIn(qrCode, EVENT_ID);
     expect(res.error).toBe("Attendee does not hold an accepted role for this event");
     expect(mockPrisma.ticket.update).not.toHaveBeenCalled();
+  });
+
+  it("uuidSchema accepts valid Postgres deterministic UUIDs and rejects malformed IDs", () => {
+    expect(uuidSchema.safeParse("00000000-0000-0000-0000-000000000001").success).toBe(true);
+    expect(uuidSchema.safeParse("not-a-uuid").success).toBe(false);
   });
 });
