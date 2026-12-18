@@ -84,6 +84,7 @@ export async function issueCertificate(
   });
 
   revalidatePath(`/events/${event.slug}/manage`);
+  revalidatePath("/dashboard");
   return { success: true };
 }
 
@@ -108,29 +109,33 @@ export async function bulkIssueCertificates(
   const authErr = await requireOrganizerOrFail(parsed.data.eventId, dbUser.id);
   if (authErr) return authErr;
 
-  const roleMap: Record<string, string> = {
-    participation: "participant",
-    judging: "judge",
-    mentoring: "mentor",
-    organizing: "organizer",
-    speaking: "speaker",
-    volunteering: "volunteer",
+  const roleMap: Record<
+    string,
+    Array<
+      | "organizer"
+      | "co_organizer"
+      | "judge"
+      | "mentor"
+      | "participant"
+      | "speaker"
+      | "volunteer"
+    >
+  > = {
+    participation: ["participant"],
+    judging: ["judge"],
+    mentoring: ["mentor"],
+    organizing: ["organizer", "co_organizer"],
+    speaking: ["speaker"],
+    volunteering: ["volunteer"],
   };
 
-  const targetRole = roleMap[parsed.data.kind];
-  if (!targetRole) return { error: "Invalid certificate kind for bulk issue" };
+  const targetRoles = roleMap[parsed.data.kind];
+  if (!targetRoles) return { error: "Invalid certificate kind for bulk issue" };
 
   const roles = await prisma.eventRole.findMany({
     where: {
       eventId: parsed.data.eventId,
-      role: targetRole as
-        | "organizer"
-        | "co_organizer"
-        | "judge"
-        | "mentor"
-        | "participant"
-        | "speaker"
-        | "volunteer",
+      role: { in: targetRoles },
       status: "accepted",
     },
     select: { userId: true },
@@ -142,7 +147,13 @@ export async function bulkIssueCertificates(
   });
   const existingIds = new Set(existing.map((c) => c.userId));
 
-  const toCreate = roles.filter((r) => !existingIds.has(r.userId));
+  const seenUserIds = new Set<string>();
+  const toCreate: Array<{ userId: string }> = [];
+  for (const r of roles) {
+    if (existingIds.has(r.userId) || seenUserIds.has(r.userId)) continue;
+    seenUserIds.add(r.userId);
+    toCreate.push(r);
+  }
 
   if (toCreate.length === 0) return { error: "All certificates already issued" };
 
@@ -164,6 +175,7 @@ export async function bulkIssueCertificates(
   });
 
   revalidatePath(`/events/${event.slug}/manage`);
+  revalidatePath("/dashboard");
   return { success: true, count: toCreate.length };
 }
 
@@ -208,5 +220,6 @@ export async function revokeCertificate(
   });
 
   revalidatePath(`/events/${cert.event.slug}/manage`);
+  revalidatePath("/dashboard");
   return { success: true };
 }

@@ -1,18 +1,43 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
+import { prisma } from "@panelist/db";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
-import { getUser } from "@/lib/auth";
+import { RoleProvider } from "@/components/layout/role-provider";
+import { ensureDbUser, getUser } from "@/lib/auth";
+import { getActiveRole } from "@/lib/role-server";
 
 async function InfoHeader() {
-  const user = await getUser();
+  await connection();
+  const [user, activeRole] = await Promise.all([getUser(), getActiveRole()]);
+
+  let headerUser: {
+    email: string;
+    name?: string;
+    avatarUrl?: string;
+    isAdmin?: boolean;
+  } | null = null;
+  let isAdmin = false;
+  let unreadNotifications = 0;
+
+  if (user) {
+    const dbUser = await ensureDbUser(user);
+    isAdmin = dbUser.isAdmin;
+    headerUser = {
+      email: user.email,
+      name: dbUser.displayName || dbUser.name || user.name,
+      avatarUrl: dbUser.avatarUrl || user.image,
+      isAdmin,
+    };
+    unreadNotifications = await prisma.notification.count({
+      where: { userId: dbUser.id, readAt: null },
+    });
+  }
+
   return (
-    <Header
-      user={
-        user
-          ? { email: user.email, name: user.name }
-          : null
-      }
-    />
+    <RoleProvider initialRole={activeRole} isAdmin={isAdmin}>
+      <Header user={headerUser} unreadNotifications={unreadNotifications} />
+    </RoleProvider>
   );
 }
 

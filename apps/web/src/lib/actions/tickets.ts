@@ -36,7 +36,12 @@ export async function issueTicket(
   if (authErr) return authErr;
 
   const existing = await prisma.ticket.findFirst({
-    where: { eventRoleId: role.id },
+    where: {
+      eventRole: {
+        eventId: role.event.id,
+        userId: role.userId,
+      },
+    },
   });
   if (existing) return { error: "Ticket already issued", qrCode: existing.qrCode };
 
@@ -62,6 +67,7 @@ export async function issueTicket(
   });
 
   revalidatePath(`/events/${role.event.slug}/manage`);
+  revalidatePath("/tickets");
   return { success: true, qrCode };
 }
 
@@ -85,16 +91,23 @@ export async function bulkIssueTickets(
 
   const roles = await prisma.eventRole.findMany({
     where: { eventId: parsedId.data, status: "accepted" },
-    select: { id: true },
+    select: { id: true, userId: true },
+    orderBy: { appliedAt: "asc" },
   });
 
   const existing = await prisma.ticket.findMany({
     where: { eventRole: { eventId: parsedId.data } },
-    select: { eventRoleId: true },
+    select: { eventRoleId: true, eventRole: { select: { userId: true } } },
   });
-  const existingIds = new Set(existing.map((t) => t.eventRoleId));
+  const existingUserIds = new Set(existing.map((t) => t.eventRole.userId));
 
-  const toCreate = roles.filter((r) => !existingIds.has(r.id));
+  const seenUserIds = new Set<string>();
+  const toCreate: Array<{ id: string; userId: string }> = [];
+  for (const r of roles) {
+    if (existingUserIds.has(r.userId) || seenUserIds.has(r.userId)) continue;
+    seenUserIds.add(r.userId);
+    toCreate.push(r);
+  }
   if (toCreate.length === 0) return { error: "All tickets already issued" };
 
   await prisma.ticket.createMany({
@@ -121,13 +134,14 @@ export async function bulkIssueTickets(
   });
 
   revalidatePath(`/events/${event.slug}/manage`);
+  revalidatePath("/tickets");
   return { success: true, count: toCreate.length };
 }
 
 export async function checkIn(
   qrCode: string,
   eventId: string,
-): Promise<Result & { name?: string | null }> {
+): Promise<Result & { name?: string | null; roles?: string[] }> {
   const user = await requireUser();
   const dbUser = await ensureDbUser(user);
 
@@ -173,6 +187,20 @@ export async function checkIn(
   if (ticket.eventRole.eventId !== parsedId.data) {
     return { error: "Ticket not for this event" };
   }
+
+  const acceptedRoles = await prisma.eventRole.findMany({
+    where: {
+      eventId: parsedId.data,
+      userId: ticket.eventRole.userId,
+      status: "accepted",
+    },
+    select: { role: true },
+    orderBy: { appliedAt: "asc" },
+  });
+  if (acceptedRoles.length === 0) {
+    return { error: "Attendee does not hold an accepted role for this event" };
+  }
+
   if (ticket.checkedInAt) return { error: "Already checked in" };
 
   await prisma.ticket.update({
@@ -192,9 +220,17 @@ export async function checkIn(
     actorId: dbUser.id,
     eventId: parsedId.data,
     outcome: "success",
-    metadata: { ticketId: ticket.id },
+    metadata: {
+      ticketId: ticket.id,
+      roles: acceptedRoles.map((r) => r.role),
+    },
   });
 
   revalidatePath(`/events/${event.slug}/manage`);
-  return { success: true, name: ticket.eventRole.user.name };
+  revalidatePath("/tickets");
+  return {
+    success: true,
+    name: ticket.eventRole.user.name,
+    roles: acceptedRoles.map((r) => r.role),
+  };
 }

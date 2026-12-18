@@ -21,8 +21,9 @@ export function Footer() {
 
           <div className="space-y-3">
             <h4 className="font-semibold text-sm">Platform</h4>
-            <nav className="flex flex-col gap-2 text-sm text-muted-foreground">
+            <nav aria-label="Platform links" className="flex flex-col gap-2 text-sm text-muted-foreground">
               <Link href="/events" className="hover:text-foreground transition-colors">Browse Events</Link>
+              <Link href="/sponsors" className="hover:text-foreground transition-colors">Sponsors</Link>
               <Link href="/signup" className="hover:text-foreground transition-colors">Sign Up</Link>
               <Link href="/login" className="hover:text-foreground transition-colors">Sign In</Link>
             </nav>

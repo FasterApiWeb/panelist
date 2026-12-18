@@ -23,7 +23,7 @@ async function DashboardContent() {
   const dbUser = await ensureDbUser(user);
   const displayName = dbUser.displayName || dbUser.name || user.name || user.email;
 
-  const [organized, judged, participated, myEvents] = await Promise.all([
+  const [organized, judged, participated, myEvents, myCertificates] = await Promise.all([
     prisma.eventRole.count({
       where: { userId: dbUser.id, role: "organizer", status: "accepted" },
     }),
@@ -50,6 +50,18 @@ async function DashboardContent() {
       },
       orderBy: { createdAt: "desc" },
       take: 10,
+    }),
+    prisma.certificate.findMany({
+      where: {
+        userId: dbUser.id,
+        revokedAt: null,
+        event: { deletedAt: null },
+      },
+      include: {
+        event: { select: { name: true, slug: true } },
+      },
+      orderBy: { issuedAt: "desc" },
+      take: 20,
     }),
   ]);
 
@@ -150,13 +162,42 @@ async function DashboardContent() {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Recent Activity</CardTitle>
-            <CardDescription>Latest updates across your events</CardDescription>
+            <CardTitle>Your Certificates</CardTitle>
+            <CardDescription>Verified certificates issued across events</CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground py-8 text-center">
-              No activity yet.
-            </p>
+            {myCertificates.length === 0 ? (
+              <p className="text-sm text-muted-foreground py-8 text-center">
+                No certificates issued yet.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {myCertificates.map((cert) => (
+                  <Link
+                    key={cert.id}
+                    href={`/events/${cert.event.slug}`}
+                    className="flex items-center justify-between rounded-md border p-3 hover:bg-muted/50 transition-colors"
+                  >
+                    <div className="space-y-0.5">
+                      <p className="text-sm font-medium">{cert.event.name}</p>
+                      <p className="text-xs text-muted-foreground">
+                        Issued {new Date(cert.issuedAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline" className="capitalize text-xs">
+                        {cert.kind}
+                      </Badge>
+                      {cert.place && (
+                        <Badge variant="default" className="text-xs">
+                          #{cert.place}
+                        </Badge>
+                      )}
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>

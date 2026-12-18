@@ -153,8 +153,8 @@ export function HomeRoleShowcase() {
   const active = ROLE_SHOWCASE_DATA[selectedRole];
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-center gap-2" role="tablist" aria-label="Preview role perspective">
+    <div className="flex flex-col gap-8">
+      <div className="order-1 flex flex-wrap items-center justify-center gap-2" role="tablist" aria-label="Preview role perspective">
         {ROLE_ORDER.map((roleKey) => {
           const item = ROLE_SHOWCASE_DATA[roleKey];
           const isSelected = selectedRole === roleKey;
@@ -166,6 +166,7 @@ export function HomeRoleShowcase() {
               aria-selected={isSelected}
               variant={isSelected ? "default" : "outline"}
               size="sm"
+              className="h-10 sm:h-8 px-4"
               onClick={() => setSelectedRole(roleKey)}
             >
               {item.label}
@@ -174,7 +175,28 @@ export function HomeRoleShowcase() {
         })}
       </div>
 
-      <div className="grid gap-8 md:grid-cols-3">
+      <Card className="order-2 md:order-3 border-primary/30 bg-muted/30">
+        <CardContent className="p-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <Badge variant="default" className="text-xs">
+                {active.label} Preview
+              </Badge>
+              <h3 className="font-semibold text-base">{active.highlightTitle}</h3>
+            </div>
+            <ul className="space-y-1 text-sm text-muted-foreground">
+              {active.highlightPoints.map((point) => (
+                <li key={point}>• {point}</li>
+              ))}
+            </ul>
+          </div>
+          <Button size="sm" className="h-10 sm:h-8 shrink-0" render={<Link href={active.ctaHref} />}>
+            {active.ctaLabel}
+          </Button>
+        </CardContent>
+      </Card>
+
+      <div className="order-3 md:order-2 grid gap-8 md:grid-cols-3">
         {ROLE_ORDER.map((roleKey) => {
           const item = ROLE_SHOWCASE_DATA[roleKey];
           const isSelected = selectedRole === roleKey;
@@ -210,27 +232,6 @@ export function HomeRoleShowcase() {
           );
         })}
       </div>
-
-      <Card className="border-primary/30 bg-muted/30">
-        <CardContent className="p-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <Badge variant="default" className="text-xs">
-                {active.label} Preview
-              </Badge>
-              <h3 className="font-semibold text-base">{active.highlightTitle}</h3>
-            </div>
-            <ul className="space-y-1 text-sm text-muted-foreground">
-              {active.highlightPoints.map((point) => (
-                <li key={point}>• {point}</li>
-              ))}
-            </ul>
-          </div>
-          <Button size="sm" className="shrink-0" render={<Link href={active.ctaHref} />}>
-            {active.ctaLabel}
-          </Button>
-        </CardContent>
-      </Card>
     </div>
   );
 }

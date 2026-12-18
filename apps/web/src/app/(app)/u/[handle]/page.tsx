@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { prisma } from "@panelist/db";
 import { PUBLIC_EVENT_DIRECTORY_WHERE, safeHref } from "@/lib/visibility";
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
 };
 
 async function ProfileContent({ params }: { params: Promise<{ handle: string }> }) {
+  await connection();
   const { handle } = await params;
 
   const user = await prisma.user.findUnique({

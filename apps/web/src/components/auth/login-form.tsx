@@ -75,11 +75,11 @@ export function LoginForm({
       )}
 
       <div className="grid gap-2">
-        <Button variant="outline" onClick={() => handleOAuth("google")} className="w-full">
+        <Button variant="outline" onClick={() => handleOAuth("google")} className="h-11 sm:h-9 w-full">
           <GoogleIcon />
           Continue with Google
         </Button>
-        <Button variant="outline" onClick={() => handleOAuth("github")} className="w-full">
+        <Button variant="outline" onClick={() => handleOAuth("github")} className="h-11 sm:h-9 w-full">
           <GitHubIcon />
           Continue with GitHub
         </Button>
@@ -100,10 +100,11 @@ export function LoginForm({
             placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            className="h-11 sm:h-9"
             required
           />
         </div>
-        <Button type="submit" className="w-full" disabled={loading}>
+        <Button type="submit" className="h-11 sm:h-9 w-full" disabled={loading}>
           {loading ? "Sending link..." : "Send magic link"}
         </Button>
       </form>
