@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import Link from "next/link";
 import { prisma } from "@panelist/db";
 import { getUser, ensureDbUser } from "@/lib/auth";
+import { findRoleConflict, SELF_REGISTRATION_ROLES } from "@/lib/auth-rbac";
 import {
   buildJudgeAssignmentWhere,
   canViewEvent,
@@ -400,11 +401,27 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
       const order = { invited: 0, accepted: 1, applied: 2, waitlisted: 3, rejected: 4 };
       return order[a.status] - order[b.status];
     });
+  const existingRoleRecords = userRoles.map((r) => ({
+    role: r.role,
+    status: r.status,
+  }));
+  const hasActiveParticipantRole = userRoles.some(
+    (r) => r.role === "participant" && r.status !== "rejected",
+  );
+  const availableSelfRegRoles = SELF_REGISTRATION_ROLES.filter((role) => {
+    const alreadyHeld = userRoles.some(
+      (r) => r.role === role && r.status !== "rejected",
+    );
+    if (alreadyHeld) return false;
+    return findRoleConflict(role, existingRoleRecords, isOwner) === null;
+  });
+  const hasExistingNonRejectedRole =
+    isOwner || isOrganizer || userRoles.some((r) => r.status !== "rejected");
   const canShowRegisterButton =
     Boolean(user) &&
-    !isOrganizer &&
-    !isOwner &&
-    !userRoles.some((r) => r.status !== "rejected") &&
+    !hasActiveParticipantRole &&
+    !resolvedRoles.hasPendingInvitation &&
+    availableSelfRegRoles.length > 0 &&
     event.visibility === "public" &&
     ["open", "live"].includes(event.status);
 
@@ -613,8 +630,12 @@ async function EventDetail({ params }: { params: Promise<{ slug: string }> }) {
         <Card>
           <CardContent className="py-6 text-center">
             <RegisterButton
+              key={availableSelfRegRoles.join(",")}
               eventId={event.id}
+              role={availableSelfRegRoles[0]}
+              availableRoles={availableSelfRegRoles}
               allowRoleSelection
+              isAdditionalRole={hasExistingNonRejectedRole}
               capacity={event.capacity}
               acceptedCount={event._count.eventRoles}
               waitlistedCount={waitlistedCount}

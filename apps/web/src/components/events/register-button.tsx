@@ -19,12 +19,23 @@ import {
   acceptInvitation,
   declineInvitation,
 } from "@/lib/actions/registration";
+import {
+  SELF_REGISTRATION_ROLES,
+  type SelfRegistrationRole,
+} from "@/lib/auth-rbac";
 
 type RegisterWithAttestation = (
   eventId: string,
-  role: "participant" | "judge" | "mentor" | "speaker",
+  role: SelfRegistrationRole,
   options?: { attested18Plus?: boolean },
 ) => ReturnType<typeof registerForEvent>;
+
+const ROLE_LABELS: Record<SelfRegistrationRole, string> = {
+  participant: "Participant",
+  judge: "Judge",
+  mentor: "Mentor",
+  speaker: "Speaker",
+};
 
 const REGISTRATION_ATTESTATION_ERROR =
   "You must confirm that you are at least 18 years old to register for this event.";
@@ -32,23 +43,31 @@ const REGISTRATION_ATTESTATION_ERROR =
 export function RegisterButton({
   eventId,
   role = "participant",
+  availableRoles = SELF_REGISTRATION_ROLES,
   allowRoleSelection = false,
+  isAdditionalRole = false,
   label,
   capacity,
   acceptedCount,
   waitlistedCount,
 }: {
   eventId: string;
-  role?: "participant" | "judge" | "mentor" | "speaker";
+  role?: SelfRegistrationRole;
+  availableRoles?: readonly SelfRegistrationRole[];
   allowRoleSelection?: boolean;
+  isAdditionalRole?: boolean;
   label?: string;
   capacity?: number | null;
   acceptedCount?: number;
   waitlistedCount?: number;
 }) {
-  const [selectedRole, setSelectedRole] = useState<
-    "participant" | "judge" | "mentor" | "speaker"
-  >(role);
+  const selectableRoles =
+    availableRoles.length > 0 ? availableRoles : SELF_REGISTRATION_ROLES;
+  const initialRole = selectableRoles.includes(role)
+    ? role
+    : selectableRoles[0];
+  const [selectedRole, setSelectedRole] =
+    useState<SelfRegistrationRole>(initialRole);
   const [isPending, startTransition] = useTransition();
   const [attested18Plus, setAttested18Plus] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -99,18 +118,16 @@ export function RegisterButton({
       {allowRoleSelection && (
         <div className="flex flex-col items-center gap-1.5">
           <Label htmlFor={roleSelectId} className="text-xs text-muted-foreground">
-            Choose your role
+            {isAdditionalRole ? "Add another role" : "Choose your role"}
           </Label>
           <Select
             value={selectedRole}
             onValueChange={(value) => {
               if (
-                value === "participant" ||
-                value === "judge" ||
-                value === "mentor" ||
-                value === "speaker"
+                value &&
+                selectableRoles.includes(value as SelfRegistrationRole)
               ) {
-                setSelectedRole(value);
+                setSelectedRole(value as SelfRegistrationRole);
                 setError(null);
               }
             }}
@@ -123,18 +140,11 @@ export function RegisterButton({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="participant" label="Participant">
-                Participant
-              </SelectItem>
-              <SelectItem value="judge" label="Judge">
-                Judge
-              </SelectItem>
-              <SelectItem value="mentor" label="Mentor">
-                Mentor
-              </SelectItem>
-              <SelectItem value="speaker" label="Speaker">
-                Speaker
-              </SelectItem>
+              {selectableRoles.map((r) => (
+                <SelectItem key={r} value={r} label={ROLE_LABELS[r]}>
+                  {ROLE_LABELS[r]}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>

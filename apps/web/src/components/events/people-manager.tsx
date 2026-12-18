@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { updateRoleStatus, inviteToEvent } from "@/lib/actions/registration";
+import type { InvitableRole } from "@/lib/auth-rbac";
 
 type RoleData = {
   id: string;
@@ -34,6 +35,7 @@ export function PeopleManager({
   const mentors = roles.filter((r) => r.role === "mentor");
   const speakers = roles.filter((r) => r.role === "speaker");
   const coOrgs = roles.filter((r) => r.role === "co_organizer");
+  const sponsorReps = roles.filter((r) => r.role === "sponsor_rep");
 
   return (
     <div className="space-y-6">
@@ -44,6 +46,9 @@ export function PeopleManager({
       )}
       <RoleGroup title="Judges" roles={judges} showActions />
       <RoleGroup title="Mentors" roles={mentors} showActions />
+      {sponsorReps.length > 0 && (
+        <RoleGroup title="Sponsor Representatives" roles={sponsorReps} showActions />
+      )}
       <RoleGroup title="Participants" roles={participants} showActions />
       {speakers.length > 0 && (
         <RoleGroup title="Speakers" roles={speakers} showActions />
@@ -190,7 +195,7 @@ function InviteForm({ eventId }: { eventId: string }) {
       const result = await inviteToEvent(
         eventId,
         email.trim(),
-        role as "judge" | "mentor" | "co_organizer" | "speaker"
+        role as InvitableRole
       );
       if (result.error) {
         setMessage({ type: "error", text: result.error });
@@ -217,12 +222,13 @@ function InviteForm({ eventId }: { eventId: string }) {
             className="flex-1"
           />
           <Select value={role} onValueChange={(v) => { if (v) setRole(v); }}>
-            <SelectTrigger className="w-[140px]">
+            <SelectTrigger className="w-[160px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="judge" label="Judge">Judge</SelectItem>
               <SelectItem value="mentor" label="Mentor">Mentor</SelectItem>
+              <SelectItem value="sponsor_rep" label="Sponsor Rep">Sponsor Rep</SelectItem>
               <SelectItem value="co_organizer" label="Co-organizer">Co-organizer</SelectItem>
               <SelectItem value="speaker" label="Speaker">Speaker</SelectItem>
             </SelectContent>
