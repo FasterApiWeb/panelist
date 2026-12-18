@@ -50,8 +50,11 @@ test.describe("Workflow 1: Multi-role profiles & visibility", () => {
       await page.getByRole("button", { name: "Save changes" }).click();
       await expect(page.getByText("Profile updated successfully")).toBeVisible();
 
-      const privateRes = await publicPage.goto("/u/speaker");
-      expect(privateRes?.status()).toBe(404);
+      await publicPage.goto("/u/speaker");
+      await expect(
+        publicPage.getByText(/404|could not be found|not found/i).first(),
+      ).toBeVisible();
+      await expect(publicPage.getByText("Demo Speaker")).toHaveCount(0);
 
       await page.locator("#visibility").click();
       await page
@@ -142,6 +145,9 @@ test.describe.serial("Workflows 2-8: Full Multi-Role Event Lifecycle", () => {
       await orgPage.goto(`/events/${eventSlug}/manage`);
       await orgPage.getByRole("tab", { name: "Sponsors" }).click();
       await orgPage.getByRole("switch", { name: "Seeking sponsors" }).click();
+      await expect(
+        orgPage.getByText("Event is now listed as seeking sponsors."),
+      ).toBeVisible();
 
       // Inbound flow: sponsor-rep requests to sponsor via /sponsors
       await sponsorPage.goto(`/sponsors?q=${encodeURIComponent(eventName)}`);
@@ -252,6 +258,7 @@ test.describe.serial("Workflows 2-8: Full Multi-Role Event Lifecycle", () => {
       await orgPage.getByPlaceholder("Email address").fill("judge@panelist.dev");
       await orgPage.getByRole("button", { name: "Invite" }).click();
       await expect(orgPage.getByText("Invitation sent")).toBeVisible();
+      await expect(orgPage.getByPlaceholder("Email address")).toHaveValue("");
 
       await orgPage.getByPlaceholder("Email address").fill("mentor@panelist.dev");
       await orgPage
@@ -260,7 +267,7 @@ test.describe.serial("Workflows 2-8: Full Multi-Role Event Lifecycle", () => {
         .click();
       await orgPage.getByRole("option", { name: "Mentor" }).click();
       await orgPage.getByRole("button", { name: "Invite" }).click();
-      await expect(orgPage.getByText("Invitation sent")).toBeVisible();
+      await expect(orgPage.getByPlaceholder("Email address")).toHaveValue("");
 
       // Judge accepts invitation
       await judgePage.goto(`/events/${eventSlug}`);
@@ -293,13 +300,12 @@ test.describe.serial("Workflows 2-8: Full Multi-Role Event Lifecycle", () => {
       // Organizer approves both self-signup applications
       await orgPage.reload();
       await orgPage.getByRole("tab", { name: "People" }).click();
-      await orgPage.getByRole("button", { name: "Accept" }).first().click();
-      await orgPage.reload();
-      await orgPage.getByRole("tab", { name: "People" }).click();
-      await orgPage.getByRole("button", { name: "Accept" }).first().click();
-
-      await orgPage.reload();
-      await orgPage.getByRole("tab", { name: "People" }).click();
+      const pendingAcceptButtons = orgPage.getByRole("button", { name: "Accept" });
+      await expect(pendingAcceptButtons).toHaveCount(2);
+      await pendingAcceptButtons.first().click();
+      await expect(pendingAcceptButtons).toHaveCount(1);
+      await pendingAcceptButtons.first().click();
+      await expect(pendingAcceptButtons).toHaveCount(0);
       await expect(orgPage.getByText("Judges (2 accepted)")).toBeVisible();
       await expect(orgPage.getByText("Mentors (2 accepted)")).toBeVisible();
     } finally {
@@ -389,6 +395,7 @@ test.describe.serial("Workflows 2-8: Full Multi-Role Event Lifecycle", () => {
       await orgPage.getByRole("option", { name: "Judge" }).click();
       await orgPage.getByRole("button", { name: "Invite" }).click();
       await expect(orgPage.getByText("Invitation sent")).toBeVisible();
+      await expect(orgPage.getByPlaceholder("Email address")).toHaveValue("");
 
       await orgPage
         .getByPlaceholder("Email address")
@@ -396,7 +403,7 @@ test.describe.serial("Workflows 2-8: Full Multi-Role Event Lifecycle", () => {
       await inviteCard.getByRole("combobox").click();
       await orgPage.getByRole("option", { name: "Mentor" }).click();
       await orgPage.getByRole("button", { name: "Invite" }).click();
-      await expect(orgPage.getByText("Invitation sent")).toBeVisible();
+      await expect(orgPage.getByPlaceholder("Email address")).toHaveValue("");
 
       // Multi-role user accepts both invitations
       await multiPage.goto(`/events/${eventSlug}`);
@@ -404,9 +411,9 @@ test.describe.serial("Workflows 2-8: Full Multi-Role Event Lifecycle", () => {
       await expect(acceptButtons).toHaveCount(2);
       await multiPage.getByLabel(/at least 18 years old/i).first().click();
       await acceptButtons.first().click();
-      await multiPage.reload();
-      await multiPage.getByRole("button", { name: "Accept" }).first().click();
-      await multiPage.reload();
+      await expect(acceptButtons).toHaveCount(1);
+      await acceptButtons.first().click();
+      await expect(acceptButtons).toHaveCount(0);
 
       // Organizer bulk issues tickets -> exactly 1 ticket per unique individual
       await orgPage.reload();
@@ -464,9 +471,21 @@ test.describe.serial("Workflows 2-8: Full Multi-Role Event Lifecycle", () => {
     try {
       await orgPage.goto(`/events/${eventSlug}/manage`);
       await orgPage.getByRole("button", { name: "Close Submissions" }).click();
+      await expect(
+        orgPage.getByRole("button", { name: "Start Judging" }),
+      ).toBeVisible();
       await orgPage.getByRole("button", { name: "Start Judging" }).click();
+      await expect(
+        orgPage.getByRole("button", { name: "Publish Results" }),
+      ).toBeVisible();
       await orgPage.getByRole("button", { name: "Publish Results" }).click();
+      await expect(
+        orgPage.getByRole("button", { name: "Release Certificates" }),
+      ).toBeVisible();
       await orgPage.getByRole("button", { name: "Release Certificates" }).click();
+      await expect(
+        orgPage.getByRole("button", { name: "Release Certificates" }),
+      ).toHaveCount(0);
 
       await orgPage.getByRole("tab", { name: "Certificates" }).click();
       await orgPage.getByRole("button", { name: "Issue Participation" }).click();

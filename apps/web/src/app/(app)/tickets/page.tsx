@@ -18,7 +18,6 @@ async function MyTicketsContent() {
       where: {
         eventRole: {
           userId: dbUser.id,
-          status: "accepted",
           event: { deletedAt: null },
         },
       },
@@ -60,10 +59,11 @@ async function MyTicketsContent() {
     rolesByEventId.set(r.eventId, existing);
   }
 
-  // Deduplicate to one canonical QR ticket per event per individual
+  // Deduplicate to one canonical QR ticket per event where the user holds an accepted role
   const canonicalByEvent = new Map<string, (typeof tickets)[number]>();
   for (const t of tickets) {
     const eventId = t.eventRole.eventId;
+    if (!rolesByEventId.has(eventId)) continue;
     const prev = canonicalByEvent.get(eventId);
     if (!prev || (!prev.checkedInAt && t.checkedInAt)) {
       canonicalByEvent.set(eventId, t);
