@@ -160,6 +160,7 @@ Pre-commit hooks (`.husky/pre-commit`) run `npx --no-install lint-staged` on sta
 
 ### Better Auth Magic Link / OAuth Issues
 - **Magic link not arriving locally**: Check the Next.js server terminal output; when `RESEND_API_KEY` is unset locally, the verification URL is logged via `console.info`.
+- **Magic link fails in production (`500` from `/api/auth/sign-in/magic-link`)**: Check the Vercel function log for `[auth] Resend rejected magic-link email`. Confirm both `RESEND_API_KEY` and `EMAIL_FROM` are set in Vercel, and that `EMAIL_FROM` uses a domain verified in Resend (for example `Panelist <login@your-domain>`). Resend's shared `onboarding@resend.dev` sender can only deliver to the Resend account owner's address, so other users' sign-in emails are rejected until a domain is verified.
 - **OAuth callback mismatch**: Confirm `BETTER_AUTH_URL` matches your browser origin and the provider callback URL (`<BETTER_AUTH_URL>/api/auth/callback/google` or `/github`).
 
 ---
